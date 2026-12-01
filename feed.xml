@@ -8,6 +8,14 @@
   <atom:link href="https://atsatshub.github.io/research-notes/feed.xml" rel="self" type="application/rss+xml"/>
   <lastBuildDate>Tue, 01 Dec 2026 00:00:00 +0900</lastBuildDate>
   <item>
+    <title>パソコンの容量を増やす：SSDの換装・増設の選び方、1年で約2.8倍になった価格と買う場所（2026年12月）</title>
+    <link>https://atsatshub.github.io/research-notes/articles/pc-storage-zousetsu-2026.html</link>
+    <guid isPermaLink="true">https://atsatshub.github.io/research-notes/articles/pc-storage-zousetsu-2026.html</guid>
+    <pubDate>Tue, 01 Dec 2026 00:00:00 +0900</pubDate>
+    <category>仕事・学習の道具</category>
+    <description>無料でできる空き容量の確保、SSDの換装・増設・外付けの選び方を、Dell Vostro 3910の公式仕様（M.2はPCIe Gen3 x2・最大1TB）を例に解説。M.2 SSDの選び方、SSD・HDDの1年の値上がり、Amazonブラックフライデー（12月7日まで）などで買う前の確認と、換装の手順</description>
+  </item>
+  <item>
     <title>40代のうちにやっておきたいこと：50歳の前に知っておきたい制度と、お金・健康・親の介護の備え（2026年版）</title>
     <link>https://atsatshub.github.io/research-notes/articles/40s-checklist-2026.html</link>
     <guid isPermaLink="true">https://atsatshub.github.io/research-notes/articles/40s-checklist-2026.html</guid>
@@ -238,14 +246,6 @@
     <pubDate>Wed, 11 Nov 2026 00:00:00 +0900</pubDate>
     <category>身近な科学</category>
     <description>水素の性質とグレー・ブルー・グリーンの呼び方、低炭素水素の基準、水電解などの作り方、圧縮・液化・MCH・アンモニアでの貯蔵と輸送、燃料電池の仕組みとエネファーム・MIRAI、水素基本戦略と水素社会推進法、コストと効率の課題</description>
-  </item>
-  <item>
-    <title>潜水艦はどうやって浮いたり沈んだりする？ 浮力・バラストタンクと、しんかい6500との違い</title>
-    <link>https://atsatshub.github.io/research-notes/articles/sensuikan-shikumi.html</link>
-    <guid isPermaLink="true">https://atsatshub.github.io/research-notes/articles/sensuikan-shikumi.html</guid>
-    <pubDate>Wed, 11 Nov 2026 00:00:00 +0900</pubDate>
-    <category>身近な科学</category>
-    <description>アルキメデスの原理と浮力、深さと水圧の表、バラストタンクへの注水と高圧空気での排水、海上自衛隊のたいげい型・そうりゅう型の公開情報、しんかい6500がおもりで潜って浮く仕組み、潜水艦救難艦</description>
   </item>
 </channel>
 </rss>
