@@ -6,7 +6,15 @@
   <description>暮らしの制度やお得、おでかけ、学び、仕事の道具まで。気になったことを調べて、要点から読める形でまとめています。</description>
   <language>ja</language>
   <atom:link href="https://atsatshub.github.io/research-notes/feed.xml" rel="self" type="application/rss+xml"/>
-  <lastBuildDate>Wed, 25 Nov 2026 00:00:00 +0900</lastBuildDate>
+  <lastBuildDate>Tue, 01 Dec 2026 00:00:00 +0900</lastBuildDate>
+  <item>
+    <title>40代のうちにやっておきたいこと：50歳の前に知っておきたい制度と、お金・健康・親の介護の備え（2026年版）</title>
+    <link>https://atsatshub.github.io/research-notes/articles/40s-checklist-2026.html</link>
+    <guid isPermaLink="true">https://atsatshub.github.io/research-notes/articles/40s-checklist-2026.html</guid>
+    <pubDate>Tue, 01 Dec 2026 00:00:00 +0900</pubDate>
+    <category>年代・人生の節目</category>
+    <description>45歳・50歳の節目の制度と国の統計から、40代のうちに確かめておきたいことをまとめた。健診とがん検診、体の変化、金融資産とiDeCo、高額療養費、教育費と住宅ローン、賃金と転職、親の介護、相続登記と相続税</description>
+  </item>
   <item>
     <title>AIを使った資格試験の勉強法：過去問の解き直し・確かめ問題・暗記カードの作り方と、AIの間違いの確かめ方（2026年版）</title>
     <link>https://atsatshub.github.io/research-notes/articles/ai-benkyo-shikaku-2026.html</link>
@@ -238,14 +246,6 @@
     <pubDate>Wed, 11 Nov 2026 00:00:00 +0900</pubDate>
     <category>身近な科学</category>
     <description>アルキメデスの原理と浮力、深さと水圧の表、バラストタンクへの注水と高圧空気での排水、海上自衛隊のたいげい型・そうりゅう型の公開情報、しんかい6500がおもりで潜って浮く仕組み、潜水艦救難艦</description>
-  </item>
-  <item>
-    <title>エアバッグはなぜ一瞬で膨らむ？ 仕組みと、正しく効かせるための乗り方</title>
-    <link>https://atsatshub.github.io/research-notes/articles/airbag-shikumi.html</link>
-    <guid isPermaLink="true">https://atsatshub.github.io/research-notes/articles/airbag-shikumi.html</guid>
-    <pubDate>Wed, 11 Nov 2026 00:00:00 +0900</pubDate>
-    <category>身近な科学</category>
-    <description>衝突の検知から膨らんでしぼむまでの流れ、膨らむ条件と種類、シートベルトとの関係と着用・非着用の致死率、正しい乗り方と子どもの座席、タカタ製エアバッグのリコール、保安基準と衝突被害軽減ブレーキの義務化</description>
   </item>
 </channel>
 </rss>
