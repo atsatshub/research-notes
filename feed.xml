@@ -8,6 +8,14 @@
   <atom:link href="https://atsatshub.github.io/research-notes/feed.xml" rel="self" type="application/rss+xml"/>
   <lastBuildDate>Wed, 02 Dec 2026 00:00:00 +0900</lastBuildDate>
   <item>
+    <title>国内の化学プラント事故から学ぶ：東ソー・三井化学・日本触媒の爆発事故の原因と、いまも続く教訓（2026年版）</title>
+    <link>https://atsatshub.github.io/research-notes/articles/plant-jiko-kyokun.html</link>
+    <guid isPermaLink="true">https://atsatshub.github.io/research-notes/articles/plant-jiko-kyokun.html</guid>
+    <pubDate>Wed, 02 Dec 2026 00:00:00 +0900</pubDate>
+    <category>プラント・工場設備</category>
+    <description>東ソー南陽（2011年）・三井化学岩国大竹（2012年）・日本触媒姫路（2012年）の爆発事故の経過と直接の原因を各社の報告書で整理。国の報告書が挙げた共通の原因（非定常作業のリスクアセスメント・Know-whyの伝承・情報共有）と、消防庁の統計による2025年の事故の傾向、職場で確かめたい6つの点</description>
+  </item>
+  <item>
     <title>プラントの仕事で使う英語：メール・会議・図面・現場の定番表現と、誤解されない書き方（2026年版）</title>
     <link>https://atsatshub.github.io/research-notes/articles/plant-eigo-hyougen.html</link>
     <guid isPermaLink="true">https://atsatshub.github.io/research-notes/articles/plant-eigo-hyougen.html</guid>
@@ -238,14 +246,6 @@
     <pubDate>Thu, 12 Nov 2026 00:00:00 +0900</pubDate>
     <category>暮らし・健康</category>
     <description>社会生活基本調査とレジャー白書で見るみんなの趣味、年代別の違い、屋内・屋外とひとり・仲間で分けた趣味の例、運動の実施率と国の目安、趣味と健康の研究（観察研究）、教養娯楽費、登山届・遊漁・ドローンなど始めるときの決まり</description>
-  </item>
-  <item>
-    <title>日本の祝日はどう決まる？ 振替休日と国民の休日の違い（2026・2027年の休日つき）</title>
-    <link>https://atsatshub.github.io/research-notes/articles/shukujitsu-kimarikata.html</link>
-    <guid isPermaLink="true">https://atsatshub.github.io/research-notes/articles/shukujitsu-kimarikata.html</guid>
-    <pubDate>Wed, 11 Nov 2026 00:00:00 +0900</pubDate>
-    <category>暮らし・健康</category>
-    <description>国民の祝日に関する法律と16の祝日、春分・秋分の日の決まり方と月曜日に移った祝日、振替休日と国民の休日のしくみと違い、祝日法の改正と2019〜2021年の特例、2026年・2027年の祝日と休日、会社・役所・銀行の休み</description>
   </item>
 </channel>
 </rss>
