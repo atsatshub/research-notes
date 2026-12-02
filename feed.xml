@@ -16,12 +16,12 @@
     <description>父の世代の男性の暮らしの統計から、退職祝いの贈り物と渡す時期を考えた。会社員の役職定年・再雇用と公務員の定年の年度、退職後の時間と趣味、人とのつながり、学びと地域の活動、運動・お酒・聞こえ・目、通信販売で買うときの決まりと父の日</description>
   </item>
   <item>
-    <title>国内の化学プラント事故から学ぶ：東ソー・三井化学・日本触媒の爆発事故の原因と、いまも続く教訓（2026年版）</title>
+    <title>国内の化学プラント事故から学ぶ：東ソー・三井化学・日本触媒・三菱マテリアルの事故の原因と、いまも続く教訓（2026年版）</title>
     <link>https://atsatshub.github.io/research-notes/articles/plant-jiko-kyokun.html</link>
     <guid isPermaLink="true">https://atsatshub.github.io/research-notes/articles/plant-jiko-kyokun.html</guid>
     <pubDate>Wed, 02 Dec 2026 00:00:00 +0900</pubDate>
     <category>プラント・工場設備</category>
-    <description>東ソー南陽（2011年）・三井化学岩国大竹（2012年）・日本触媒姫路（2012年）の爆発事故の経過と直接の原因を各社の報告書で整理。国の報告書が挙げた共通の原因（非定常作業のリスクアセスメント・Know-whyの伝承・情報共有）と、消防庁の統計による2025年の事故の傾向、職場で確かめたい6つの点</description>
+    <description>2011〜2014年の東ソー南陽・三井化学岩国大竹・日本触媒姫路・三菱マテリアル四日市の爆発事故の経過と原因を各社の事故調査報告書で整理。4件に共通する「見落とされた物質の反応」、国の報告書が挙げた共通の原因、消防庁の統計による2025年の事故の傾向と死亡事故の事例、職場で確かめたい8つの点</description>
   </item>
   <item>
     <title>プラントの仕事で使う英語：メール・会議・図面・現場の定番表現と、誤解されない書き方（2026年版）</title>
@@ -37,7 +37,7 @@
     <guid isPermaLink="true">https://atsatshub.github.io/research-notes/articles/ai-shumi-sousaku-2026.html</guid>
     <pubDate>Wed, 02 Dec 2026 00:00:00 +0900</pubDate>
     <category>仕事・学習の道具</category>
-    <description>画像・音楽・動画の生成、写真の写り込みの消去、プログラミングの手伝いなど趣味や創作でのAIの使い方と、Adobe Firefly・Suno・Google フォト・GitHub Copilotの無料プランや商用利用の条件。文化庁の資料にもとづく著作権の基本（私的使用・類似性と依拠性・作風・著作物になる条件）と、pixiv・YouTubeで公開するときのルール</description>
+    <description>画像・音楽・動画の生成、写真の写り込みの消去、プログラミングの手伝いなど趣味や創作でのAIの使い方と、Adobe Firefly・Suno・Google フォト・GitHub Copilotの無料プランや商用利用の条件、Soraの終了やSunoの訴訟など2026年の動き。文化庁の資料にもとづく著作権の基本（私的使用・類似性と依拠性・作風・著作物になる条件）と、pixiv・YouTubeで公開するときのルール</description>
   </item>
   <item>
     <title>Amazonブラックフライデー2026のおすすめ：ジャンル別の狙い目と価格、10月のセールより安いかの見分け方（12月7日まで）</title>
@@ -45,15 +45,15 @@
     <guid isPermaLink="true">https://atsatshub.github.io/research-notes/articles/amazon-blackfriday-2026.html</guid>
     <pubDate>Wed, 02 Dec 2026 00:00:00 +0900</pubDate>
     <category>住まい・車・買い物</category>
-    <description>12月7日23時59分までのAmazonブラックフライデーの狙い目を、Amazonデバイス・Apple製品・家電・パソコン周辺機器・食品と日用品に分けて報道記事の価格で紹介。10月のプライム感謝祭との値段の比較、ほかの店との比べ方、ポイントアップの条件、割引率の見方と消費者庁の指針</description>
+    <description>12月7日23時59分までのAmazonブラックフライデーの狙い目を、Amazonデバイス・Apple製品・家電・パソコン周辺機器・食品と日用品に分けて報道・情報サイトの記事の価格で紹介。10月のプライム感謝祭との値段の比較、ほかの店との比べ方、ポイントアップの条件、割引率の見方と消費者庁の指針</description>
   </item>
   <item>
-    <title>パソコンの容量を増やす：SSDの換装・増設の選び方、1年で約2.8倍になった価格と買う場所（2026年12月）</title>
+    <title>パソコンの容量を増やす：SSDの換装・増設の選び方、1年で約2.8倍になった最安値と買う場所（2026年12月）</title>
     <link>https://atsatshub.github.io/research-notes/articles/pc-storage-zousetsu-2026.html</link>
     <guid isPermaLink="true">https://atsatshub.github.io/research-notes/articles/pc-storage-zousetsu-2026.html</guid>
     <pubDate>Tue, 01 Dec 2026 00:00:00 +0900</pubDate>
     <category>仕事・学習の道具</category>
-    <description>無料でできる空き容量の確保、SSDの換装・増設・外付けの選び方を、Dell Vostro 3910の公式仕様（M.2はPCIe Gen3 x2・最大1TB）を例に解説。M.2 SSDの選び方、SSD・HDDの1年の値上がり、Amazonブラックフライデー（12月7日まで）などで買う前の確認と、換装の手順</description>
+    <description>無料でできる空き容量の確保、SSDの換装・増設・外付けの選び方を、Dell Vostro 3910の公式仕様（M.2はPCIe Gen3 x2・最大1TB）を例に解説。M.2 SSDの選び方、SSD・HDDの店頭最安値の1年の変化と今後の見通し、移行ソフトの条件、Amazonブラックフライデー（12月7日まで）などで買う前の確認と、暗号化（BitLocker）に気をつけた換装の手順</description>
   </item>
   <item>
     <title>40代のうちにやっておきたいこと：50歳の前に知っておきたい制度と、お金・健康・親の介護の備え（2026年版）</title>
