@@ -8,6 +8,14 @@
   <atom:link href="https://atsatshub.github.io/research-notes/feed.xml" rel="self" type="application/rss+xml"/>
   <lastBuildDate>Wed, 02 Dec 2026 00:00:00 +0900</lastBuildDate>
   <item>
+    <title>プラントの仕事で使う英語：メール・会議・図面・現場の定番表現と、誤解されない書き方（2026年版）</title>
+    <link>https://atsatshub.github.io/research-notes/articles/plant-eigo-hyougen.html</link>
+    <guid isPermaLink="true">https://atsatshub.github.io/research-notes/articles/plant-eigo-hyougen.html</guid>
+    <pubDate>Wed, 02 Dec 2026 00:00:00 +0900</pubDate>
+    <category>プラント・工場設備</category>
+    <description>メール（依頼・確認・改訂の連絡・催促）、会議（聞き返す・懸念を伝える・宿題の確認）、図面のコメント、作業許可などの現場の英語を例文で紹介。仕様書のshall・should・mayの使い分け、ISO 8601の日付、数値と単位の書き方（NIST）、インド英語のrevert、機器番号の読み上げ方</description>
+  </item>
+  <item>
     <title>趣味・創作でAIを使う：画像・音楽・動画・写真・プログラミングの始め方と、著作権・公開のルール（2026年版）</title>
     <link>https://atsatshub.github.io/research-notes/articles/ai-shumi-sousaku-2026.html</link>
     <guid isPermaLink="true">https://atsatshub.github.io/research-notes/articles/ai-shumi-sousaku-2026.html</guid>
@@ -238,14 +246,6 @@
     <pubDate>Wed, 11 Nov 2026 00:00:00 +0900</pubDate>
     <category>暮らし・健康</category>
     <description>国民の祝日に関する法律と16の祝日、春分・秋分の日の決まり方と月曜日に移った祝日、振替休日と国民の休日のしくみと違い、祝日法の改正と2019〜2021年の特例、2026年・2027年の祝日と休日、会社・役所・銀行の休み</description>
-  </item>
-  <item>
-    <title>日本の水道水の安全性：水質基準と検査のしくみ、家庭で気をつけること</title>
-    <link>https://atsatshub.github.io/research-notes/articles/suidosui-anzen.html</link>
-    <guid isPermaLink="true">https://atsatshub.github.io/research-notes/articles/suidosui-anzen.html</guid>
-    <pubDate>Wed, 11 Nov 2026 00:00:00 +0900</pubDate>
-    <category>暮らし・健康</category>
-    <description>水道法と国の担当（2024年4月の移管）、水質基準52項目と主な基準値、検査の頻度と公表、浄水場のしくみと高度浄水処理、PFOS・PFOAの水質基準化（2026年4月）、受水槽・鉛製給水管・くみ置き・備蓄、普及率と水道管の老朽化</description>
   </item>
 </channel>
 </rss>
