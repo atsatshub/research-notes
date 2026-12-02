@@ -6,7 +6,15 @@
   <description>暮らしの制度やお得、おでかけ、学び、仕事の道具まで。気になったことを調べて、要点から読める形でまとめています。</description>
   <language>ja</language>
   <atom:link href="https://atsatshub.github.io/research-notes/feed.xml" rel="self" type="application/rss+xml"/>
-  <lastBuildDate>Tue, 01 Dec 2026 00:00:00 +0900</lastBuildDate>
+  <lastBuildDate>Wed, 02 Dec 2026 00:00:00 +0900</lastBuildDate>
+  <item>
+    <title>Amazonブラックフライデー2026のおすすめ：ジャンル別の狙い目と価格、10月のセールより安いかの見分け方（12月7日まで）</title>
+    <link>https://atsatshub.github.io/research-notes/articles/amazon-blackfriday-2026.html</link>
+    <guid isPermaLink="true">https://atsatshub.github.io/research-notes/articles/amazon-blackfriday-2026.html</guid>
+    <pubDate>Wed, 02 Dec 2026 00:00:00 +0900</pubDate>
+    <category>住まい・車・買い物</category>
+    <description>12月7日23時59分までのAmazonブラックフライデーの狙い目を、Amazonデバイス・Apple製品・家電・パソコン周辺機器・食品と日用品に分けて報道記事の価格で紹介。10月のプライム感謝祭との値段の比較、ほかの店との比べ方、ポイントアップの条件、割引率の見方と消費者庁の指針</description>
+  </item>
   <item>
     <title>パソコンの容量を増やす：SSDの換装・増設の選び方、1年で約2.8倍になった価格と買う場所（2026年12月）</title>
     <link>https://atsatshub.github.io/research-notes/articles/pc-storage-zousetsu-2026.html</link>
@@ -238,14 +246,6 @@
     <pubDate>Wed, 11 Nov 2026 00:00:00 +0900</pubDate>
     <category>身近な科学</category>
     <description>プラグの型（A〜Oの15種類）と国ごとの違い、国際規格が広まらなかった経緯、主な国の電圧・周波数の表、日本の50Hzと60Hzの歴史と周波数変換所、日本のコンセントとPSEマーク、変換プラグと変圧器の違い</description>
-  </item>
-  <item>
-    <title>水素エネルギーとは？ 作り方・ため方・燃料電池の仕組みと、日本の目標</title>
-    <link>https://atsatshub.github.io/research-notes/articles/suiso-energy.html</link>
-    <guid isPermaLink="true">https://atsatshub.github.io/research-notes/articles/suiso-energy.html</guid>
-    <pubDate>Wed, 11 Nov 2026 00:00:00 +0900</pubDate>
-    <category>身近な科学</category>
-    <description>水素の性質とグレー・ブルー・グリーンの呼び方、低炭素水素の基準、水電解などの作り方、圧縮・液化・MCH・アンモニアでの貯蔵と輸送、燃料電池の仕組みとエネファーム・MIRAI、水素基本戦略と水素社会推進法、コストと効率の課題</description>
   </item>
 </channel>
 </rss>
