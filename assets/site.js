@@ -1,5 +1,5 @@
 /*
-  サイト共通スクリプト（ライブラリなし・外部送信なし）
+  サイト共通スクリプト（ライブラリなし。外へ送るのは、設定した人だけが使う「GitHub と揃える」機能の通信だけ）
   <head> で defer なしで読み込む（表示設定をちらつきなく反映するため）。
   1. 表示設定（文字サイズ・配色）を、この端末のブラウザに保存して反映する
   2. ヘッダーに「メニュー」ボタンを追加する（この記事の目次・記事を探す・カテゴリ・ページ・表示設定）
@@ -22,6 +22,9 @@
      - 読んだ記事: 読み進んだ割合と章を記録し、カードに「読みかけ」「読了」の印を出す。
        読みかけの記事を開くと「続きから読む」を出す。メニューの「この端末の記録」で、記録をやめる・消すことができる
      - 前回の訪問より後に追加された記事に「新着」の印を出す
+     - 例外として、閲覧者が自分の GitHub の非公開リポジトリと鍵を設定したときだけ、
+       読んだ記事の記録をそのリポジトリ（api.github.com）と揃え、ほかの端末でも印を出す
+       （設定の入口は「#sync-setup」を付けて開いたメニュー。くわしくは下の「GitHub と揃える」）
   6. 記事ページの道具: 見出しへのリンクのコピー、横に長い表の「横にスクロールできます」、
      誤りを知らせるリンク（GitHub の Issue）。検索結果から章へ移るときは、検索語を記事の中で目立たせる
   assets/search-index.json と assets/related.json は tools/make_data.py が作る
@@ -69,7 +72,7 @@
   var KEY_HISTORY = "rn-history"; // "off" のとき、読んだ記事を記録しない
   var KEY_SEEN = "rn-seen"; // トップで見た新着: [前回までに見た通し番号, いま見ている通し番号, 区切りを進めた時刻]
   var SAVED_MAX = 200; // 保存できる記事の数
-  var READ_MAX = 200; // 読んだ記事の記録の数（古いものから捨てる）
+  var READ_MAX = 1000; // 読んだ記事の記録の数（超えたら、開いただけの記録、古い記録の順に捨てる）
   var READ_DONE = 90; // この割合まで読んだら「読了」
   var READ_PART = 10; // この割合まで読んだら「読みかけ」（開いてすぐ閉じた記事は数えない）
   var SEEN_HOURS = 6; // 前の訪問からこの時間があいたら、「新着」の区切りを進める
@@ -121,18 +124,26 @@
       entry[3] = percent;
     }
     map[slug] = entry;
+    save(KEY_READ, JSON.stringify(pruneRead(map)));
+    // 「読みかけ」「読了」に変わったら、少し待って GitHub と揃える（設定した人だけ）
+    if (readState(old) !== readState(entry)) scheduleSync(3000);
+  }
+
+  // 記録の数を READ_MAX までにする（開いただけの記録、古い記録の順に捨てる）
+  function pruneRead(map) {
     var keys = Object.keys(map);
-    if (keys.length > READ_MAX) {
-      keys
-        .sort(function (a, b) {
-          return (map[b][0] || 0) - (map[a][0] || 0);
-        })
-        .slice(READ_MAX)
-        .forEach(function (k) {
-          delete map[k];
-        });
-    }
-    save(KEY_READ, JSON.stringify(map));
+    if (keys.length <= READ_MAX) return map;
+    keys
+      .sort(function (a, b) {
+        var ra = readState(map[a]) ? 1 : 0;
+        var rb = readState(map[b]) ? 1 : 0;
+        return rb - ra || (map[b][0] || 0) - (map[a][0] || 0);
+      })
+      .slice(READ_MAX)
+      .forEach(function (k) {
+        delete map[k];
+      });
+    return map;
   }
 
   // 記録からの状態: "done"（最後まで読んだ）/ "part"（途中まで）/ ""（なし）
@@ -161,6 +172,395 @@
     else if (state === "part") flag("is-part", "読みかけ");
     if (saved.indexOf(slug) !== -1) flag("is-saved", "保存済み");
     if (isNew) flag("is-new", "新着");
+  }
+
+  // ---------- GitHub と揃える（読んだ記事の記録を、ほかの端末と共有する。設定した人だけ） ----------
+  // 閲覧者が、自分の GitHub の非公開リポジトリと、そのリポジトリの中身だけを読み書きできる鍵
+  // （Fine-grained personal access token。「github_pat_」で始まる）をメニューで設定したときだけ動く。
+  // 設定の入口は、URL に「#sync-setup」を付けて開いたときのメニュー（ふだんのメニューには出さない）。
+  // - 送るもの: 読んだ記事の記録のうち「読みかけ」「読了」の分（記事名・読み進んだ割合・最後にいた章・時刻）と、
+  //   記録を消した時刻。送り先は api.github.com だけ。参照元（どのページから送ったか）は送らない
+  // - 鍵: この端末の localStorage にだけ置き、画面には出さない
+  // - 揃える時: ページを開いたとき、「読みかけ」「読了」に変わったとき、ページを離れる・隠れるとき、
+  //   1分以上たってからページに戻ったとき。書き込むのは中身が変わったときだけ（書き込むたびにコミットが1つ増える）
+  // - 合わせ方: 記事ごとに、読み進んだ割合は大きいほう、最後にいた章は新しいほう。記録を消した時刻より前の記録は捨てる
+  var SYNC_API = "https://api.github.com";
+  var SYNC_FILE = "reading-log.json";
+  var SYNC_HASH = "#sync-setup";
+  var KEY_SYNC = "rn-sync"; // { repo: "持ち主/リポジトリ名", token: 鍵 }
+  var KEY_SYNC_STATE = "rn-sync-state"; // { at: 最後に揃えた時刻, err: 最後に失敗した理由, clearAt: この端末で記録を消した時刻 }
+  var syncRemote = null; // 最後に読み書きした GitHub の記録 { sha, data }（ページを離れるときの書き込みに使う）
+  var syncBusy = null; // 揃えている途中の Promise（重ねて動かさない）
+  var syncAgain = false; // 揃えている途中に、もう一度揃える必要が出たか
+  var syncHiding = false; // ページを離れるときの書き込みの途中か
+  var syncTimer = 0;
+  var syncReadHooks = []; // GitHub の記録でこの端末の記録が変わったときに、印を描き直す関数
+  var syncStatusHooks = []; // 揃えた結果（成功・失敗）が変わったときに、表示を直す関数
+
+  var SYNC_MESSAGES = {
+    auth: "鍵が正しくないか、期限が切れています。新しい鍵を入れてください。",
+    missing: "リポジトリが見つからないか、鍵がこのリポジトリを使えません。",
+    forbidden: "GitHub に断られました。鍵の権限（Contents の読み書き）か、回数の上限を確かめてください。",
+    public: "公開のリポジトリです。読んだ記事が誰でも見られてしまうので使えません。非公開のリポジトリを使ってください。",
+    conflict: "ほかの端末と同時に書き込みました。あとでもう一度揃えます。",
+    net: "GitHub につながりませんでした。あとでもう一度揃えます。"
+  };
+
+  function syncConfig() {
+    var c = loadJson(KEY_SYNC, null);
+    return c && typeof c.repo === "string" && typeof c.token === "string" && c.repo && c.token ? c : null;
+  }
+
+  function syncState() {
+    var s = loadJson(KEY_SYNC_STATE, {});
+    return s && typeof s === "object" && !Array.isArray(s) ? s : {};
+  }
+
+  function setSyncState(patch) {
+    var s = syncState();
+    Object.keys(patch).forEach(function (k) {
+      s[k] = patch[k];
+    });
+    save(KEY_SYNC_STATE, JSON.stringify(s));
+  }
+
+  // 揃える設定があり、読んだ記事を記録していて、通信できるページか
+  function syncActive() {
+    return !!syncConfig() && historyOn() && !!window.fetch && /^https?:$/.test(location.protocol);
+  }
+
+  function runHooks(list) {
+    list.forEach(function (fn) {
+      try {
+        fn();
+      } catch (e) {
+        /* 表示の描き直しに失敗しても、揃える処理は続ける */
+      }
+    });
+  }
+
+  // 記録の1件を確かめて整える（GitHub から読んだものも、この形にそろえる）
+  function cleanEntry(e) {
+    if (!Array.isArray(e)) return null;
+    var t = Number(e[0]) || 0;
+    if (t <= 0) return null;
+    return [
+      t,
+      Math.max(0, Math.min(100, Number(e[1]) || 0)),
+      typeof e[2] === "string" && e[2].length <= 100 ? e[2] : "",
+      Math.max(0, Math.min(100, Number(e[3]) || 0))
+    ];
+  }
+
+  // 2つの記録を合わせる。cleared（記録を消した時刻）以前の記録は捨てる
+  function mergeRead(a, b, cleared) {
+    var out = {};
+    function put(slug, raw) {
+      var x = cleanEntry(raw);
+      if (!x || x[0] <= cleared || !/^[a-z0-9-]{1,100}$/.test(slug)) return;
+      var cur = out[slug];
+      if (!cur) {
+        out[slug] = x;
+        return;
+      }
+      var newer = x[0] >= cur[0] ? x : cur;
+      var older = newer === x ? cur : x;
+      var place = newer[2] ? newer : older; // 最後にいた章は、新しいほう（章がなければ古いほう）
+      out[slug] = [newer[0], Math.max(cur[1], x[1]), place[2], place[3]];
+    }
+    [a, b].forEach(function (m) {
+      Object.keys(m || {}).forEach(function (k) {
+        put(k, m[k]);
+      });
+    });
+    return out;
+  }
+
+  // GitHub に置く分（「読みかけ」「読了」だけ。記事名の順に並べて、書き込みの差分を見やすくする）
+  function shareable(map) {
+    var out = {};
+    Object.keys(map)
+      .sort()
+      .forEach(function (k) {
+        if (readState(map[k])) out[k] = map[k];
+      });
+    return out;
+  }
+
+  // 書き込むかどうかを決める要約（印・続きから読む章・記録を消した時刻が変わったときだけ書く）
+  function readSig(map, cleared) {
+    return (
+      String(cleared || 0) +
+      "|" +
+      Object.keys(map)
+        .filter(function (k) {
+          return readState(map[k]);
+        })
+        .sort()
+        .map(function (k) {
+          var st = readState(map[k]);
+          return k + ":" + st + (st === "part" ? ":" + (map[k][2] || "") : "");
+        })
+        .join(",")
+    );
+  }
+
+  function toB64(str) {
+    var bytes = new TextEncoder().encode(str);
+    var bin = "";
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin);
+  }
+
+  function fromB64(b64) {
+    var bin = atob(String(b64).replace(/\s/g, ""));
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+
+  function syncError(kind) {
+    var e = new Error(kind);
+    e.kind = kind;
+    return e;
+  }
+
+  function statusKind(res) {
+    if (res.status === 401) return "auth";
+    if (res.status === 403 || res.status === 429) return "forbidden";
+    if (res.status === 404) return "missing";
+    if (res.status === 409 || res.status === 422) return "conflict";
+    return "net";
+  }
+
+  function repoPath(cfg) {
+    return "/repos/" + cfg.repo.split("/").map(encodeURIComponent).join("/");
+  }
+
+  // GitHub の API を呼ぶ（鍵は Authorization の見出しで送る。Cookie と参照元は送らない。古い応答を使い回さない）
+  function ghRequest(cfg, method, path, body, keepalive) {
+    var opts = {
+      method: method,
+      cache: "no-store",
+      credentials: "omit",
+      referrerPolicy: "no-referrer",
+      headers: { Accept: "application/vnd.github+json", Authorization: "Bearer " + cfg.token }
+    };
+    if (body) {
+      opts.headers["Content-Type"] = "application/json";
+      opts.body = JSON.stringify(body);
+    }
+    if (keepalive) opts.keepalive = true;
+    return fetch(SYNC_API + path, opts).catch(function () {
+      throw syncError("net");
+    });
+  }
+
+  // GitHub の記録を読む（まだファイルがなければ空の記録）
+  function syncPull(cfg) {
+    return ghRequest(cfg, "GET", repoPath(cfg) + "/contents/" + SYNC_FILE).then(function (res) {
+      if (res.status === 404) return { sha: null, data: { v: 1, cleared: 0, read: {} } };
+      if (!res.ok) throw syncError(statusKind(res));
+      return res.json().then(function (j) {
+        var d = {};
+        try {
+          d = JSON.parse(fromB64(j.content || "")) || {};
+        } catch (e) {
+          d = {};
+        }
+        var cleared = Number(d.cleared) || 0;
+        var read = d.read && typeof d.read === "object" && !Array.isArray(d.read) ? d.read : {};
+        return { sha: j.sha || null, data: { v: 1, cleared: cleared, read: shareable(mergeRead(read, {}, cleared)) } };
+      });
+    });
+  }
+
+  // GitHub に置くファイルの中身（JSON。1記事1行にして、GitHub で差分を見やすくする）
+  function syncText(data) {
+    var keys = Object.keys(data.read);
+    var lines = keys.map(function (k) {
+      return "\n  " + JSON.stringify(k) + ": " + JSON.stringify(data.read[k]);
+    });
+    return '{\n "v": 1,\n "cleared": ' + (Number(data.cleared) || 0) + ',\n "read": {' + lines.join(",") + (keys.length ? "\n " : "") + "}\n}\n";
+  }
+
+  // GitHub に書き込む（sha は読んだときのもの。ほかの端末が先に書いていたら conflict になる）
+  function syncPush(cfg, sha, data, keepalive) {
+    var body = { message: "読んだ記事の記録を更新", content: toB64(syncText(data)) };
+    if (sha) body.sha = sha;
+    return ghRequest(cfg, "PUT", repoPath(cfg) + "/contents/" + SYNC_FILE, body, keepalive).then(function (res) {
+      if (!res.ok) throw syncError(statusKind(res));
+      return res.json().then(function (j) {
+        return (j && j.content && j.content.sha) || null;
+      });
+    });
+  }
+
+  // GitHub の記録を、この端末の記録に取り込む。印が変わったら描き直す
+  function applyRemote(data) {
+    var cleared = Math.max(data.cleared || 0, syncState().clearAt || 0);
+    var local = readMap();
+    var merged = pruneRead(mergeRead(local, data.read, cleared));
+    var changed = readSig(local, 0) !== readSig(merged, 0);
+    if (JSON.stringify(local) !== JSON.stringify(merged)) save(KEY_READ, JSON.stringify(merged));
+    if (changed) runHooks(syncReadHooks);
+    return cleared;
+  }
+
+  // 1回分: 読む → 取り込む → 変わっていれば書き込む（ほかの端末と重なったら、読み直して2回まで繰り返す）。
+  // force のときは、ファイルがまだなければ作る（設定したときに、書き込めるかを確かめるため）
+  function syncRound(cfg, tries, force) {
+    return syncPull(cfg).then(function (remote) {
+      syncRemote = remote;
+      var cleared = applyRemote(remote.data);
+      var merged = shareable(mergeRead(readMap(), remote.data.read, cleared));
+      var same = readSig(merged, cleared) === readSig(remote.data.read, remote.data.cleared);
+      if (same && (remote.sha || !force)) return;
+      var data = { v: 1, cleared: cleared, read: merged };
+      return syncPush(cfg, remote.sha, data, false).then(
+        function (sha) {
+          syncRemote = { sha: sha, data: data };
+        },
+        function (e) {
+          if (e.kind === "conflict" && tries < 2) return syncRound(cfg, tries + 1, force);
+          throw e;
+        }
+      );
+    });
+  }
+
+  // GitHub と揃える（設定がなければ何もしない）。結果は rn-sync-state に残す
+  function syncNow(force) {
+    var cfg = syncConfig();
+    if (!cfg || !syncActive()) return Promise.resolve(false);
+    if (syncBusy) {
+      syncAgain = true;
+      return syncBusy;
+    }
+    syncBusy = syncRound(cfg, 0, force)
+      .then(
+        function () {
+          setSyncState({ at: Date.now(), err: "" });
+          return true;
+        },
+        function (e) {
+          setSyncState({ err: (e && e.kind) || "net" });
+          return false;
+        }
+      )
+      .then(function (ok) {
+        syncBusy = null;
+        runHooks(syncStatusHooks);
+        if (syncAgain) {
+          syncAgain = false;
+          scheduleSync(1000);
+        }
+        return ok;
+      });
+    return syncBusy;
+  }
+
+  function scheduleSync(ms) {
+    if (!syncConfig()) return;
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(function () {
+      syncNow(false);
+    }, ms);
+  }
+
+  // ページを離れる・隠れるとき: 最後に読んだ GitHub の記録をもとに、変わった分だけを書き込む
+  // （読み直す時間がないので1回だけ。ほかの端末と重なって失敗しても、次に開いたときに揃う）
+  function syncOnHide() {
+    var cfg = syncConfig();
+    if (!cfg || !syncActive() || !syncRemote || syncBusy || syncHiding) return;
+    var cleared = Math.max(syncRemote.data.cleared || 0, syncState().clearAt || 0);
+    var merged = shareable(mergeRead(readMap(), syncRemote.data.read, cleared));
+    if (readSig(merged, cleared) === readSig(syncRemote.data.read, syncRemote.data.cleared)) return;
+    var data = { v: 1, cleared: cleared, read: merged };
+    syncHiding = true;
+    // 閉じたあとも送り終えられるように keepalive を付ける（送れる大きさの上限 64KB に収まるときだけ）
+    syncPush(cfg, syncRemote.sha, data, syncText(data).length < 45000).then(
+      function (sha) {
+        syncHiding = false;
+        syncRemote = { sha: sha, data: data };
+        setSyncState({ at: Date.now(), err: "" });
+      },
+      function () {
+        syncHiding = false;
+      }
+    );
+  }
+
+  // 設定する（鍵の形・リポジトリが非公開か・書き込めるかを確かめてから保存する）。結果を done(エラーの種類 or "") に渡す
+  function setupSync(repo, token, done) {
+    repo = String(repo || "").trim();
+    token = String(token || "").trim();
+    if (!/^[A-Za-z0-9-]{1,39}\/[A-Za-z0-9._-]{1,100}$/.test(repo)) {
+      done("リポジトリは「持ち主/名前」の形で入れてください。");
+      return;
+    }
+    if (!/^github_pat_[A-Za-z0-9_]{20,}$/.test(token)) {
+      done("鍵は「github_pat_」で始まる、権限を絞れる鍵（Fine-grained personal access token）を使ってください。");
+      return;
+    }
+    if (!window.fetch || !window.TextEncoder) {
+      done("このブラウザでは使えません。");
+      return;
+    }
+    var cfg = { repo: repo, token: token };
+    // 確かめられなかったときは、前の設定に戻す
+    var prevConfig = load(KEY_SYNC);
+    var prevState = load(KEY_SYNC_STATE);
+    var saved = false;
+    ghRequest(cfg, "GET", repoPath(cfg))
+      .then(function (res) {
+        if (!res.ok) throw syncError(statusKind(res));
+        return res.json();
+      })
+      .then(function (j) {
+        if (!j || j.private !== true) throw syncError("public");
+        save(KEY_SYNC, JSON.stringify(cfg));
+        save(KEY_SYNC_STATE, "");
+        saved = true;
+        syncRemote = null;
+        return syncRound(cfg, 0, true);
+      })
+      .then(
+        function () {
+          setSyncState({ at: Date.now(), err: "" });
+          runHooks(syncStatusHooks);
+          done("");
+        },
+        function (e) {
+          if (saved) {
+            save(KEY_SYNC, prevConfig || "");
+            save(KEY_SYNC_STATE, prevState || "");
+            syncRemote = null;
+          }
+          done(SYNC_MESSAGES[(e && e.kind) || "net"] || SYNC_MESSAGES.net);
+        }
+      );
+  }
+
+  // 揃えた結果を、人が読む文にする
+  function syncStatusText() {
+    var cfg = syncConfig();
+    if (!cfg) return "";
+    if (!historyOn()) return "読んだ記事の記録を「残さない」にしているので、揃えていません。";
+    var st = syncState();
+    if (st.err) return SYNC_MESSAGES[st.err] || SYNC_MESSAGES.net;
+    if (!st.at) return "まだ揃えていません。";
+    var d = new Date(st.at);
+    var two = function (n) {
+      return (n < 10 ? "0" : "") + n;
+    };
+    return "GitHub の「" + cfg.repo + "」と揃えています（最後に揃えた時刻: " + (d.getMonth() + 1) + "月" + d.getDate() + "日 " + two(d.getHours()) + ":" + two(d.getMinutes()) + "）。";
+  }
+
+  // 人の手で直す必要がある失敗か（つながらない・重なったは、あとで自然に揃うので数えない）
+  function syncNeedsAction() {
+    var err = syncConfig() && historyOn() ? syncState().err : "";
+    return err === "auth" || err === "missing" || err === "forbidden" || err === "public";
   }
 
   // 文字列をクリップボードへ（できたかどうかを done に伝える）
@@ -351,6 +751,8 @@
 
   // トップページの検索・絞り込みを外から動かす窓口（setupIndex が入れる）
   var indexApi = null;
+  // メニューの「ほかの端末と揃える（GitHub）」を開く（setupMenu が入れる）
+  var openSyncSetup = null;
 
   // ---------- メニュー（目次・記事を探す・カテゴリ・ページ・表示設定） ----------
   function setupMenu() {
@@ -557,23 +959,153 @@
     }));
     viewSec.appendChild(el("p", { class: "tools-note" }, "設定はこの端末のブラウザにだけ保存されます。"));
 
-    // 6. この端末の記録（あとで読む・読んだ記事）: 記録をやめる・消す
+    // 6. この端末の記録（あとで読む・読んだ記事）: 記録をやめる・消す。GitHub と揃える（設定した人だけ）
     var recSec = section("この端末の記録");
     recSec.appendChild(group("読んだ記事の記録", "rn-history", [["", "残す"], ["off", "残さない"]], historyOn() ? "" : "off", function (v) {
       save(KEY_HISTORY, v);
-      // 残さないにしたら、いまある記録も消す
+      // 残さないにしたら、いまある記録も消す（GitHub と揃えるのも止まる）
       if (v === "off") save(KEY_READ, "");
+      runHooks(syncStatusHooks);
+      if (v === "") syncNow(false);
     }));
     var clearBtn = el("button", { type: "button", class: "random-btn clear-btn" }, "保存した記事と記録を消す");
     clearBtn.addEventListener("click", function () {
-      if (!window.confirm("「あとで読む」で保存した記事と、読んだ記事の記録を、この端末から消します。よろしいですか？")) return;
+      var syncing = syncActive();
+      var ask = syncing
+        ? "「あとで読む」で保存した記事と、読んだ記事の記録を消します。GitHub と揃えているので、GitHub とほかの端末の、読んだ記事の記録も消えます。よろしいですか？"
+        : "「あとで読む」で保存した記事と、読んだ記事の記録を、この端末から消します。よろしいですか？";
+      if (!window.confirm(ask)) return;
       save(KEY_SAVED, "");
       save(KEY_READ, "");
       save(KEY_SEEN, "");
-      location.reload();
+      if (!syncing) {
+        location.reload();
+        return;
+      }
+      // 消した時刻を GitHub に残す（ほかの端末は、次に揃えたときに、それより前の記録を捨てる）。
+      // 送れなくても時刻はこの端末に残るので、次に開いたときに送る
+      setSyncState({ clearAt: Date.now() });
+      clearBtn.disabled = true;
+      Promise.race([
+        syncNow(false),
+        new Promise(function (r) {
+          setTimeout(r, 5000);
+        })
+      ]).then(function () {
+        location.reload();
+      });
     });
     recSec.appendChild(clearBtn);
-    recSec.appendChild(el("p", { class: "tools-note" }, "「あとで読む」と読んだ記事の記録は、この端末のブラウザにだけ保存されます（外には送られません）。"));
+    var recNote = el("p", { class: "tools-note" });
+    recSec.appendChild(recNote);
+
+    // GitHub と揃える: 設定した端末と、「#sync-setup」を付けて開いたときだけ出す
+    var syncWrap = el("div", { class: "sync-box", id: "sync-setup" });
+    var syncShown = location.hash === SYNC_HASH;
+    var syncEditing = false; // 鍵を入れ替える欄を開いているか
+    function syncForm(cfg, status) {
+      var form = el("form", { class: "sync-form" });
+      var host = location.hostname;
+      var guess = /\.github\.io$/.test(host) ? host.split(".")[0] + "/reading-log" : "";
+      form.appendChild(el("label", { class: "sync-label", for: "sync-repo" }, "リポジトリ（持ち主/名前）"));
+      var repoIn = el("input", { type: "text", id: "sync-repo", class: "search-input", autocomplete: "off", autocapitalize: "off", spellcheck: "false" });
+      repoIn.value = cfg ? cfg.repo : guess;
+      form.appendChild(repoIn);
+      form.appendChild(el("label", { class: "sync-label", for: "sync-token" }, "鍵（github_pat_ で始まるもの）"));
+      var tokenIn = el("input", { type: "password", id: "sync-token", class: "search-input", autocomplete: "off", autocapitalize: "off", spellcheck: "false" });
+      form.appendChild(tokenIn);
+      var go = el("button", { type: "submit", class: "random-btn" }, cfg ? "新しい鍵で揃える" : "保存して揃える");
+      form.appendChild(go);
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        go.disabled = true;
+        status.textContent = "確かめています…";
+        var token = tokenIn.value;
+        tokenIn.value = ""; // 入れた鍵を画面に残さない
+        setupSync(repoIn.value, token, function (err) {
+          go.disabled = false;
+          if (err) {
+            status.textContent = err;
+            status.classList.add("is-error");
+            return;
+          }
+          syncEditing = false;
+          renderSync();
+        });
+      });
+      return form;
+    }
+    function renderSync() {
+      var cfg = syncConfig();
+      recNote.textContent = cfg
+        ? "「あとで読む」は、この端末のブラウザにだけ保存されます。読んだ記事の記録は、この端末と、下の GitHub のリポジトリに保存されます。"
+        : "「あとで読む」と読んだ記事の記録は、この端末のブラウザにだけ保存されます（外には送られません）。";
+      syncWrap.textContent = "";
+      syncWrap.hidden = !cfg && !syncShown;
+      if (syncWrap.hidden) return;
+      syncWrap.appendChild(el("p", { class: "sync-title" }, "ほかの端末と揃える（GitHub）"));
+      var status = el("p", { class: "sync-status", role: "status", "aria-live": "polite" });
+      syncWrap.appendChild(status);
+      if (!cfg) {
+        syncWrap.appendChild(
+          el("p", { class: "tools-note" }, "自分の GitHub の非公開リポジトリに、読んだ記事の記録（記事名・読み進んだ割合・最後にいた章・時刻）を置いて、ほかの端末でも「読みかけ」「読了」の印を出します。")
+        );
+        syncWrap.appendChild(syncForm(null, status));
+      } else {
+        status.textContent = syncStatusText();
+        status.classList.toggle("is-error", syncNeedsAction());
+        var row = el("div", { class: "sync-actions" });
+        var now = el("button", { type: "button", class: "random-btn" }, "いま揃える");
+        now.addEventListener("click", function () {
+          now.disabled = true;
+          status.textContent = "揃えています…";
+          syncNow(false).then(function () {
+            renderSync();
+          });
+        });
+        // 鍵の期限切れなどでは、鍵を入れる欄を最初から出す（そのときは開け閉めのボタンを出さない）
+        var mustRekey = syncState().err === "auth";
+        var rekey = el("button", { type: "button", class: "random-btn", "aria-expanded": syncEditing ? "true" : "false" }, syncEditing ? "入れ替えをやめる" : "鍵を入れ替える");
+        rekey.addEventListener("click", function () {
+          syncEditing = !syncEditing;
+          renderSync();
+        });
+        var stop = el("button", { type: "button", class: "random-btn" }, "揃えるのをやめる");
+        stop.addEventListener("click", function () {
+          if (!window.confirm("この端末で GitHub と揃えるのをやめ、鍵をこの端末から消します。この端末と GitHub の記録は残ります。よろしいですか？")) return;
+          save(KEY_SYNC, "");
+          save(KEY_SYNC_STATE, "");
+          syncRemote = null;
+          syncShown = true;
+          renderSync();
+          runHooks(syncStatusHooks);
+        });
+        row.appendChild(now);
+        if (!mustRekey) row.appendChild(rekey);
+        row.appendChild(stop);
+        syncWrap.appendChild(row);
+        if (syncEditing || mustRekey) syncWrap.appendChild(syncForm(cfg, status));
+      }
+      var note = el("p", { class: "tools-note" });
+      note.appendChild(
+        document.createTextNode("鍵は、そのリポジトリだけを選び、Contents の読み書きだけを許した Fine-grained personal access token にしてください。鍵はこの端末のブラウザにだけ保存し、GitHub（api.github.com）にだけ送ります。")
+      );
+      note.appendChild(el("a", { href: "https://github.com/settings/personal-access-tokens/new", target: "_blank", rel: "noopener" }, "鍵を作る（GitHub）"));
+      syncWrap.appendChild(note);
+    }
+    renderSync();
+    syncStatusHooks.push(function () {
+      // 鍵を入れている途中は、欄を作り直さない
+      if (!syncWrap.contains(document.activeElement) || document.activeElement.tagName !== "INPUT") renderSync();
+    });
+    recSec.appendChild(syncWrap);
+    // トップの「揃えられていません」と「#sync-setup」から開く（メニューの中だけを、この欄まで送る）
+    openSyncSetup = function () {
+      syncShown = true;
+      renderSync();
+      open(true);
+      panel.scrollTop = Math.max(0, syncWrap.getBoundingClientRect().top - panel.getBoundingClientRect().top + panel.scrollTop - 8);
+    };
 
     btn.addEventListener("click", function () {
       open(panel.hidden);
@@ -583,6 +1115,8 @@
       open(false);
     });
     document.addEventListener("click", function (e) {
+      // 押したボタンが、押した直後に作り直されて画面から外れたとき（GitHub と揃える欄など）は、外を押したとみなさない
+      if (!e.target.isConnected) return;
       if (!panel.hidden && !panel.contains(e.target) && !btn.contains(e.target) && !(tocBtn && tocBtn.contains(e.target))) open(false);
     });
     document.addEventListener("keydown", function (e) {
@@ -596,6 +1130,8 @@
     nav.appendChild(btn);
     header.appendChild(panel);
     document.body.appendChild(scrim);
+    // 「#sync-setup」を付けて開いたら、メニューの「ほかの端末と揃える（GitHub）」を開く
+    if (location.hash === SYNC_HASH) openSyncSetup();
   }
 
   // ---------- 記事ページ ----------
@@ -707,6 +1243,12 @@
           section.appendChild(box);
         }
         article.insertAdjacentElement("afterend", section);
+        // GitHub から読んだ記事の記録が届いたら、印を描き直す
+        syncReadHooks.push(function () {
+          Array.prototype.forEach.call(list.children, function (li) {
+            addFlags(li, slugOf(li), savedList(), readMap(), false);
+          });
+        });
       })
       .catch(function () {
         /* 読めないときは何も出さない（フッターの「記事一覧」から戻れる） */
@@ -912,13 +1454,17 @@
     }
 
     // 続きから読む: 前に途中まで読んだ記事を開いたら、最後にいた章へ移るボタンを出す
-    // （章を指して開いたとき、最後まで読んだ記事、ブラウザが元の位置に戻したときは出さない）
-    if (before && historyOn() && !location.hash && readState(before) === "part" && (before[3] || 0) >= READ_PART && before[2]) {
+    // （章を指して開いたとき、最後まで読んだ記事、ブラウザが元の位置に戻したときは出さない）。
+    // GitHub と揃えていて、ほかの端末で途中まで読んだ記録があとから届いたときも出す
+    var resumeOffered = false;
+    function offerResume(rec) {
+      if (resumeOffered || !rec || !historyOn() || location.hash || readState(rec) !== "part" || (rec[3] || 0) < READ_PART || !rec[2]) return;
       var resumeAt = null;
       spy.forEach(function (x) {
-        if (x.id === before[2]) resumeAt = x;
+        if (x.id === rec[2]) resumeAt = x;
       });
       if (resumeAt) {
+        resumeOffered = true;
         setTimeout(function () {
           if (window.scrollY > 400) return;
           var toast = el("div", { class: "resume-toast", role: "status" });
@@ -940,6 +1486,10 @@
         }, 600);
       }
     }
+    offerResume(before);
+    syncReadHooks.push(function () {
+      offerResume(readMap()[slug]);
+    });
 
     // 見出しへのリンクをコピー（章を指して共有できるように。アドレス欄もその章の URL にする）
     var headingStatus = el("span", { class: "sr-only", role: "status", "aria-live": "polite" });
@@ -1183,8 +1733,15 @@
     // カテゴリの見出しがない並び（新しい順・古い順）で見せるカテゴリ名
     allItems.forEach(function (it) {
       addCatLabel(it.li, it.group.name);
-      addFlags(it.li, it.slug, saved, readRec, it.isNew);
     });
+    // この端末の記録からの印（GitHub と揃えていて、ほかの端末の記録が届いたときも描き直す）
+    function paintFlags() {
+      readRec = readMap();
+      allItems.forEach(function (it) {
+        addFlags(it.li, it.slug, saved, readRec, it.isNew);
+      });
+    }
+    paintFlags();
 
     // 並び順の切り替え（カテゴリ別／新しい順／古い順）と、新しい順・古い順のときに使う一覧
     var switchWrap = el("div", { class: "view-switch", role: "group", "aria-label": "並び順" });
@@ -1511,26 +2068,55 @@
     actions.appendChild(randomBtn);
 
     // 読みかけの記事（いちばん最近のもの）への近道。最後にいた章へ移る
-    var resume = null;
-    allItems.forEach(function (it) {
-      var rec = readRec[it.slug];
-      if (readState(rec) !== "part" || (rec[3] || 0) < READ_PART) return;
-      if (!resume || (rec[0] || 0) > (resume.rec[0] || 0)) resume = { it: it, rec: rec };
-    });
-    if (resume) {
+    var resumeLine = null;
+    function showResumeLine() {
+      if (resumeLine) resumeLine.remove();
+      resumeLine = null;
+      var resume = null;
+      allItems.forEach(function (it) {
+        var rec = readRec[it.slug];
+        if (readState(rec) !== "part" || (rec[3] || 0) < READ_PART) return;
+        if (!resume || (rec[0] || 0) > (resume.rec[0] || 0)) resume = { it: it, rec: rec };
+      });
+      if (!resume) return;
       var titleEl = resume.it.li.querySelector(".article-card-title");
       var titleCopy = titleEl ? titleEl.cloneNode(true) : null;
-      if (titleCopy) {
-        Array.prototype.forEach.call(titleCopy.querySelectorAll(".article-card-sub"), function (n) {
-          n.remove();
-        });
-        var line = el("p", { class: "resume-line" });
-        line.appendChild(el("span", { class: "card-flag is-part" }, "読みかけ"));
-        line.appendChild(el("a", { href: "articles/" + resume.it.slug + ".html" + (resume.rec[2] ? "#" + resume.rec[2] : "") }, titleCopy.textContent.trim()));
-        line.appendChild(el("span", { class: "resume-note" }, "（" + resume.rec[3] + "%まで）"));
-        box.appendChild(line);
-      }
+      if (!titleCopy) return;
+      Array.prototype.forEach.call(titleCopy.querySelectorAll(".article-card-sub"), function (n) {
+        n.remove();
+      });
+      resumeLine = el("p", { class: "resume-line" });
+      resumeLine.appendChild(el("span", { class: "card-flag is-part" }, "読みかけ"));
+      resumeLine.appendChild(el("a", { href: "articles/" + resume.it.slug + ".html" + (resume.rec[2] ? "#" + resume.rec[2] : "") }, titleCopy.textContent.trim()));
+      resumeLine.appendChild(el("span", { class: "resume-note" }, "（" + resume.rec[3] + "%まで）"));
+      // 「揃えられていません」の案内より前に置く
+      box.insertBefore(resumeLine, syncAlert && syncAlert.parentNode === box ? syncAlert : null);
     }
+
+    // GitHub と揃えている人で、鍵の期限切れなど、手で直す必要があるとき
+    var syncAlert = null;
+    function showSyncAlert() {
+      if (syncAlert) syncAlert.remove();
+      syncAlert = null;
+      if (!syncNeedsAction()) return;
+      syncAlert = el("p", { class: "sync-alert" });
+      syncAlert.appendChild(document.createTextNode("ほかの端末と揃えられていません。"));
+      var fix = el("button", { type: "button", class: "random-btn" }, "メニューで確かめる");
+      fix.addEventListener("click", function (e) {
+        // メニューの外を押したら閉じる処理に、この押下が届かないようにする
+        e.stopPropagation();
+        if (openSyncSetup) openSyncSetup();
+      });
+      syncAlert.appendChild(fix);
+      box.appendChild(syncAlert);
+    }
+    showResumeLine();
+    showSyncAlert();
+    syncReadHooks.push(function () {
+      paintFlags();
+      showResumeLine();
+    });
+    syncStatusHooks.push(showSyncAlert);
 
     input.addEventListener("input", render);
     // Enter（スマホのキーボードの「検索」）で、キーボードを閉じて結果の先頭まで画面を送る
@@ -1598,5 +2184,13 @@
     if (article) setupArticle(article);
     var box = document.querySelector(".article-search-box");
     if (box) setupIndex(box);
+    // GitHub と揃える（設定した人だけ。設定がなければ何もしない）。
+    // 離れるときの書き込みは、記事ページがその時点の記録を残したあとに動くよう、ここで登録する
+    syncNow(false);
+    window.addEventListener("pagehide", syncOnHide);
+    document.addEventListener("visibilitychange", function () {
+      if (document.visibilityState === "hidden") syncOnHide();
+      else if (Date.now() - (syncState().at || 0) > 60000) syncNow(false);
+    });
   });
 })();

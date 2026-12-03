@@ -81,6 +81,7 @@ python3 -I tools/change_base_url.py https://atsatshub.github.io/research-notes/ 
 
 ## 広告（Google AdSense）を入れるとき
 
+- **先に確かめること**: 読んだ記事の記録を GitHub と揃える機能（`assets/site.js`）の鍵は、ブラウザの localStorage にあり、同じサイトで動く広告のスクリプトからも読めるようになる。入れるなら、その機能を使っている端末で「揃えるのをやめる」を押すか、読まれても困らないこと（鍵で触れるのは記録用のリポジトリだけ）を承知のうえで入れる。`tools/check_site.py` の `ALLOWED_SCRIPTS` と `JS_URLS` に広告の分を足さないと、検査が止める。
 - `privacy.html` の「広告配信事業者の Cookie」の「現在の状況」を、掲載開始の日付に書き換える。`about.html` の「広告」の文も同じく直す。
 - AdSense の管理画面で発行される `ads.txt` をリポジトリのルートに置く（`https://ドメイン/ads.txt` で開けること）。
 - 広告コードは `template.html` のコメントで示した位置（要点まとめの下、出典の上）に `div.ad-slot` で入れる。高さを先に確保してあるので、表示後に本文がずれない。

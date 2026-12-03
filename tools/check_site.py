@@ -21,6 +21,10 @@ CLAUDE.md のルールのうち、HTML を読むだけで確かめられるも�
   assets/style.css に定義されているか
 - 文字数: 要点まとめ 45字・ひとこと（item-point）35字・「くわしく」の箇条書き 60字（目安は40字前後）、
   1文に強調（strong）は1か所まで
+- 外への送信・スクリプト（GitHub と揃える機能の鍵を、ほかのスクリプトに読まれないようにするため）:
+  ページが読み込むスクリプトは assets/site.js と assets/article.js だけ（ほかは構造化データの JSON-LD だけ）、
+  iframe・on〜= の属性・外部の画像やスタイルがない、assets/*.js が HTML を文字列で書き込んだり
+  文字列をスクリプトとして動かしたりしない、通信先はサイト自身と api.github.com だけ
 問題がなければ「ALL OK」と出る。
 """
 import glob
@@ -260,6 +264,68 @@ def check_thumbs(idx):
     return out
 
 
+# ---------- 外への送信・スクリプト ----------
+# assets/site.js は、設定した人だけ、読んだ記事の記録を GitHub（api.github.com）と揃える。
+# その鍵はブラウザの localStorage にあり、同じサイトで動くスクリプトなら読めてしまうので、
+# 読み込むスクリプトと通信先を、ここで決めたものだけに保つ（増やすときは、鍵への影響を考えてから足す）
+ALLOWED_SCRIPTS = {"assets/site.js", "../assets/site.js", "/research-notes/assets/site.js",
+                   "assets/article.js", "../assets/article.js"}
+# assets/*.js で使わないもの（HTML を文字列で書き込む、文字列をスクリプトとして動かす、外へ送る道具）
+JS_FORBIDDEN = ["innerHTML", "outerHTML", "insertAdjacentHTML", "document.write", "eval(", "new Function",
+                "XMLHttpRequest", "sendBeacon", "WebSocket", "EventSource", "importScripts", "import(",
+                'setTimeout("', "setTimeout('", 'setInterval("', "setInterval('"]
+# assets/*.js に書いてよい URL（通信先は api.github.com だけ。もう1つは鍵を作るページへのリンク）
+JS_URLS = ("https://api.github.com", "https://github.com/settings/personal-access-tokens/new")
+# fetch( の行き先の書き方（サイト自身のファイルか、GitHub の API）
+FETCH_TARGETS = ("siteBase() + ", '"assets/', "SYNC_API + ")
+
+
+def strip_js_comments(code):
+    """/* */ と、行の先頭からの // を除く（文字列の中の「https://」は残す）"""
+    code = re.sub(r"/\*.*?\*/", "", code, flags=re.S)
+    return re.sub(r"^\s*//.*$", "", code, flags=re.M)
+
+
+def check_security(pages):
+    out = []
+    for f in pages:
+        s = open(f, encoding="utf-8").read()
+        for attrs in re.findall(r"<script\b([^>]*)>", s, re.I):
+            src = re.search(r'\bsrc="([^"]*)"', attrs)
+            if src:
+                if src.group(1) not in ALLOWED_SCRIPTS:
+                    out.append(f"{f}: 読み込んでよいスクリプトではない: {src.group(1)}")
+            elif 'type="application/ld+json"' not in attrs:
+                out.append(f"{f}: ページの中にスクリプトがある（<script{attrs}>）")
+        for tag in ("iframe", "frame", "object", "embed", "base", "applet"):
+            if re.search(rf"<{tag}\b", s, re.I):
+                out.append(f"{f}: <{tag}> がある")
+        if re.search(r"<[a-zA-Z][^>]*\son[a-z]+\s*=", s):
+            out.append(f"{f}: on〜= の属性（ページの中のスクリプト）がある")
+        for tag, attr, url in re.findall(r'<(img|source|video|audio|track|link|form|input)\b[^>]*?\b(src|srcset|href|action|formaction)="((?:https?:)?//[^"]*)"', s, re.I):
+            if not url.startswith(BASE):
+                out.append(f"{f}: 外部のファイルを読む・外へ送る <{tag} {attr}>: {url}")
+    for f in sorted(glob.glob("assets/*.js")):
+        f = f.replace(os.sep, "/")
+        code = strip_js_comments(open(f, encoding="utf-8").read())
+        for w in JS_FORBIDDEN:
+            if w in code:
+                out.append(f"{f}: 使わないことにしているもの: {w}")
+        for url in re.findall(r"""["'`]((?:https?:)?//[^"'`]*)""", code):
+            # 「https://api.github.com.example」のような、名前の続く別のサイトは通さない
+            if not any(url == u or url.startswith(u + "/") for u in JS_URLS):
+                out.append(f"{f}: 決めた先以外の URL: {url}")
+        for m in re.finditer(r"\bfetch\(\s*", code):
+            if not code[m.end():m.end() + 20].startswith(FETCH_TARGETS):
+                out.append(f"{f}: fetch の行き先が決めた形ではない: {code[m.end():m.end() + 40]!r}")
+        if "SYNC_API" in code and 'var SYNC_API = "https://api.github.com";' not in code:
+            out.append(f"{f}: SYNC_API が api.github.com ではない")
+    css = open("assets/style.css", encoding="utf-8").read()
+    if re.search(r"@import|url\(\s*['\"]?(?:https?:)?//", css, re.I):
+        out.append("assets/style.css: 外部のファイルを読んでいる（@import または url(http…)）")
+    return out
+
+
 def main():
     if not os.path.exists("CLAUDE.md"):
         sys.exit("リポジトリのルートで実行してください")
@@ -296,6 +362,13 @@ def main():
         for o in thumb_errs:
             print("  -", o)
         total += len(thumb_errs)
+    # 外への送信・スクリプト（GitHub と揃える機能の鍵を守るため）
+    sec_errs = check_security(articles + ROOT_PAGES + ["template.html"])
+    if sec_errs:
+        print("== 外への送信・スクリプト")
+        for o in sec_errs:
+            print("  -", o)
+        total += len(sec_errs)
     for loc in re.findall(r"<loc>([^<]+)</loc>", sm):
         p = loc.replace(BASE, "") or "index.html"
         if not os.path.exists(p):
