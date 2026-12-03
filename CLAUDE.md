@@ -78,6 +78,8 @@
 - 文字コードは UTF-8、`<html lang="ja">`、viewport メタタグ、サイトのアイコン（`favicon.svg` などの `<link rel="icon">`）を必ず入れる（ひな形どおり）。
 - `<head>` には、共通スクリプト `assets/site.js`（defer なし。表示設定・読了の目安・共有ボタン・トップへ戻るなどを担当）と、SNSで共有されたときの表示用タグ（`canonical`・`og:*`・`twitter:card`）を入れる（ひな形どおり）。`canonical` と `og:url` は記事のURLに、`og:title`・`og:description` は `<title>`・`description` に合わせる。`og:image` は `tools/update_pages.py` が記事の最初の写真に書き換える（ひな形のままでよい）。
 - アクセス解析・外部送信はしない。表示設定と、読むための記録（あとで読む・読んだ記事と位置・前回見た新着の番号）は、ブラウザの localStorage にだけ保存する（`about.html`・`privacy.html` に明記済み）。保存するものを増やすときは、この2ページの記載も直す。
+  - 例外: 閲覧者が自分で設定したときだけ、読んだ記事の記録を、その人の GitHub の非公開リポジトリ（`reading-log.json`）と揃える（`assets/site.js` の「GitHub と揃える」。2026年12月にオーナーの希望で追加。送り先は api.github.com だけ、鍵は「github_pat_」で始まる Fine-grained token だけを受け付け、localStorage に置く）。設定の入口は、URL に `#sync-setup` を付けて開いたメニュー（ふだんのメニューには出さない）。
+  - この鍵は、同じサイトで動くスクリプトなら読めてしまう。外部のスクリプト（広告の AdSense、アクセス解析、CDN のライブラリなど）を足すと、そのスクリプトから鍵が読めるようになるので、足す前にオーナーに確かめる。`tools/check_site.py` は、決めたもの以外のスクリプト・通信先や、HTML を文字列で書き込む書き方を指摘する（足すと決めたら、その検査の許可の一覧も直す）。
 
 ## 6. 記事の追加手順
 

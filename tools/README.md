@@ -10,7 +10,7 @@
 | `make_data.py` | 検索用のデータ（`assets/search-index.json`。記事の中の見出し・要点）、関連する記事（`assets/related.json`。本文の言葉の近さで4件）、RSS（`feed.xml`）を作る。ふだんは `update_pages.py` が呼ぶので、単独で実行しなくてよい |
 | `make_thumbs.py` | 記事一覧のサムネイルを作る（各記事の最初の写真を 4:3 に切り抜いて `articles/images/thumbs/` へ。どの記事にも写真を1枚以上入れる）。トップ末尾の「記事一覧の写真の出典」も作り直す。Pillow が必要。何度実行してもよい |
 | `drop_source.py` | 公開済みの記事から出典を1件消し、後ろの番号を詰める |
-| `check_site.py` | HTML を読むだけでできるチェック（head・canonical・sitemap・出典の対応・文字数ルール・サムネイルと写真の出典、検索用のデータ・関連する記事・RSS が古くないか、など） |
+| `check_site.py` | HTML を読むだけでできるチェック（head・canonical・sitemap・出典の対応・文字数ルール・サムネイルと写真の出典、検索用のデータ・関連する記事・RSS が古くないか、決めたもの以外のスクリプト・通信先がないか、など） |
 | `check_pages.js` | ブラウザ（Playwright）での表示チェック（はみ出し・折りたたみ・出典の吹き出し・印刷・トップの検索） |
 | `check_links.py` | 外部リンクが開けるか（200 以外を表示） |
 | `shot.js` | ページの一部をスクリーンショットして目で確認する |
