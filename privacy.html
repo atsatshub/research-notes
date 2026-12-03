@@ -40,8 +40,8 @@
       <h3>端末に保存する設定と記録</h3>
       <p class="item-point">表示設定と読むための記録は、端末のブラウザに保存します</p>
       <ul class="service-list">
-        <li><p class="service-name">保存するもの</p><p class="service-what">文字の大きさと配色の設定、「あとで読む」で保存した記事、読んだ記事と読み進んだ位置、トップページで前回までに見た記事の番号（「新着」の印に使います）</p><p class="service-cond">氏名やメールアドレスなど、個人を特定する情報は含みません</p></li>
-        <li><p class="service-name">やめる・消す</p><p class="service-what">メニューの「この端末の記録」で、読んだ記事の記録をやめること、保存した記事と記録を消すことができます</p></li>
+        <li><p class="service-name">保存するもの</p><p class="service-what">文字の大きさと配色の設定、「あとで読む」で保存した記事、お気に入りに入れた記事（入れた・外した時刻）、読んだ記事と読み進んだ位置、トップページで前回までに見た記事の番号（「新着」の印に使います）</p><p class="service-cond">氏名やメールアドレスなど、個人を特定する情報は含みません</p></li>
+        <li><p class="service-name">やめる・消す</p><p class="service-what">メニューの「この端末の記録」で、読んだ記事の記録をやめること、保存した記事・お気に入り・記録を消すことができます</p></li>
         <li><p class="service-name">保存先</p><p class="service-what">ブラウザの localStorage（端末の中）</p><p class="service-cond">当サイトのサーバーには送られません。外にも送りません（下の「GitHub と揃える機能」を自分で設定した場合を除きます）。ブラウザのサイトデータを消すと元に戻ります</p></li>
         <li><p class="service-name">当サイト自身の解析</p><p class="service-what">当サイトのページには、アクセス解析のスクリプトを入れていません</p></li>
       </ul>
@@ -49,9 +49,9 @@
 
     <section class="item-card">
       <h3>GitHub と揃える機能（設定した方だけ）</h3>
-      <p class="item-point">自分で設定した場合だけ、読んだ記事の記録を自分の GitHub に置きます</p>
+      <p class="item-point">自分で設定した場合だけ、読んだ記事の記録とお気に入りを自分の GitHub に置きます</p>
       <ul class="service-list">
-        <li><p class="service-name">送るもの</p><p class="service-what">「読みかけ」「読了」になった記事の名前、読み進んだ割合、最後にいた章、記録した時刻と、記録を消した時刻</p><p class="service-cond">「あとで読む」で保存した記事と、表示設定は送りません</p></li>
+        <li><p class="service-name">送るもの</p><p class="service-what">「読みかけ」「読了」になった記事の名前、読み進んだ割合、最後にいた章、記録した時刻、お気に入りに入れた・外した記事の名前と時刻、記録を消した時刻</p><p class="service-cond">「あとで読む」で保存した記事と、表示設定は送りません</p></li>
         <li><p class="service-name">送り先</p><p class="service-what">閲覧した方が自分で指定した、GitHub の非公開リポジトリ（GitHub の API: api.github.com）</p><p class="service-cond">当サイトのサーバーには届きません。公開のリポジトリは指定できません</p></li>
         <li><p class="service-name">鍵（アクセストークン）</p><p class="service-what">閲覧した方が GitHub で作った鍵を、その端末のブラウザ（localStorage）にだけ保存し、GitHub の API にだけ送ります</p><p class="service-cond">鍵は画面に表示しません。GitHub の設定画面で、いつでも無効にできます</p></li>
         <li><p class="service-name">やめる</p><p class="service-what">メニューの「この端末の記録」の「揃えるのをやめる」で、その端末から鍵を消せます。GitHub に置いた記録は、そのリポジトリで消せます</p></li>
