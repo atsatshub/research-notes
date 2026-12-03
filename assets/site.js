@@ -19,11 +19,12 @@
      検索語・カテゴリ・並び順は URL（?q=…&cat=…&sort=new または old）に残すので、共有や「戻る」で同じ状態に戻れる
   5. この端末に残す記録（ブラウザの localStorage だけ。外には送らない）
      - あとで読む: 記事の「あとで読む」で保存し、トップの「保存した記事」で一覧する
+     - お気に入り: 記事の「☆ お気に入り」で入れ、カードに「お気に入り」の印を出し、トップの「お気に入り」で一覧する
      - 読んだ記事: 読み進んだ割合と章を記録し、カードに「読みかけ」「読了」の印を出す。
        読みかけの記事を開くと「続きから読む」を出す。メニューの「この端末の記録」で、記録をやめる・消すことができる
      - 前回の訪問より後に追加された記事に「新着」の印を出す
      - 例外として、閲覧者が自分の GitHub の非公開リポジトリと鍵を設定したときだけ、
-       読んだ記事の記録をそのリポジトリ（api.github.com）と揃え、ほかの端末でも印を出す
+       読んだ記事の記録とお気に入りをそのリポジトリ（api.github.com）と揃え、ほかの端末でも印を出す
        （設定の入口は「#sync-setup」を付けて開いたメニュー。くわしくは下の「GitHub と揃える」）
   6. 記事ページの道具: 見出しへのリンクのコピー、横に長い表の「横にスクロールできます」、
      誤りを知らせるリンク（GitHub の Issue）。検索結果から章へ移るときは、検索語を記事の中で目立たせる
@@ -71,7 +72,11 @@
   var KEY_READ = "rn-read"; // 読んだ記事: { 記事名: [開いた時刻, いちばん先まで読んだ割合, 最後にいた章の id, そのときの割合] }
   var KEY_HISTORY = "rn-history"; // "off" のとき、読んだ記事を記録しない
   var KEY_SEEN = "rn-seen"; // トップで見た新着: [前回までに見た通し番号, いま見ている通し番号, 区切りを進めた時刻]
+  // お気に入り: { 記事名: [入れた・外した時刻, 1＝お気に入り / 0＝外した] }
+  // （外した記録も残す。GitHub と揃えるときに、外したことをほかの端末へ伝えるため）
+  var KEY_FAV = "rn-fav";
   var SAVED_MAX = 200; // 保存できる記事の数
+  var FAV_MAX = 1000; // お気に入りの記録の数（超えたら、外した記録、古い記録の順に捨てる）
   var READ_MAX = 1000; // 読んだ記事の記録の数（超えたら、開いただけの記録、古い記録の順に捨てる）
   var READ_DONE = 90; // この割合まで読んだら「読了」
   var READ_PART = 10; // この割合まで読んだら「読みかけ」（開いてすぐ閉じた記事は数えない）
@@ -101,6 +106,46 @@
     });
     if (on) list.unshift(slug);
     save(KEY_SAVED, list.length ? JSON.stringify(list.slice(0, SAVED_MAX)) : "");
+  }
+
+  function favMap() {
+    var v = loadJson(KEY_FAV, {});
+    return v && typeof v === "object" && !Array.isArray(v) ? v : {};
+  }
+
+  // お気に入りの記事名（新しく入れたものが先）
+  function favList() {
+    var m = favMap();
+    return Object.keys(m)
+      .filter(function (k) {
+        return Array.isArray(m[k]) && m[k][1] === 1;
+      })
+      .sort(function (a, b) {
+        return (m[b][0] || 0) - (m[a][0] || 0);
+      });
+  }
+
+  // お気に入りの記録を FAV_MAX までにする（外した記録、古い記録の順に捨てる）
+  function pruneFav(m) {
+    var keys = Object.keys(m);
+    if (keys.length <= FAV_MAX) return m;
+    keys
+      .sort(function (a, b) {
+        return (m[b][1] || 0) - (m[a][1] || 0) || (m[b][0] || 0) - (m[a][0] || 0);
+      })
+      .slice(FAV_MAX)
+      .forEach(function (k) {
+        delete m[k];
+      });
+    return m;
+  }
+
+  function setFav(slug, on) {
+    var m = mergeFav(favMap(), {}, 0); // 形の崩れた記録を落としてから足す
+    m[slug] = [Date.now(), on ? 1 : 0];
+    save(KEY_FAV, JSON.stringify(pruneFav(m)));
+    // 少し待って GitHub と揃える（設定した人だけ）
+    scheduleSync(1500);
   }
 
   function historyOn() {
@@ -153,8 +198,9 @@
     return (entry[1] || 0) >= READ_PART ? "part" : "";
   }
 
-  // カードの調査日の行に、この端末の記録からの印（新着・保存済み・読みかけ・読了）を添える
-  function addFlags(li, slug, saved, map, isNew) {
+  // カードの調査日の行に、この端末の記録からの印（読みかけ・読了・お気に入り・保存済み・新着）を添える
+  // （favs はお気に入りの記事名の配列。省くとその場で読む）
+  function addFlags(li, slug, saved, map, isNew, favs) {
     var date = li.querySelector(".article-card-date");
     if (!date) return;
     Array.prototype.forEach.call(date.querySelectorAll(".card-flag"), function (n) {
@@ -170,20 +216,24 @@
     var state = readState(map[slug]);
     if (state === "done") flag("is-done", "読了");
     else if (state === "part") flag("is-part", "読みかけ");
+    if ((favs || favList()).indexOf(slug) !== -1) flag("is-fav", "★お気に入り");
     if (saved.indexOf(slug) !== -1) flag("is-saved", "保存済み");
     if (isNew) flag("is-new", "新着");
   }
 
-  // ---------- GitHub と揃える（読んだ記事の記録を、ほかの端末と共有する。設定した人だけ） ----------
+  // ---------- GitHub と揃える（読んだ記事の記録とお気に入りを、ほかの端末と共有する。設定した人だけ） ----------
   // 閲覧者が、自分の GitHub の非公開リポジトリと、そのリポジトリの中身だけを読み書きできる鍵
   // （Fine-grained personal access token。「github_pat_」で始まる）をメニューで設定したときだけ動く。
   // 設定の入口は、URL に「#sync-setup」を付けて開いたときのメニュー（ふだんのメニューには出さない）。
-  // - 送るもの: 読んだ記事の記録のうち「読みかけ」「読了」の分（記事名・読み進んだ割合・最後にいた章・時刻）と、
-  //   記録を消した時刻。送り先は api.github.com だけ。参照元（どのページから送ったか）は送らない
+  // - 送るもの: 読んだ記事の記録のうち「読みかけ」「読了」の分（記事名・読み進んだ割合・最後にいた章・時刻）、
+  //   お気に入り（記事名・入れた／外した時刻）と、記録を消した時刻。送り先は api.github.com だけ。
+  //   参照元（どのページから送ったか）は送らない。「あとで読む」は送らない
   // - 鍵: この端末の localStorage にだけ置き、画面には出さない
-  // - 揃える時: ページを開いたとき、「読みかけ」「読了」に変わったとき、ページを離れる・隠れるとき、
-  //   1分以上たってからページに戻ったとき。書き込むのは中身が変わったときだけ（書き込むたびにコミットが1つ増える）
-  // - 合わせ方: 記事ごとに、読み進んだ割合は大きいほう、最後にいた章は新しいほう。記録を消した時刻より前の記録は捨てる
+  // - 揃える時: ページを開いたとき、「読みかけ」「読了」に変わったとき、お気に入りを入れた・外したとき、
+  //   ページを離れる・隠れるとき、1分以上たってからページに戻ったとき。
+  //   書き込むのは中身が変わったときだけ（書き込むたびにコミットが1つ増える）
+  // - 合わせ方: 記事ごとに、読み進んだ割合は大きいほう、最後にいた章は新しいほう。
+  //   お気に入りは、入れた・外したのうち新しいほう。記録を消した時刻より前の記録は捨てる
   var SYNC_API = "https://api.github.com";
   var SYNC_FILE = "reading-log.json";
   var SYNC_HASH = "#sync-setup";
@@ -194,7 +244,7 @@
   var syncAgain = false; // 揃えている途中に、もう一度揃える必要が出たか
   var syncHiding = false; // ページを離れるときの書き込みの途中か
   var syncTimer = 0;
-  var syncReadHooks = []; // GitHub の記録でこの端末の記録が変わったときに、印を描き直す関数
+  var syncReadHooks = []; // GitHub の記録でこの端末の記録（読んだ記事・お気に入り）が変わったときに、印を描き直す関数
   var syncStatusHooks = []; // 揃えた結果（成功・失敗）が変わったときに、表示を直す関数
 
   var SYNC_MESSAGES = {
@@ -305,6 +355,60 @@
     );
   }
 
+  // お気に入りの2つの記録を合わせる（記事ごとに、入れた・外したのうち新しいほう）。cleared 以前の記録は捨てる
+  function mergeFav(a, b, cleared) {
+    var out = {};
+    [a, b].forEach(function (m) {
+      Object.keys(m || {}).forEach(function (k) {
+        var e = m[k];
+        if (!Array.isArray(e) || !/^[a-z0-9-]{1,100}$/.test(k)) return;
+        var x = [Number(e[0]) || 0, e[1] === 1 ? 1 : 0];
+        if (x[0] <= (cleared || 0)) return;
+        var cur = out[k];
+        // 同じ時刻なら、外したほうを採る（どの端末でも同じ結果になるように）
+        if (!cur || x[0] > cur[0] || (x[0] === cur[0] && x[1] < cur[1])) out[k] = x;
+      });
+    });
+    return out;
+  }
+
+  // GitHub に置くお気に入り（数を絞り、記事名の順に並べる）
+  function shareFav(map) {
+    var m = pruneFav(map);
+    var out = {};
+    Object.keys(m)
+      .sort()
+      .forEach(function (k) {
+        out[k] = m[k];
+      });
+    return out;
+  }
+
+  // お気に入りの要約（外した記録も含める。入れた・外したことをほかの端末へ伝えるため）
+  function favSig(map) {
+    return Object.keys(map || {})
+      .sort()
+      .map(function (k) {
+        return k + ":" + map[k][0] + ":" + map[k][1];
+      })
+      .join(",");
+  }
+
+  // 書き込むかどうかを決める要約（読んだ記事の印・お気に入り・記録を消した時刻）
+  function syncSig(data) {
+    return readSig(data.read, data.cleared) + "#" + favSig(data.fav);
+  }
+
+  // この端末の記録と、GitHub の記録（base）を合わせて、GitHub に置く中身を作る
+  function syncData(base, cleared) {
+    return {
+      v: 1,
+      cleared: cleared,
+      read: shareable(mergeRead(readMap(), base.read, cleared)),
+      fav: shareFav(mergeFav(favMap(), base.fav, cleared))
+    };
+  }
+
   function toB64(str) {
     var bytes = new TextEncoder().encode(str);
     var bin = "";
@@ -359,7 +463,7 @@
   // GitHub の記録を読む（まだファイルがなければ空の記録）
   function syncPull(cfg) {
     return ghRequest(cfg, "GET", repoPath(cfg) + "/contents/" + SYNC_FILE).then(function (res) {
-      if (res.status === 404) return { sha: null, data: { v: 1, cleared: 0, read: {} } };
+      if (res.status === 404) return { sha: null, data: { v: 1, cleared: 0, read: {}, fav: {} } };
       if (!res.ok) throw syncError(statusKind(res));
       return res.json().then(function (j) {
         var d = {};
@@ -369,24 +473,32 @@
           d = {};
         }
         var cleared = Number(d.cleared) || 0;
-        var read = d.read && typeof d.read === "object" && !Array.isArray(d.read) ? d.read : {};
-        return { sha: j.sha || null, data: { v: 1, cleared: cleared, read: shareable(mergeRead(read, {}, cleared)) } };
+        var obj = function (v) {
+          return v && typeof v === "object" && !Array.isArray(v) ? v : {};
+        };
+        return {
+          sha: j.sha || null,
+          data: { v: 1, cleared: cleared, read: shareable(mergeRead(obj(d.read), {}, cleared)), fav: shareFav(mergeFav(obj(d.fav), {}, cleared)) }
+        };
       });
     });
   }
 
   // GitHub に置くファイルの中身（JSON。1記事1行にして、GitHub で差分を見やすくする）
   function syncText(data) {
-    var keys = Object.keys(data.read);
-    var lines = keys.map(function (k) {
-      return "\n  " + JSON.stringify(k) + ": " + JSON.stringify(data.read[k]);
-    });
-    return '{\n "v": 1,\n "cleared": ' + (Number(data.cleared) || 0) + ',\n "read": {' + lines.join(",") + (keys.length ? "\n " : "") + "}\n}\n";
+    function block(m) {
+      var keys = Object.keys(m || {});
+      var lines = keys.map(function (k) {
+        return "\n  " + JSON.stringify(k) + ": " + JSON.stringify(m[k]);
+      });
+      return "{" + lines.join(",") + (keys.length ? "\n " : "") + "}";
+    }
+    return '{\n "v": 1,\n "cleared": ' + (Number(data.cleared) || 0) + ',\n "read": ' + block(data.read) + ',\n "fav": ' + block(data.fav) + "\n}\n";
   }
 
   // GitHub に書き込む（sha は読んだときのもの。ほかの端末が先に書いていたら conflict になる）
   function syncPush(cfg, sha, data, keepalive) {
-    var body = { message: "読んだ記事の記録を更新", content: toB64(syncText(data)) };
+    var body = { message: "読んだ記事とお気に入りの記録を更新", content: toB64(syncText(data)) };
     if (sha) body.sha = sha;
     return ghRequest(cfg, "PUT", repoPath(cfg) + "/contents/" + SYNC_FILE, body, keepalive).then(function (res) {
       if (!res.ok) throw syncError(statusKind(res));
@@ -403,6 +515,12 @@
     var merged = pruneRead(mergeRead(local, data.read, cleared));
     var changed = readSig(local, 0) !== readSig(merged, 0);
     if (JSON.stringify(local) !== JSON.stringify(merged)) save(KEY_READ, JSON.stringify(merged));
+    var localFav = favMap();
+    var mergedFav = pruneFav(mergeFav(localFav, data.fav, cleared));
+    if (favSig(localFav) !== favSig(mergedFav)) {
+      save(KEY_FAV, JSON.stringify(mergedFav));
+      changed = true;
+    }
     if (changed) runHooks(syncReadHooks);
     return cleared;
   }
@@ -413,10 +531,9 @@
     return syncPull(cfg).then(function (remote) {
       syncRemote = remote;
       var cleared = applyRemote(remote.data);
-      var merged = shareable(mergeRead(readMap(), remote.data.read, cleared));
-      var same = readSig(merged, cleared) === readSig(remote.data.read, remote.data.cleared);
+      var data = syncData(remote.data, cleared);
+      var same = syncSig(data) === syncSig(remote.data);
       if (same && (remote.sha || !force)) return;
-      var data = { v: 1, cleared: cleared, read: merged };
       return syncPush(cfg, remote.sha, data, false).then(
         function (sha) {
           syncRemote = { sha: sha, data: data };
@@ -474,9 +591,8 @@
     var cfg = syncConfig();
     if (!cfg || !syncActive() || !syncRemote || syncBusy || syncHiding) return;
     var cleared = Math.max(syncRemote.data.cleared || 0, syncState().clearAt || 0);
-    var merged = shareable(mergeRead(readMap(), syncRemote.data.read, cleared));
-    if (readSig(merged, cleared) === readSig(syncRemote.data.read, syncRemote.data.cleared)) return;
-    var data = { v: 1, cleared: cleared, read: merged };
+    var data = syncData(syncRemote.data, cleared);
+    if (syncSig(data) === syncSig(syncRemote.data)) return;
     syncHiding = true;
     // 閉じたあとも送り終えられるように keepalive を付ける（送れる大きさの上限 64KB に収まるときだけ）
     syncPush(cfg, syncRemote.sha, data, syncText(data).length < 45000).then(
@@ -546,7 +662,7 @@
   function syncStatusText() {
     var cfg = syncConfig();
     if (!cfg) return "";
-    if (!historyOn()) return "読んだ記事の記録を「残さない」にしているので、揃えていません。";
+    if (!historyOn()) return "読んだ記事の記録を「残さない」にしているので、揃えていません（お気に入りも揃えません）。";
     var st = syncState();
     if (st.err) return SYNC_MESSAGES[st.err] || SYNC_MESSAGES.net;
     if (!st.at) return "まだ揃えていません。";
@@ -804,7 +920,10 @@
       btn.classList.toggle("is-open", state);
       // 開いている間は、画面の下の「続きから読む」の案内と「↑」ボタンをメニューの上に重ねない
       document.documentElement.classList.toggle("menu-open", state);
-      if (state) fillCategories();
+      if (state) {
+        fillCategories();
+        countLists(); // 開いている間に増減した分を、件数に映す
+      }
     }
 
     // 1. この記事の目次（記事ページだけ）
@@ -876,15 +995,30 @@
         });
     });
     findSec.appendChild(lucky);
-    // 保存した記事（あとで読む）: トップの一覧を、保存した記事だけにして開く
-    var savedLink = el("a", { class: "menu-saved", href: base + "index.html?list=saved" }, "保存した記事（" + savedList().length + "）");
+    // お気に入り・保存した記事（あとで読む）: トップの一覧を、その記事だけにして開く（2つを1行にまとめる）
+    var listLinks = el("div", { class: "menu-lists" });
+    var favLink = el("a", { class: "menu-saved", href: base + "index.html?list=fav" });
+    favLink.addEventListener("click", function (e) {
+      if (!indexApi) return;
+      e.preventDefault();
+      open(false);
+      indexApi.fav();
+    });
+    listLinks.appendChild(favLink);
+    var savedLink = el("a", { class: "menu-saved", href: base + "index.html?list=saved" });
     savedLink.addEventListener("click", function (e) {
       if (!indexApi) return;
       e.preventDefault();
       open(false);
       indexApi.saved();
     });
-    findSec.appendChild(savedLink);
+    listLinks.appendChild(savedLink);
+    findSec.appendChild(listLinks);
+    function countLists() {
+      favLink.textContent = "★お気に入り（" + favList().length + "）";
+      savedLink.textContent = "保存した記事（" + savedList().length + "）";
+    }
+    countLists();
 
     // 3. カテゴリ（開いたときに一度だけ作る）
     var catSec = section("カテゴリから探す");
@@ -959,7 +1093,7 @@
     }));
     viewSec.appendChild(el("p", { class: "tools-note" }, "設定はこの端末のブラウザにだけ保存されます。"));
 
-    // 6. この端末の記録（あとで読む・読んだ記事）: 記録をやめる・消す。GitHub と揃える（設定した人だけ）
+    // 6. この端末の記録（あとで読む・お気に入り・読んだ記事）: 記録をやめる・消す。GitHub と揃える（設定した人だけ）
     var recSec = section("この端末の記録");
     recSec.appendChild(group("読んだ記事の記録", "rn-history", [["", "残す"], ["off", "残さない"]], historyOn() ? "" : "off", function (v) {
       save(KEY_HISTORY, v);
@@ -968,14 +1102,15 @@
       runHooks(syncStatusHooks);
       if (v === "") syncNow(false);
     }));
-    var clearBtn = el("button", { type: "button", class: "random-btn clear-btn" }, "保存した記事と記録を消す");
+    var clearBtn = el("button", { type: "button", class: "random-btn clear-btn" }, "保存した記事・お気に入り・記録を消す");
     clearBtn.addEventListener("click", function () {
       var syncing = syncActive();
       var ask = syncing
-        ? "「あとで読む」で保存した記事と、読んだ記事の記録を消します。GitHub と揃えているので、GitHub とほかの端末の、読んだ記事の記録も消えます。よろしいですか？"
-        : "「あとで読む」で保存した記事と、読んだ記事の記録を、この端末から消します。よろしいですか？";
+        ? "「あとで読む」で保存した記事、お気に入り、読んだ記事の記録を消します。GitHub と揃えているので、GitHub とほかの端末の、お気に入りと読んだ記事の記録も消えます。よろしいですか？"
+        : "「あとで読む」で保存した記事、お気に入り、読んだ記事の記録を、この端末から消します。よろしいですか？";
       if (!window.confirm(ask)) return;
       save(KEY_SAVED, "");
+      save(KEY_FAV, "");
       save(KEY_READ, "");
       save(KEY_SEEN, "");
       if (!syncing) {
@@ -1038,8 +1173,8 @@
     function renderSync() {
       var cfg = syncConfig();
       recNote.textContent = cfg
-        ? "「あとで読む」は、この端末のブラウザにだけ保存されます。読んだ記事の記録は、この端末と、下の GitHub のリポジトリに保存されます。"
-        : "「あとで読む」と読んだ記事の記録は、この端末のブラウザにだけ保存されます（外には送られません）。";
+        ? "「あとで読む」は、この端末のブラウザにだけ保存されます。お気に入りと読んだ記事の記録は、この端末と、下の GitHub のリポジトリに保存されます。"
+        : "「あとで読む」、お気に入り、読んだ記事の記録は、この端末のブラウザにだけ保存されます（外には送られません）。";
       syncWrap.textContent = "";
       syncWrap.hidden = !cfg && !syncShown;
       if (syncWrap.hidden) return;
@@ -1048,7 +1183,7 @@
       syncWrap.appendChild(status);
       if (!cfg) {
         syncWrap.appendChild(
-          el("p", { class: "tools-note" }, "自分の GitHub の非公開リポジトリに、読んだ記事の記録（記事名・読み進んだ割合・最後にいた章・時刻）を置いて、ほかの端末でも「読みかけ」「読了」の印を出します。")
+          el("p", { class: "tools-note" }, "自分の GitHub の非公開リポジトリに、読んだ記事の記録（記事名・読み進んだ割合・最後にいた章・時刻）とお気に入りを置いて、ほかの端末でも「読みかけ」「読了」「お気に入り」の印を出します。")
         );
         syncWrap.appendChild(syncForm(null, status));
       } else {
@@ -1321,8 +1456,28 @@
       });
       showKeep();
 
+      // お気に入り（トップの「お気に入り」で一覧できる。GitHub と揃えている端末では、ほかの端末にも出る）
+      var fav = el("button", { type: "button", class: "share-btn fav-btn", "aria-pressed": "false" });
+      var showFav = function () {
+        var on = favList().indexOf(slug) !== -1;
+        fav.setAttribute("aria-pressed", on ? "true" : "false");
+        fav.textContent = on ? "★ お気に入り" : "☆ お気に入り";
+        fav.title = on ? "押すと、お気に入りから外します" : "お気に入りに入れます";
+      };
+      fav.addEventListener("click", function () {
+        var on = favList().indexOf(slug) === -1;
+        setFav(slug, on);
+        showFav();
+        if ((favList().indexOf(slug) !== -1) !== on) say("この端末では保存できませんでした（ブラウザの設定で、サイトのデータの保存が止められています）");
+        else say(on ? "お気に入りに入れました。トップの「お気に入り」から開けます" : "お気に入りから外しました");
+      });
+      showFav();
+      // ほかの端末で入れた・外したお気に入りが届いたら、ボタンも直す
+      syncReadHooks.push(showFav);
+
       var wrap = el("div", { class: "share-row" });
       wrap.appendChild(share);
+      wrap.appendChild(fav);
       wrap.appendChild(keep);
       wrap.appendChild(status);
       meta.insertAdjacentElement("afterend", wrap);
@@ -1669,8 +1824,9 @@
     var byOldest = byNewest.slice().reverse();
     var total = allItems.length;
 
-    // この端末の記録: 保存した記事・読んだ記事・前回の訪問より後に追加された記事
+    // この端末の記録: 保存した記事・お気に入り・読んだ記事・前回の訪問より後に追加された記事
     var saved = savedList();
+    var favs = favList();
     var readRec = readMap();
     var maxSeq = allItems.reduce(function (m, it) {
       return Math.max(m, it.seq);
@@ -1708,7 +1864,8 @@
         return g.name === cat;
       });
       var sort = p.get("sort");
-      return { q: p.get("q") || "", cat: known ? cat : "", view: major && (sort === "new" || sort === "old") ? sort : "", saved: p.get("list") === "saved" };
+      var list = p.get("list");
+      return { q: p.get("q") || "", cat: known ? cat : "", view: major && (sort === "new" || sort === "old") ? sort : "", list: list === "saved" || list === "fav" ? list : "" };
     }
 
     function writeUrl(q, cat, sort, list) {
@@ -1717,7 +1874,7 @@
       if (q) p.push("q=" + encodeURIComponent(q));
       if (cat) p.push("cat=" + encodeURIComponent(cat));
       if (sort) p.push("sort=" + encodeURIComponent(sort));
-      if (list) p.push("list=saved");
+      if (list) p.push("list=" + list);
       var url = location.pathname + (p.length ? "?" + p.join("&") : "") + location.hash;
       if (url !== location.pathname + location.search + location.hash) history.replaceState(null, "", url);
     }
@@ -1726,7 +1883,7 @@
     var active = state.cat;
     var view = state.view; // "" = カテゴリ別、"new" = 新しい順、"old" = 古い順
     var flatLimit = FLAT_PAGE;
-    var onlySaved = !!state.saved; // 「保存した記事」だけを出しているか
+    var listMode = state.list || ""; // 「お気に入り」（"fav"）・「保存した記事」（"saved"）だけを出しているか
     var chipList = []; // カテゴリのボタン（件数を書き換えるため）
     input.value = state.q;
 
@@ -1737,8 +1894,9 @@
     // この端末の記録からの印（GitHub と揃えていて、ほかの端末の記録が届いたときも描き直す）
     function paintFlags() {
       readRec = readMap();
+      favs = favList();
       allItems.forEach(function (it) {
-        addFlags(it.li, it.slug, saved, readRec, it.isNew);
+        addFlags(it.li, it.slug, saved, readRec, it.isNew, favs);
       });
     }
     paintFlags();
@@ -1835,7 +1993,8 @@
 
     // カテゴリを問わずに当たるか（カテゴリのボタンの件数に使う）
     function matchesAnyCategory(it, terms) {
-      if (onlySaved && saved.indexOf(it.slug) === -1) return false;
+      if (listMode === "saved" && saved.indexOf(it.slug) === -1) return false;
+      if (listMode === "fav" && favs.indexOf(it.slug) === -1) return false;
       return terms.every(function (t) {
         return it.text.indexOf(t) !== -1 || (!!it.deep && it.deep.text.indexOf(t) !== -1);
       });
@@ -1910,7 +2069,7 @@
 
     function render() {
       var terms = searchTerms(input.value);
-      var filtering = terms.length > 0 || !!active || onlySaved;
+      var filtering = terms.length > 0 || !!active || !!listMode;
       var flat = view === "new" || view === "old";
       var shown = 0;
       var groupsShown = 0;
@@ -1958,8 +2117,8 @@
         if (!filtering) catNote.textContent = flat ? "全" + total + "件" : groups.length + "カテゴリ・全" + total + "件";
         else catNote.textContent = flat ? shown + "件を表示" : groupsShown + "カテゴリ・" + shown + "件を表示";
       }
-      // 検索語があるとき（または保存した記事だけのとき）は、カテゴリのボタンの件数を「当たった件数」にし、0件のボタンは薄くする
-      var countHits = terms.length > 0 || onlySaved;
+      // 検索語があるとき（またはお気に入り・保存した記事だけのとき）は、カテゴリのボタンの件数を「当たった件数」にし、0件のボタンは薄くする
+      var countHits = terms.length > 0 || !!listMode;
       var perGroup = {};
       var hitTotal = 0;
       if (countHits) {
@@ -1975,18 +2134,24 @@
         c.btn.classList.toggle("is-empty", countHits && n === 0);
       });
       var deepNote = terms.length && deepState === "ready" ? "。記事の中の見出し・要点も検索" : "";
-      if (onlySaved && !terms.length && !active) count.textContent = "保存した記事 " + shown + "件（全" + total + "件）";
+      if (listMode && !terms.length && !active) count.textContent = (listMode === "fav" ? "お気に入り " : "保存した記事 ") + shown + "件（全" + total + "件）";
       else count.textContent = filtering ? shown + "件見つかりました（全" + total + "件" + deepNote + "）" : "全" + total + "件の記事";
       if (empty) {
-        empty.textContent = onlySaved && !saved.length ? "保存した記事はまだありません。記事の題名の下にある「あとで読む」を押すと、ここに並びます。" : emptyText;
+        var listEmpty = "";
+        if (listMode === "fav" && !favs.length) listEmpty = "お気に入りはまだありません。記事の題名の下にある「☆ お気に入り」を押すと、ここに並びます。";
+        if (listMode === "saved" && !saved.length) listEmpty = "保存した記事はまだありません。記事の題名の下にある「あとで読む」を押すと、ここに並びます。";
+        empty.textContent = listEmpty || emptyText;
         empty.hidden = shown !== 0;
       }
-      // 保存した記事のボタン（1件もなく、絞り込んでもいないときは出さない）
-      savedBtn.hidden = !saved.length && !onlySaved;
-      savedBtn.setAttribute("aria-pressed", onlySaved ? "true" : "false");
+      // お気に入り・保存した記事のボタン（1件もなく、絞り込んでもいないときは出さない）
+      favBtn.hidden = !favs.length && listMode !== "fav";
+      favBtn.setAttribute("aria-pressed", listMode === "fav" ? "true" : "false");
+      favCount.textContent = String(favs.length);
+      savedBtn.hidden = !saved.length && listMode !== "saved";
+      savedBtn.setAttribute("aria-pressed", listMode === "saved" ? "true" : "false");
       // 前回の訪問より後に追加された記事の案内（絞り込み中と、新しい順のときは出さない）
       newNote.hidden = !newCount || filtering || view === "new";
-      writeUrl(input.value.trim(), active, view, onlySaved);
+      writeUrl(input.value.trim(), active, view, listMode);
     }
 
     function setView(value) {
@@ -2048,10 +2213,18 @@
     foot.appendChild(footMain);
     var actions = el("div", { class: "search-actions" });
     foot.appendChild(actions);
+    var favBtn = el("button", { type: "button", class: "random-btn saved-btn", "aria-pressed": "false", hidden: "" }, "★お気に入り");
+    var favCount = el("span", { class: "chip-count" }, String(favs.length));
+    favBtn.appendChild(favCount);
+    favBtn.addEventListener("click", function () {
+      listMode = listMode === "fav" ? "" : "fav";
+      render();
+    });
+    actions.appendChild(favBtn);
     var savedBtn = el("button", { type: "button", class: "random-btn saved-btn", "aria-pressed": "false", hidden: "" }, "保存した記事");
     savedBtn.appendChild(el("span", { class: "chip-count" }, String(saved.length)));
     savedBtn.addEventListener("click", function () {
-      onlySaved = !onlySaved;
+      listMode = listMode === "saved" ? "" : "saved";
       render();
     });
     actions.appendChild(savedBtn);
@@ -2113,8 +2286,11 @@
     showResumeLine();
     showSyncAlert();
     syncReadHooks.push(function () {
+      var before = favs.join(",");
       paintFlags();
       showResumeLine();
+      // ほかの端末でお気に入りが増減したら、ボタンの件数と「お気に入り」の一覧も直す
+      if (favs.join(",") !== before) render();
     });
     syncStatusHooks.push(showSyncAlert);
 
@@ -2152,7 +2328,7 @@
     }
     indexApi = {
       search: function (text) {
-        onlySaved = false;
+        listMode = "";
         input.value = text || "";
         if (input.value) loadDeep();
         setCategory("");
@@ -2160,13 +2336,19 @@
       },
       category: function (name) {
         input.value = "";
-        onlySaved = false;
+        listMode = "";
         setCategory(name);
         showResults();
       },
       saved: function () {
         input.value = "";
-        onlySaved = true;
+        listMode = "saved";
+        setCategory("");
+        showResults();
+      },
+      fav: function () {
+        input.value = "";
+        listMode = "fav";
         setCategory("");
         showResults();
       }

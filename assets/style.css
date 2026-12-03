@@ -2406,7 +2406,7 @@ article h3[id],
 
 /* ---------- この端末の記録と、読むための道具（assets/site.js） ---------- */
 
-/* カードの印（新着・保存済み・読みかけ・読了）。調査日の行の右端に並べる */
+/* カードの印（新着・保存済み・お気に入り・読みかけ・読了）。調査日の行の右端に並べる */
 .article-card-date {
   display: flow-root;
 }
@@ -2432,6 +2432,13 @@ article h3[id],
   color: var(--accent-ink);
   background: var(--accent);
   box-shadow: none;
+}
+
+/* お気に入りは、保存済み（アクセント色）と見分けられるように山吹色にする */
+.card-flag.is-fav {
+  color: var(--warn-text);
+  background: var(--warning-bg);
+  box-shadow: inset 0 0 0 1px var(--warning-border);
 }
 
 /* 検索欄の下の行: 左に件数と「前回から N件追加」、右にボタン */
@@ -2495,10 +2502,15 @@ article h3[id],
   white-space: nowrap;
 }
 
-/* メニュー: 保存した記事へのリンクと、記録を消すボタン */
+/* メニュー: お気に入り・保存した記事へのリンク（「おまかせ」の下に1行）と、記録を消すボタン */
+.menu-lists {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin: 10px 0 0;
+}
+
 .menu-saved {
-  display: inline-block;
-  margin: 10px 0 0 12px;
   font-size: 0.88rem;
 }
 
@@ -2584,6 +2596,13 @@ article h3[id],
 .save-btn[aria-pressed="true"] {
   color: var(--accent);
   border-color: var(--accent);
+}
+
+/* 記事: 「お気に入り」（入れているときは、カードの印と同じ山吹色） */
+.fav-btn[aria-pressed="true"] {
+  color: var(--warn-text);
+  background: var(--warning-bg);
+  border-color: var(--warning-border);
 }
 
 /* 記事: 見出しの「#」（その見出しへのリンクをコピー）。マウスでは見出しに乗せたときに濃くする */
