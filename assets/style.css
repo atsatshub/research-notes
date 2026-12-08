@@ -6,32 +6,32 @@
 
 /* ---------- カラートークン ---------- */
 :root {
-  --bg: #f6f1e7; /* 生成りの紙 */
-  --surface: #fffcf5;
-  --text: #2a2723; /* 墨 */
-  --text-muted: #6a6358;
-  --border: #e3d9c6;
-  --rule: #d2c4a9; /* 点線の区切り（鉛筆の線） */
+  /* 背景は、読みやすさを優先して元の明るい灰白色と白に戻した（2026年12月、オーナーの希望） */
+  --bg: #f6f5f1;
+  --surface: #ffffff;
+  --text: #1c1f24;
+  --text-muted: #5d6470;
+  --border: #e3e1da;
+  --rule: #cfcdc5; /* 点線の区切り（鉛筆の線） */
   --accent: #2f4f73; /* ブルーブラックのインク */
   --accent-soft: #e8ecef;
-  --accent-ink: #fffcf5; /* アクセント色の上に置く文字色 */
+  --accent-ink: #ffffff; /* アクセント色の上に置く文字色 */
   --link: #2c5689;
   --link-visited: #6b4d80;
-  --note-bg: #fbf7ee;
-  --note-border: #b8a888;
+  --note-bg: #f7f6f2;
+  --note-border: #b5b3aa;
   --warning-bg: #fbece4;
   --warning-border: #c0583a; /* 赤ペン */
   --warn-text: #8f3a20;
-  --table-head: #f2ebdd;
+  --table-head: #f1f0eb;
   --marker: #ffe58f;
   --sticky-bg: #fff3bd; /* 付せん（要点まとめ） */
   --sticky-marker: #ffc94d;
   --sticky-shadow: 0 1px 1px rgba(80, 60, 20, 0.08), 0 8px 10px -8px rgba(80, 60, 20, 0.35);
-  --dot: #e3d8c3; /* 方眼の点 */
   --tape: rgba(219, 203, 165, 0.72); /* 写真を留めるテープ */
   --bar: #2f4f73;
-  --bar-muted: #b9b0a1;
-  --grid: #dcd2bf;
+  --bar-muted: #b0b5bf;
+  --grid: #d5d6d2;
   --pop-shadow: 0 4px 16px rgba(60, 45, 20, 0.18);
   --card-shadow: 0 1px 0 rgba(120, 100, 60, 0.12);
   color-scheme: light;
@@ -49,32 +49,31 @@
 /* ダークモード: OSの設定に従う（表示設定で「ライト」を選んだ場合を除く） */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #1b1a17;
-    --surface: #23211d;
-    --text: #e8e3d8;
-    --text-muted: #aaa292;
-    --border: #3a362f;
-    --rule: #4b453a;
+    --bg: #131519;
+    --surface: #1c1f25;
+    --text: #e7e8ea;
+    --text-muted: #a3a9b4;
+    --border: #2f343c;
+    --rule: #3d434c;
     --accent: #9fb9d8;
     --accent-soft: #26303a;
-    --accent-ink: #1b1a17;
+    --accent-ink: #131519;
     --link: #a8c3e6;
     --link-visited: #c8b3dc;
-    --note-bg: #221f1a;
-    --note-border: #5d5547;
+    --note-bg: #191c21;
+    --note-border: #4a515c;
     --warning-bg: #35221b;
     --warning-border: #d07a58;
     --warn-text: #f0b49a;
-    --table-head: #2a2722;
+    --table-head: #252931;
     --marker: rgba(250, 204, 21, 0.28);
     --sticky-bg: #38321e;
     --sticky-marker: rgba(255, 190, 60, 0.4);
     --sticky-shadow: none;
-    --dot: #2a2824;
     --tape: rgba(130, 118, 92, 0.55);
     --bar: #9fb9d8;
-    --bar-muted: #6b665c;
-    --grid: #3c3830;
+    --bar-muted: #6b7480;
+    --grid: #3a4048;
     --pop-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
     --card-shadow: none;
     color-scheme: dark;
@@ -83,32 +82,31 @@
 
 /* 表示設定で「ダーク」を選んだ場合 */
 :root[data-theme="dark"] {
-  --bg: #1b1a17;
-  --surface: #23211d;
-  --text: #e8e3d8;
-  --text-muted: #aaa292;
-  --border: #3a362f;
-  --rule: #4b453a;
+  --bg: #131519;
+  --surface: #1c1f25;
+  --text: #e7e8ea;
+  --text-muted: #a3a9b4;
+  --border: #2f343c;
+  --rule: #3d434c;
   --accent: #9fb9d8;
   --accent-soft: #26303a;
-  --accent-ink: #1b1a17;
+  --accent-ink: #131519;
   --link: #a8c3e6;
   --link-visited: #c8b3dc;
-  --note-bg: #221f1a;
-  --note-border: #5d5547;
+  --note-bg: #191c21;
+  --note-border: #4a515c;
   --warning-bg: #35221b;
   --warning-border: #d07a58;
   --warn-text: #f0b49a;
-  --table-head: #2a2722;
+  --table-head: #252931;
   --marker: rgba(250, 204, 21, 0.28);
   --sticky-bg: #38321e;
   --sticky-marker: rgba(255, 190, 60, 0.4);
   --sticky-shadow: none;
-  --dot: #2a2824;
   --tape: rgba(130, 118, 92, 0.55);
   --bar: #9fb9d8;
-  --bar-muted: #6b665c;
-  --grid: #3c3830;
+  --bar-muted: #6b7480;
+  --grid: #3a4048;
   --pop-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
   --card-shadow: none;
   color-scheme: dark;
@@ -148,8 +146,6 @@ textarea {
 body {
   margin: 0;
   background-color: var(--bg);
-  background-image: radial-gradient(var(--dot) 1px, transparent 1.3px);
-  background-size: 22px 22px;
   color: var(--text);
   font-family: var(--font);
   font-size: 1rem;
@@ -897,23 +893,13 @@ article strong {
   outline-offset: 2px;
 }
 
-/* 項目カード */
+/* 項目カード（白いカード。文字の後ろを白くして読みやすくする。2026年12月、オーナーの希望で戻した） */
 .item-card {
-  border-top: 1px dashed var(--rule);
-  padding: 14px 2px 12px;
-  margin: 0;
-}
-
-h2 + .item-card,
-h3 + .item-card {
-  border-top: 0;
-  padding-top: 4px;
-}
-
-/* 続いた項目の最後に下の線を引き、次の段落との間をあける */
-.item-card:not(:has(+ .item-card)) {
-  border-bottom: 1px dashed var(--rule);
-  margin-bottom: 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  margin: 0 0 14px;
 }
 
 .item-card > h3 {
@@ -2751,7 +2737,7 @@ h2:hover .heading-link,
     --link: #2c5689;
     --link-visited: #6b4d80;
     --note-bg: #ffffff;
-    --note-border: #b8a888;
+    --note-border: #b5b3aa;
     --warning-bg: #ffffff;
     --warning-border: #c0583a;
     --warn-text: #8f3a20;
@@ -2760,7 +2746,6 @@ h2:hover .heading-link,
     --sticky-bg: #fff8d6;
     --sticky-marker: #ffd36b;
     --sticky-shadow: none;
-    --dot: transparent;
     --tape: transparent;
     --bar: #2f4f73;
     --bar-muted: #b0b5bf;
