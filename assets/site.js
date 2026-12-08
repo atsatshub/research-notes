@@ -14,7 +14,7 @@
      （assets/search-index.json を、検索欄を使うときに読む。一致した章へのリンクをカードの下に出す）。
      並び順は「カテゴリ別」「新しい順」「古い順」を切り替えられる
      （以前あった「新着記事」の枠は、新しい順の一覧と重なるのでなくした）。
-     「おまかせで1本読む」は記事を1本選んで開く。
+     「どれか1本開く」は記事を1本選んで開く。
      記事カードの題名は「：」の前後で分け、後ろを小さく表示する。
      検索語・カテゴリ・並び順は URL（?q=…&cat=…&sort=new または old）に残すので、共有や「戻る」で同じ状態に戻れる
   5. この端末に残す記録（ブラウザの localStorage だけ。外には送らない）
@@ -976,7 +976,7 @@
     });
     findSec.appendChild(form);
     // おまかせ: いまのページ以外から1本選んで開く
-    var lucky = el("button", { type: "button", class: "random-btn menu-random" }, "おまかせで1本読む");
+    var lucky = el("button", { type: "button", class: "random-btn menu-random" }, "どれか1本開く");
     lucky.addEventListener("click", function () {
       loadIndex()
         .then(function (index) {
@@ -2198,7 +2198,7 @@
       chipList.push(chip(g.name, g.name, g.items.length));
     });
 
-    // 件数の行: 左に件数と「前回から N件追加」、右に「保存した記事」「おまかせで1本読む」
+    // 件数の行: 左に件数と「前回から N件追加」、右に「保存した記事」「どれか1本開く」
     var emptyText = empty ? empty.textContent : "";
     var foot = el("div", { class: "search-foot" });
     count.parentNode.insertBefore(foot, count);
@@ -2228,7 +2228,7 @@
       render();
     });
     actions.appendChild(savedBtn);
-    var randomBtn = el("button", { type: "button", class: "random-btn" }, "おまかせで1本読む");
+    var randomBtn = el("button", { type: "button", class: "random-btn" }, "どれか1本開く");
     randomBtn.addEventListener("click", function () {
       var terms = searchTerms(input.value);
       var pool = allItems.filter(function (it) {

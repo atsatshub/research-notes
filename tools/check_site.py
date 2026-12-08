@@ -25,6 +25,7 @@ CLAUDE.md のルールのうち、HTML を読むだけで確かめられるも�
   ページが読み込むスクリプトは assets/site.js と assets/article.js だけ（ほかは構造化データの JSON-LD だけ）、
   iframe・on〜= の属性・外部の画像やスタイルがない、assets/*.js が HTML を文字列で書き込んだり
   文字列をスクリプトとして動かしたりしない、通信先はサイト自身と api.github.com だけ
+- 文字: 日本の字体にない漢字（簡体字など）がないか、assets/style.css の --font の先頭が日本語のフォントか
 問題がなければ「ALL OK」と出る。
 """
 import glob
@@ -78,7 +79,29 @@ def text(fragment):
     return html.unescape(re.sub(r"<[^>]+>", "", fragment)).strip()
 
 
+# 日本の字体にない漢字（簡体字など、中国語の字）。cp932 か JIS X 0213 で書ける字だけを日本語の漢字とみなす
+# （2026年12月、オーナーの指摘で追加。中国語の字が混ざると、AI が書いた文章のように見えるため）
+CJK = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]")
+
+
+def non_japanese_kanji(s):
+    bad = []
+    for ch in sorted(set(CJK.findall(s))):
+        for codec in ("cp932", "euc_jis_2004"):
+            try:
+                ch.encode(codec)
+                break
+            except UnicodeEncodeError:
+                pass
+        else:
+            bad.append(ch)
+    return bad
+
+
 def check_common(path, s, out):
+    bad = non_japanese_kanji(s)
+    if bad:
+        out.append("日本の字体にない漢字（中国語の字）: " + "".join(bad[:20]))
     p = TagChecker()
     p.feed(s)
     out += p.errors[:3]
@@ -369,6 +392,15 @@ def main():
         for o in sec_errs:
             print("  -", o)
         total += len(sec_errs)
+    # 文字の表示: 日本語のフォントを先頭に置く（system-ui などが先だと、端末によって漢字や句読点が
+    # 中国語の字形で表示される）
+    css = open("assets/style.css", encoding="utf-8").read()
+    m = re.search(r"--font:\s*([^;]+);", css)
+    first = m.group(1).split(",")[0].strip().strip('"') if m else ""
+    if not m or first in ("system-ui", "-apple-system", "BlinkMacSystemFont", "sans-serif", "serif") \
+            or re.search(r"\bsystem-ui\b", m.group(1)):
+        print("== assets/style.css\n  - --font の先頭が日本語のフォントでない、または system-ui が入っている")
+        total += 1
     for loc in re.findall(r"<loc>([^<]+)</loc>", sm):
         p = loc.replace(BASE, "") or "index.html"
         if not os.path.exists(p):
