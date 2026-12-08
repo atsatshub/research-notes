@@ -20,7 +20,7 @@
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="../assets/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"個人のシステムトレード入門：手法の種類と、研究で分かっていること（2026年版）","description":"売買の規則を先に決めて守るシステムトレードについて、手法の種類、査読論文などで分かっていること（バリューとモメンタム、トレンドフォロー、株主優待の先回り、効果が薄れた手法）、バックテストでつまずきやすい点、税金とデータ・発注の仕組みをまとめました。特定の手法・銘柄・証券会社をすすめるものではありません。2026年11月5日調査。","inLanguage":"ja","datePublished":"2026-11-05","dateModified":"2026-11-05","mainEntityOfPage":"https://atsatshub.github.io/research-notes/articles/system-trade-2026.html","image":["https://atsatshub.github.io/research-notes/assets/ogp.png","https://atsatshub.github.io/research-notes/articles/images/system-trade-2026/ose.jpg","https://atsatshub.github.io/research-notes/articles/images/system-trade-2026/servers.jpg"],"author":{"@type":"Organization","name":"雑学アーカイブ","url":"https://atsatshub.github.io/research-notes/about.html"},"publisher":{"@type":"Organization","name":"雑学アーカイブ","url":"https://atsatshub.github.io/research-notes/about.html","logo":{"@type":"ImageObject","url":"https://atsatshub.github.io/research-notes/assets/apple-touch-icon.png"}}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://atsatshub.github.io/research-notes/"},{"@type":"ListItem","position":2,"name":"お金・税金","item":"https://atsatshub.github.io/research-notes/?cat=%E3%81%8A%E9%87%91%E3%83%BB%E7%A8%8E%E9%87%91"},{"@type":"ListItem","position":3,"name":"個人のシステムトレード入門：手法の種類と、研究で分かっていること（2026年版）"}]}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"個人のシステムトレード入門：手法の種類と、研究で分かっていること（2026年版）","description":"売買の規則を先に決めて守るシステムトレードについて、手法の種類、査読論文などで分かっていること（バリューとモメンタム、トレンドフォロー、株主優待の先回り、効果が薄れた手法）、バックテストでつまずきやすい点、税金とデータ・発注の仕組みをまとめました。特定の手法・銘柄・証券会社をすすめるものではありません。2026年11月5日調査。","inLanguage":"ja","datePublished":"2026-11-05","dateModified":"2026-12-08","mainEntityOfPage":"https://atsatshub.github.io/research-notes/articles/system-trade-2026.html","image":["https://atsatshub.github.io/research-notes/assets/ogp.png","https://atsatshub.github.io/research-notes/articles/images/system-trade-2026/ose.jpg","https://atsatshub.github.io/research-notes/articles/images/system-trade-2026/servers.jpg"],"author":{"@type":"Organization","name":"雑学アーカイブ","url":"https://atsatshub.github.io/research-notes/about.html"},"publisher":{"@type":"Organization","name":"雑学アーカイブ","url":"https://atsatshub.github.io/research-notes/about.html","logo":{"@type":"ImageObject","url":"https://atsatshub.github.io/research-notes/assets/apple-touch-icon.png"}}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://atsatshub.github.io/research-notes/"},{"@type":"ListItem","position":2,"name":"お金・税金","item":"https://atsatshub.github.io/research-notes/?cat=%E3%81%8A%E9%87%91%E3%83%BB%E7%A8%8E%E9%87%91"},{"@type":"ListItem","position":3,"name":"個人のシステムトレード入門：手法の種類と、研究で分かっていること（2026年版）"}]}]}</script>
 </head>
 <body>
   <a class="skip-link" href="#main">本文へ移動</a>
@@ -39,6 +39,7 @@
 
       <ul class="article-meta">
         <li>調査日: <time datetime="2026-11-05">2026年11月5日</time></li>
+        <li>更新日: <time datetime="2026-12-08">2026年12月8日</time></li>
         <li><span class="tag">お金・税金</span></li>
       </ul>
 
@@ -72,7 +73,9 @@
       </nav>
       <button type="button" class="expand-all" hidden>くわしくをすべて開く</button>
 
-      <p>システムトレードは、いつ何を売買するかの規則を先に決めて、感情を交えずにそのとおり実行するやり方です。この記事では、筆者が調べた論文や公式資料をもとに、手法の種類、研究で分かっていること、検証でつまずきやすい点、税金と道具をまとめました。数字はすべて過去のデータで、将来の成績を示すものではありません。<strong>特定の手法・銘柄・証券会社をすすめるものではありません。</strong></p>
+      <p>システムトレードは、いつ何を売買するかの規則を先に決めて、感情を交えずにそのとおり実行するやり方です。「自動で稼げる」と宣伝されることもありますが、研究で分かっていることは、もう少し地味です。</p>
+
+      <p>ここでは、論文や公式資料をもとに、手法の種類、研究で分かっていること、検証でつまずきやすい点、税金と道具を調べました。数字はすべて過去のデータで、将来の成績を示すものではありません。<strong>特定の手法・銘柄・証券会社をすすめる記事ではありません。</strong></p>
 
       <h2 id="sec-1">システムトレードとは</h2>
 
@@ -82,7 +85,7 @@
         <details class="item-more">
           <summary>くわしく</summary>
           <ul>
-            <li>規則を書いて、そのとおり手で注文するのも同じ考え方（筆者の整理）</li>
+            <li>規則を書いて、そのとおり手で注文するのも、同じ考え方だと思います</li>
             <li>過去のデータで規則を試すことを「バックテスト」という</li>
             <li>発注まで自動にするには、証券会社のAPI（プログラム用の注文窓口）を使う（6章）</li>
           </ul>
@@ -94,7 +97,7 @@
         <p class="item-point">何で利益を狙うかで、おおむね<strong>6つ</strong>に分けられる</p>
         <div class="table-wrap">
           <table>
-            <caption>主な手法の分け方（筆者の整理。例は論文で扱われているもの）</caption>
+            <caption>主な手法の分け方（私の整理。例は論文で扱われているもの）</caption>
             <thead><tr><th scope="col">分類</th><th scope="col">考え方</th><th scope="col">例</th></tr></thead>
             <tbody>
               <tr><th scope="row">銘柄の比較</th><td>割安さ（バリュー）や値動きの勢い（モメンタム）で、銘柄に順位をつける</td><td>バリュー、モメンタム<a class="ref" href="#src-7">[7]</a></td></tr>
@@ -139,9 +142,9 @@
           <summary>くわしく</summary>
           <ul>
             <li>日本では、モメンタムとバリューの連動の度合い（相関）が−0.55と、逆向きに動いた<a class="ref" href="#src-1">[1]</a></li>
-            <li>逆向きに動く2つを組むと、全体の振れが小さくなる（筆者の見解）</li>
+            <li>逆向きに動く2つを組めば、全体の振れは小さくなります</li>
             <li>最適はバリュー70%の配分で、結果を見た後に選んだもの<a class="ref" href="#src-1">[1]</a></li>
-            <li>後から選んだ配分は、将来も最適とは限らない（筆者の見解）</li>
+            <li>ただ、後から選んだ配分が、将来も最適とは限りません</li>
             <li>8つの市場・資産でも、両者は逆向きに動く傾向が報告された<a class="ref" href="#src-7">[7]</a></li>
           </ul>
         </details>
@@ -156,7 +159,7 @@
             <li>株価指数・通貨・商品・債券の先物、58銘柄で確認された<a class="ref" href="#src-8">[8]</a></li>
             <li>勢いは1〜12か月続き、より長い期間では一部が戻る<a class="ref" href="#src-8">[8]</a></li>
             <li>暗号資産でも、強い時系列モメンタムが報告されている<a class="ref" href="#src-13">[13]</a></li>
-            <li>暗号資産の研究は期間が短く、値動きも大きい（筆者の見解）</li>
+            <li>暗号資産の研究は期間が短く、値動きも大きいので、割り引いて見ています</li>
           </ul>
         </details>
       </section>
@@ -170,7 +173,7 @@
             <li>取引終了（引け）から翌朝の取引開始（寄り）までを夜間、その逆を日中と呼ぶ</li>
             <li>14の手法で、利益は夜間か日中のどちらかに偏っていた<a class="ref" href="#src-12">[12]</a></li>
             <li>下がった株が戻る「反転（リバーサル）」とモメンタム系は、夜間に利益が出た<a class="ref" href="#src-12">[12]</a></li>
-            <li>つまり、日中だけ取引する規則は、利益の出る時間帯を外すことがある（筆者の見解）</li>
+            <li>日中だけ取引する規則だと、利益の出る時間帯を外すことがありそうです</li>
             <li>日本の個別株での同じ分析は、今回見つからなかった</li>
           </ul>
         </details>
@@ -214,8 +217,8 @@
           <summary>くわしく</summary>
           <ul>
             <li>プットは、値下がりに備える保険に似た商品。売り手は代金を受け取り、急落時に払う</li>
-            <li>そのためプットの売りは、相場の急落時に損失がまとまって出る（筆者の見解）</li>
-            <li>普段の振れが小さくても、まれな大損の大きさは別に確かめる（筆者の見解）</li>
+            <li>なので、プットの売りは、相場の急落時に損失がまとまって出ます</li>
+            <li>普段の振れが小さくても、まれな大損の大きさは別に見ておく必要があります</li>
             <li>日本で同じような長期の公表実績は、今回見つからなかった</li>
           </ul>
         </details>
@@ -236,7 +239,7 @@
         </figure>
         <div class="note">
           <p class="box-title">グラフの見方</p>
-          <p>S&amp;P500に採用された株が、市場全体より余計に上がった分の平均です。1990年代の7.6%が直近10年は0.8%で、広く知られた手法ほど、利益が薄くなりやすいと考えられます（筆者の見解）。</p>
+          <p>S&amp;P500に採用された株が、市場全体より余計に上がった分の平均です。1990年代の7.6%が直近10年は0.8%で、広く知られた手法ほど利益が薄くなりやすいのだと思います。</p>
         </div>
         <details class="item-more">
           <summary>くわしく</summary>
@@ -244,7 +247,7 @@
             <li>指数から外された株の値下がりも、2010〜2020年は−0.6%だけ<a class="ref" href="#src-2">[2]</a></li>
             <li>決算後のドリフト（株価が同じ方向へ動き続けること）も、日本で2002〜2020年に小さくなった<a class="ref" href="#src-10">[10]</a></li>
             <li>この日本の研究は、延べ60,124件の決算を分析している<a class="ref" href="#src-10">[10]</a></li>
-            <li>論文の数字は手数料などの費用を引く前が多く、実際の利益はもっと小さい（筆者の見解）</li>
+            <li>論文の数字は手数料などの費用を引く前が多く、実際の利益はもっと小さいはずです</li>
           </ul>
         </details>
       </section>
@@ -256,8 +259,8 @@
           <summary>くわしく</summary>
           <ul>
             <li>超長期国債先物（ミニ）は、1枚が額面1千万円<a class="ref" href="#src-14">[14]</a></li>
-            <li>研究で効く手法でも、少ない資金では分散できないことがある（筆者の見解）</li>
-            <li>日本株は100株単位なので、1銘柄の金額も先に確かめる（筆者の見解）</li>
+            <li>研究で効く手法でも、少ない資金では分散できないことがあります</li>
+            <li>日本株は100株単位なので、1銘柄の金額も先に見ておくといいと思います</li>
           </ul>
         </details>
       </section>
@@ -269,7 +272,7 @@
           <summary>くわしく</summary>
           <ul>
             <li>例: kabuステーションAPIの発注は1秒に10件まで<a class="ref" href="#src-15">[15]</a></li>
-            <li>速さが勝負の超短期売買は、専門業者と競うことになる（筆者の見解）</li>
+            <li>速さが勝負の超短期売買は、専門業者と競うことになります</li>
           </ul>
         </details>
       </section>
@@ -305,13 +308,13 @@
           <ul>
             <li>Deflated Sharpe Ratio（割り引いたシャープレシオ）は、良い結果を選んだ偏りなどを補正する<a class="ref" href="#src-18">[18]</a></li>
             <li>過去のデータに合わせすぎる「過学習」の確率（PBO）を見積もる枠組みもある<a class="ref" href="#src-19">[19]</a></li>
-            <li>どちらも、試した数を記録しておかないと使えない（筆者の見解）</li>
+            <li>どちらも、試した数を記録しておかないと使えません</li>
           </ul>
         </details>
       </section>
 
       <section class="item-card">
-        <h3>検証の進め方（筆者の整理）</h3>
+        <h3>検証の進め方（私の案）</h3>
         <p class="item-point">結果を見る前に、<strong>条件を書き残す</strong>のが出発点</p>
         <ol class="timeline">
           <li><span class="timeline-day">1</span><p class="timeline-title">仮説と判定の条件を先に書く</p><p class="timeline-note">何を比べ、どうなれば採用かを結果を見る前に決める</p></li>
@@ -323,9 +326,9 @@
         <details class="item-more">
           <summary>くわしく</summary>
           <ul>
-            <li>データが更新されず、古いまま動き続ける事故に注意（筆者の見解）</li>
-            <li>前提の違う数字（資金・期間・費用）を同じ表で比べない（筆者の見解）</li>
-            <li>1つの設定が駄目でも、その方向全体が駄目とは限らない（筆者の見解）</li>
+            <li>データが更新されず、古いまま動き続ける事故には気をつけたいところです</li>
+            <li>前提の違う数字（資金・期間・費用）は、同じ表で比べないほうがいいと思います</li>
+            <li>1つの設定が駄目でも、その方向全体が駄目とは限りません</li>
           </ul>
         </details>
       </section>
@@ -385,8 +388,8 @@
           <ul>
             <li>無料プランでは、最新12週間分のデータは見られない<a class="ref" href="#src-22">[22]</a></li>
             <li>お金や株を借りて売買する「信用取引」のデータは、Standardから含まれる<a class="ref" href="#src-22">[22]</a></li>
-            <li>検証期間が短いと、結果の誤差が大きくなる（筆者の見解）</li>
-            <li>データ代も、手数料と同じく収益から引いて考える（筆者の見解）</li>
+            <li>検証期間が短いと、結果の誤差が大きくなります</li>
+            <li>データ代も、手数料と同じく収益から引いて考えるべきだと思います</li>
           </ul>
         </details>
       </section>
@@ -413,16 +416,16 @@
 
       <div class="warning">
         <p class="box-title">お金を失う可能性がある</p>
-        <p>過去のデータでうまくいった規則でも、将来も利益が出るとは限りません。信用取引や先物・オプションは、預けたお金より大きな損失が出ることがあります。自動売買は、システムの不具合でも損失が出ます（筆者の見解）。</p>
+        <p>過去のデータでうまくいった規則でも、将来も利益が出るとは限りません。信用取引や先物・オプションは、預けたお金より大きな損失が出ることがあります。自動売買では、システムの不具合でも損失が出ます。</p>
       </div>
 
       <div class="note">
-        <p class="box-title">今回確認できなかった点</p>
+        <p class="box-title">調べきれなかったこと</p>
         <ul>
-          <li>夜間と日中の収益を、日本の個別株で比べた査読論文</li>
-          <li>株主優待の先回りの効果が、2014年以降も続いているか</li>
-          <li>日本で、プット売りの長期の公表実績があるか</li>
-          <li>暗号資産の分離課税の前提となる関連法の、成立と施行の日</li>
+          <li>夜間と日中の収益を、日本の個別株で比べた査読論文は見つかりませんでした。</li>
+          <li>株主優待の先回りの効果が、2014年以降も続いているかは分かりませんでした。</li>
+          <li>日本で、プット売りの長期の公表実績があるかは確かめられていません。</li>
+          <li>暗号資産の分離課税の前提となる関連法の、成立と施行の日は分かりませんでした。</li>
         </ul>
       </div>
 
@@ -477,8 +480,9 @@
 
       <aside class="disclaimer">
         <p>
-          この記事は2026年11月5日時点の情報をもとにまとめたものです。研究の数字は過去のデータにもとづくもので、将来の成績を示すものではありません。この記事は特定の手法・銘柄・証券会社をすすめるものではなく、投資の助言でもありません。投資の判断はご自身で行ってください。
+          2026年11月5日に調べた時点の情報です。研究の数字は過去のデータによるもので、将来の成績を示すものではありません。特定の手法・銘柄・証券会社をすすめる記事ではなく、投資の助言でもありません。投資の判断はご自身で行ってください。
         </p>
+        <p>2026年12月8日更新: 内容は変えずに、文章を短く読みやすく直しました。</p>
       </aside>
     </article>
   </main>
