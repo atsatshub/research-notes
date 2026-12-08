@@ -20,7 +20,7 @@
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="../assets/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"ローカルLLMの始め方：自分のパソコンでAIを動かす利点と弱点、必要なメモリ、ツールとモデルの選び方（2026年版）","description":"自分のパソコンで大規模言語モデルを動かす「ローカルLLM」を、モデルとツールの公式の説明でまとめました。クラウドとの違い、良い点と弱い点、メモリ・VRAM・NPUの目安、ツールとモデルの選び方、始め方、安全と決まり。2026年11月18日調査。","inLanguage":"ja","datePublished":"2026-11-18","dateModified":"2026-11-18","mainEntityOfPage":"https://atsatshub.github.io/research-notes/articles/local-llm-hajimekata.html","image":["https://atsatshub.github.io/research-notes/assets/ogp.png","https://atsatshub.github.io/research-notes/articles/images/local-llm-hajimekata/keyboard-dark.jpg","https://atsatshub.github.io/research-notes/articles/images/local-llm-hajimekata/desktop-inside.jpg","https://atsatshub.github.io/research-notes/articles/images/local-llm-hajimekata/memory-module.jpg","https://atsatshub.github.io/research-notes/articles/images/local-llm-hajimekata/graphics-card.jpg","https://atsatshub.github.io/research-notes/articles/images/local-llm-hajimekata/mac-mini-back.jpg"],"author":{"@type":"Organization","name":"雑学アーカイブ","url":"https://atsatshub.github.io/research-notes/about.html"},"publisher":{"@type":"Organization","name":"雑学アーカイブ","url":"https://atsatshub.github.io/research-notes/about.html","logo":{"@type":"ImageObject","url":"https://atsatshub.github.io/research-notes/assets/apple-touch-icon.png"}}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://atsatshub.github.io/research-notes/"},{"@type":"ListItem","position":2,"name":"仕事・学習の道具","item":"https://atsatshub.github.io/research-notes/?cat=%E4%BB%95%E4%BA%8B%E3%83%BB%E5%AD%A6%E7%BF%92%E3%81%AE%E9%81%93%E5%85%B7"},{"@type":"ListItem","position":3,"name":"ローカルLLMの始め方：自分のパソコンでAIを動かす利点と弱点、必要なメモリ、ツールとモデルの選び方（2026年版）"}]}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"ローカルLLMの始め方：自分のパソコンでAIを動かす利点と弱点、必要なメモリ、ツールとモデルの選び方（2026年版）","description":"自分のパソコンで大規模言語モデルを動かす「ローカルLLM」を、モデルとツールの公式の説明でまとめました。クラウドとの違い、良い点と弱い点、メモリ・VRAM・NPUの目安、ツールとモデルの選び方、始め方、安全と決まり。2026年11月18日調査。","inLanguage":"ja","datePublished":"2026-11-18","dateModified":"2026-12-08","mainEntityOfPage":"https://atsatshub.github.io/research-notes/articles/local-llm-hajimekata.html","image":["https://atsatshub.github.io/research-notes/assets/ogp.png","https://atsatshub.github.io/research-notes/articles/images/local-llm-hajimekata/keyboard-dark.jpg","https://atsatshub.github.io/research-notes/articles/images/local-llm-hajimekata/desktop-inside.jpg","https://atsatshub.github.io/research-notes/articles/images/local-llm-hajimekata/memory-module.jpg","https://atsatshub.github.io/research-notes/articles/images/local-llm-hajimekata/graphics-card.jpg","https://atsatshub.github.io/research-notes/articles/images/local-llm-hajimekata/mac-mini-back.jpg"],"author":{"@type":"Organization","name":"雑学アーカイブ","url":"https://atsatshub.github.io/research-notes/about.html"},"publisher":{"@type":"Organization","name":"雑学アーカイブ","url":"https://atsatshub.github.io/research-notes/about.html","logo":{"@type":"ImageObject","url":"https://atsatshub.github.io/research-notes/assets/apple-touch-icon.png"}}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://atsatshub.github.io/research-notes/"},{"@type":"ListItem","position":2,"name":"仕事・学習の道具","item":"https://atsatshub.github.io/research-notes/?cat=%E4%BB%95%E4%BA%8B%E3%83%BB%E5%AD%A6%E7%BF%92%E3%81%AE%E9%81%93%E5%85%B7"},{"@type":"ListItem","position":3,"name":"ローカルLLMの始め方：自分のパソコンでAIを動かす利点と弱点、必要なメモリ、ツールとモデルの選び方（2026年版）"}]}]}</script>
 </head>
 <body>
   <a class="skip-link" href="#main">本文へ移動</a>
@@ -39,6 +39,7 @@
 
       <ul class="article-meta">
         <li>調査日: <time datetime="2026-11-18">2026年11月18日</time></li>
+        <li>更新日: <time datetime="2026-12-08">2026年12月8日</time></li>
         <li><span class="tag">仕事・学習の道具</span></li>
       </ul>
 
@@ -69,7 +70,9 @@
 
       <button type="button" class="expand-all" hidden>くわしくをすべて開く</button>
 
-      <p>文章で質問すると答えを返すAIは、大規模言語モデル（LLM）という仕組みで動いています。インターネットの向こうで動くAIでは、入力した文（プロンプト）は運営元のサーバーで処理されます。たとえばOllamaは、自社のクラウドのモデルを使うときは、サービスを提供するためにプロンプトと答えを処理すると説明しています<a class="ref" href="#src-1">[1]</a>。これに対し、モデルのファイルを自分のパソコンに置いて動かす使い方を「ローカルLLM」と呼びます。この記事では、Google・OpenAI・Metaなどのモデルの公開元と、Ollama・LM Studioなどのツールの公式の説明をもとに、自分のパソコンで動くかどうかの目安、何から入れればよいか、気をつけることをまとめました。メモ帳アプリと組み合わせる使い方は、<a href="obsidian-ai-2026.html">Obsidianと生成AIの記事</a>でも紹介しています。</p>
+      <p>文章で質問すると答えを返すAIは、大規模言語モデル（LLM）という仕組みで動いています。インターネットの向こうで動くAIでは、入力した文（プロンプト）は運営元のサーバーで処理されます。たとえばOllamaは、自社のクラウドのモデルを使うときは、サービスを提供するためにプロンプトと答えを処理すると説明しています<a class="ref" href="#src-1">[1]</a>。これに対し、モデルのファイルを自分のパソコンに置いて動かす使い方を「ローカルLLM」と呼びます。</p>
+
+      <p>ここでは、Google・OpenAI・Metaなどのモデルの公開元と、Ollama・LM Studioなどのツールの公式の説明をもとに、自分のパソコンで動くかどうかの目安、何から入れればよいか、気をつけることを調べました。メモ帳アプリと組み合わせる使い方は、<a href="obsidian-ai-2026.html">Obsidianと生成AIの記事</a>でも紹介しています。</p>
 
       <figure class="photo">
         <img src="images/local-llm-hajimekata/keyboard-dark.jpg" width="960" height="718" loading="lazy" alt="暗い中で、白く光るキーボードのキーが斜めに並んで写っている">
@@ -82,7 +85,7 @@
 
       <figure class="diagram">
         <svg viewBox="0 0 340 360" width="340" height="360" role="img" aria-label="入力した文の通り道の図。上はクラウドのAIサービス：自分のパソコンから、入力した文がインターネットを通って運営元のサーバーに送られ、サーバーのモデルが処理して答えが返ってくる。下はローカルLLM：自分のパソコンの中に、アプリ（Ollamaなど）とモデルのファイルがあり、メモリとGPUで計算する。入力も答えもパソコンの中で処理され、インターネットを使うのはモデルの取得などのときだけ。Ollamaは初期設定で、このパソコンの中（127.0.0.1）だけで待ち受ける" font-family="inherit"><text x="8" y="18" font-size="13" font-weight="700" style="fill:var(--text)">クラウドのAIサービス</text><rect x="8" y="30" width="104" height="56" rx="8" style="fill:var(--surface);stroke:var(--border)"/><text x="60" y="54" font-size="12" text-anchor="middle" style="fill:var(--text)">自分の</text><text x="60" y="71" font-size="12" text-anchor="middle" style="fill:var(--text)">パソコン</text><rect x="228" y="30" width="104" height="56" rx="8" style="fill:var(--surface);stroke:var(--accent)"/><text x="280" y="54" font-size="12" text-anchor="middle" style="fill:var(--text)">運営元の</text><text x="280" y="71" font-size="12" text-anchor="middle" style="fill:var(--text)">サーバー</text><line x1="116" y1="50" x2="222" y2="50" stroke-width="2" style="stroke:var(--accent)"/><path d="M215 45 L223 50 L215 55" stroke-width="2" style="stroke:var(--accent);fill:none"/><text x="170" y="43" font-size="11" text-anchor="middle" style="fill:var(--text)">入力した文</text><line x1="224" y1="70" x2="118" y2="70" stroke-width="2" style="stroke:var(--text-muted)"/><path d="M125 65 L117 70 L125 75" stroke-width="2" style="stroke:var(--text-muted);fill:none"/><text x="170" y="86" font-size="11" text-anchor="middle" style="fill:var(--text-muted)">答え</text><text x="8" y="110" font-size="11" style="fill:var(--text-muted)">文はインターネットを通り、サーバーのモデルが処理</text><line x1="8" y1="124" x2="332" y2="124" stroke-width="1" stroke-dasharray="4 3" style="stroke:var(--border)"/><text x="8" y="146" font-size="13" font-weight="700" style="fill:var(--text)">ローカルLLM</text><rect x="8" y="156" width="228" height="150" rx="10" stroke-width="2" style="fill:var(--accent-soft);stroke:var(--accent)"/><text x="20" y="176" font-size="12" font-weight="700" style="fill:var(--text)">自分のパソコン</text><rect x="20" y="186" width="98" height="50" rx="6" style="fill:var(--surface);stroke:var(--border)"/><text x="69" y="207" font-size="11.5" text-anchor="middle" style="fill:var(--text)">アプリ</text><text x="69" y="224" font-size="10.5" text-anchor="middle" style="fill:var(--text-muted)">（Ollamaなど）</text><rect x="126" y="186" width="98" height="50" rx="6" style="fill:var(--surface);stroke:var(--border)"/><text x="175" y="207" font-size="11.5" text-anchor="middle" style="fill:var(--text)">モデルの</text><text x="175" y="224" font-size="11.5" text-anchor="middle" style="fill:var(--text)">ファイル</text><rect x="20" y="244" width="204" height="30" rx="6" style="fill:var(--surface);stroke:var(--border)"/><text x="122" y="264" font-size="11.5" text-anchor="middle" style="fill:var(--text)">メモリ・GPUで計算</text><text x="122" y="295" font-size="11.5" font-weight="700" text-anchor="middle" style="fill:var(--accent)">入力も答えも、この中で処理</text><rect x="252" y="186" width="80" height="50" rx="25" style="fill:var(--surface);stroke:var(--border)"/><text x="292" y="207" font-size="11" text-anchor="middle" style="fill:var(--text)">インター</text><text x="292" y="223" font-size="11" text-anchor="middle" style="fill:var(--text)">ネット</text><line x1="237" y1="211" x2="251" y2="211" stroke-width="2" stroke-dasharray="3 3" style="stroke:var(--text-muted)"/><text x="292" y="254" font-size="10.5" text-anchor="middle" style="fill:var(--text-muted)">モデルの取得</text><text x="292" y="270" font-size="10.5" text-anchor="middle" style="fill:var(--text-muted)">などのときだけ</text><text x="8" y="330" font-size="11" style="fill:var(--text-muted)">Ollamaは初期設定で、このパソコンの中</text><text x="8" y="347" font-size="11" style="fill:var(--text-muted)">（127.0.0.1）だけで待ち受ける</text></svg>
-        <figcaption>入力した文の通り道（Ollama・Google・Microsoftの説明をもとに筆者が作図）</figcaption>
+        <figcaption>入力した文の通り道（Ollama・Google・Microsoftの説明をもとに作図）</figcaption>
       </figure>
 
       <section class="item-card">
@@ -120,13 +123,13 @@
       <section class="item-card">
         <h3>「26B A4B」のようなモデルも、全体をメモリに載せる</h3>
         <p class="item-point">動かす部分が少なくても、必要なメモリは全体の大きさ</p>
-        <p>Gemma 4 26B A4Bは「MoE（専門家の混合）」という作りのモデルで、答えの文字のかたまり（トークン）を1つ作るごとに使うのは40億パラメータだけですが、260億パラメータ全部をメモリに載せる必要があります。Googleは、必要なメモリは40億より260億のモデルに近いと説明しています<a class="ref" href="#src-2">[2]</a>。</p>
+        <p>Gemma 4 26B A4Bは「MoE（専門家の混合）」という作りのモデルです。答えの文字のかたまり（トークン）を1つ作るごとに使うのは40億パラメータだけですが、260億パラメータ全部をメモリに載せる必要があります。Googleは、必要なメモリは40億より260億のモデルに近いと説明しています<a class="ref" href="#src-2">[2]</a>。</p>
       </section>
 
       <section class="item-card">
         <h3>「オープンウェイト」と「オープンソースAI」は違う</h3>
         <p class="item-point">OSIの定義は、重みのほか学習データの情報も求める</p>
-        <p>オープンソースの考え方を広めている団体OSIは、2024年10月28日に「オープンソースAIの定義 1.0」を公表しました<a class="ref" href="#src-9">[9]</a>。定義は、目的を問わず許可なく使えることなどに加え、学習に使ったデータについて、詳しい人が同等のシステムを作れる程度の情報と、重みなどのパラメータを、OSIが認める条件で出すことを求めています<a class="ref" href="#src-5">[5]</a>。重みを公開したモデルを、OpenAIは「オープンウェイト」と呼んでいます<a class="ref" href="#src-10">[10]</a>。国立情報学研究所は、LLM-jp-4でこの定義に配慮し、第三者も手に入れられる学習データを用意したとしています<a class="ref" href="#src-11">[11]</a>。ソフトのライセンスの基本は、<a href="opensource-soft-erabikata.html">オープンソースのソフトの記事</a>にまとめています。</p>
+        <p>オープンソースの考え方を広めている団体OSIは、2024年10月28日に「オープンソースAIの定義 1.0」を公表しました<a class="ref" href="#src-9">[9]</a>。定義は、目的を問わず許可なく使えることなどに加え、学習データについての十分な情報と、重みなどのパラメータを、OSIが認める条件で出すことを求めています<a class="ref" href="#src-5">[5]</a>。「十分な情報」とは、詳しい人が同等のシステムを作れる程度の情報です<a class="ref" href="#src-5">[5]</a>。重みを公開したモデルを、OpenAIは「オープンウェイト」と呼んでいます<a class="ref" href="#src-10">[10]</a>。国立情報学研究所は、LLM-jp-4でこの定義に配慮し、第三者も手に入れられる学習データを用意したそうです<a class="ref" href="#src-11">[11]</a>。ソフトのライセンスの基本は、<a href="opensource-soft-erabikata.html">オープンソースのソフトの記事</a>に書いています。</p>
       </section>
 
       <h2 id="sec-2">良い点と弱い点</h2>
@@ -134,7 +137,7 @@
       <section class="item-card">
         <h3>良い点：入力した文を運営元に送らない</h3>
         <p class="item-point">Ollamaは、手元で動かす分はプロンプトを見ないと説明</p>
-        <p>Ollamaは、手元で動かすときは、運営元がプロンプトやデータを見ることはないと説明しています<a class="ref" href="#src-1">[1]</a>。Chromeに組み込まれたAI（Gemini Nano）も、使うときにデータをGoogleや第三者に送らないとしています<a class="ref" href="#src-12">[12]</a>。MicrosoftのFoundry Localも、答えを作る処理は端末の中だけで行うとしていますが、モデルの取得などにはネットを使います<a class="ref" href="#src-13">[13]</a>。</p>
+        <p>Ollamaによると、手元で動かすときは、運営元がプロンプトやデータを見ることはありません<a class="ref" href="#src-1">[1]</a>。Chromeに組み込まれたAI（Gemini Nano）も、使うときにデータをGoogleや第三者に送らないそうです<a class="ref" href="#src-12">[12]</a>。MicrosoftのFoundry Localは、答えを作る処理は端末の中だけで済みますが、モデルの取得などにはネットを使います<a class="ref" href="#src-13">[13]</a>。</p>
         <details class="item-more">
           <summary>くわしく</summary>
           <ul>
@@ -154,7 +157,7 @@
       <section class="item-card">
         <h3>良い点：手元で動かす分は、利用料がかからない</h3>
         <p class="item-point">Ollamaの料金表では、ローカルでの実行は0ドル</p>
-        <p>Ollamaの料金表は、「Pay as you go（使った分だけ払う）」の区分を0ドルとし、その中に「モデルをローカルで動かす」を挙げています。自分の機材でモデルを動かすのは常に無制限だとしています<a class="ref" href="#src-16">[16]</a>。LM Studioは、2025年7月8日から、家庭でも職場でも無料で使えるようになりました<a class="ref" href="#src-17">[17]</a>。ただし、パソコンの購入費や電気代は自分の負担です（筆者の見解）。</p>
+        <p>Ollamaの料金表では、「Pay as you go（使った分だけ払う）」の区分が0ドルで、その中に「モデルをローカルで動かす」が入っています。自分の機材でモデルを動かすのは、常に無制限だそうです<a class="ref" href="#src-16">[16]</a>。LM Studioは、2025年7月8日から、家庭でも職場でも無料で使えるようになりました<a class="ref" href="#src-17">[17]</a>。ただ、パソコンの購入費や電気代は自分で持つことになります。</p>
         <details class="item-more">
           <summary>くわしく</summary>
           <ul>
@@ -167,19 +170,19 @@
       <section class="item-card">
         <h3>弱い点：保存場所とメモリをたくさん使う</h3>
         <p class="item-point">モデルは数十〜数百GBになることがある</p>
-        <p>Ollamaは、本体のインストールに4GB以上の空きが必要で、ほかにモデルの保存場所が要り、モデルは数十〜数百GBになりうると説明しています<a class="ref" href="#src-18">[18]</a>。Chromeの組み込みAIも、22GB以上の空き容量を条件にしています<a class="ref" href="#src-12">[12]</a>。LM Studioは、モデルを読み込むとは、重みなどを載せるためにパソコンのメモリを確保することだと説明しています<a class="ref" href="#src-19">[19]</a>。</p>
+        <p>Ollamaによると、本体のインストールに4GB以上の空きが必要で、ほかにモデルの保存場所が要ります。モデルは数十〜数百GBになることもあるそうです<a class="ref" href="#src-18">[18]</a>。Chromeの組み込みAIも、22GB以上の空き容量を条件にしています<a class="ref" href="#src-12">[12]</a>。LM Studioは、モデルを読み込むとは、重みなどを載せるためにパソコンのメモリを確保することだと説明しています<a class="ref" href="#src-19">[19]</a>。</p>
       </section>
 
       <section class="item-card">
         <h3>弱い点：小さいモデルほど、できることが限られる</h3>
         <p class="item-point">もっともらしい誤りを答えることもある</p>
-        <p>Googleは、パラメータやビット数の少ないモデルは能力が下がると説明しています<a class="ref" href="#src-2">[2]</a>。MicrosoftはPhi-4の説明書きで、言語モデルは、もっともらしいが不正確・古い内容を作ることがあると注意しています<a class="ref" href="#src-6">[6]</a>。同じ説明書きは、Phi-4は主に英語で学習したため、英語以外の言語では性能が下がるとしています<a class="ref" href="#src-6">[6]</a>。日本語で使うなら、日本語に対応したモデルかどうかを確かめるのがよいでしょう（筆者の見解）。</p>
+        <p>Googleは、パラメータやビット数の少ないモデルは能力が下がると説明しています<a class="ref" href="#src-2">[2]</a>。MicrosoftはPhi-4の説明書きで、言語モデルは、もっともらしいが不正確・古い内容を作ることがあると注意しています<a class="ref" href="#src-6">[6]</a>。同じ説明書きによると、Phi-4は主に英語で学習したため、英語以外の言語では性能が下がります<a class="ref" href="#src-6">[6]</a>。日本語で使うなら、日本語に対応したモデルかどうかを先に見ておくのがいいと思います。</p>
       </section>
 
       <section class="item-card">
         <h3>弱い点：電気代と、更新の手間がかかる</h3>
         <p class="item-point">電力の公的な目安はなく、製品の値を見るしかない</p>
-        <p>ローカルLLMの消費電力について、公的な目安は見つかりませんでした。製品の公式の値では、Mac mini（M6、16GBのユニファイドメモリ）の消費電力は待機時4W・最大70Wです<a class="ref" href="#src-20">[20]</a>。パソコンに差して使うGeForce RTX 5060 Tiは、グラフィックボードの電力（Total Graphics Power）が180Wで、パソコン全体に600Wの電源を求めています<a class="ref" href="#src-21">[21]</a>。どちらもAIを動かしたときの実測ではありません。また、Ollamaは、新しいモデルに対応するため定期的に更新していて、インストーラーが最新の版に保つのを助けると説明しています<a class="ref" href="#src-18">[18]</a>。更新を続けるのは、使う人の役目になります（筆者の見解）。</p>
+        <p>ローカルLLMの消費電力について、公的な目安は見つかりませんでした。製品の公式の値では、Mac mini（M6、16GBのユニファイドメモリ）の消費電力は待機時4W・最大70Wです<a class="ref" href="#src-20">[20]</a>。パソコンに差して使うGeForce RTX 5060 Tiは、グラフィックボードの電力（Total Graphics Power）が180Wで、パソコン全体に600Wの電源を求めています<a class="ref" href="#src-21">[21]</a>。どちらもAIを動かしたときの実測ではありません。また、Ollamaは新しいモデルに対応するため定期的に更新していて、インストーラーが最新の版に保つのを助けるそうです<a class="ref" href="#src-18">[18]</a>。それでも、更新を続けるのは使う人の役目になると思います。</p>
       </section>
 
       <figure class="photo">
@@ -194,7 +197,7 @@
       <section class="item-card">
         <h3>VRAM・RAM・ユニファイドメモリ</h3>
         <p class="item-point">VRAMが足りないとRAMも使うが、答えが遅くなる</p>
-        <p>VRAMは、GPU（画像の処理などを受け持つ部品）専用のメモリです。Ollamaは、Gemma 4の一番小さい版（E2B）について、空きVRAM 8GB、Macではユニファイドメモリ（CPUとGPUで共有するメモリ）8GBを勧めています。VRAMが少ないとふつうのメモリ（RAM）も使えますが、答えが遅くなることがあるとしています<a class="ref" href="#src-3">[3]</a>。LM Studioは、WindowsではRAM 16GB以上と、GPU専用のVRAM 4GB以上を勧めています<a class="ref" href="#src-15">[15]</a>。</p>
+        <p>VRAMは、GPU（画像の処理などを受け持つ部品）専用のメモリです。Ollamaは、Gemma 4の一番小さい版（E2B）に、空きVRAM 8GB、Macではユニファイドメモリ（CPUとGPUで共有するメモリ）8GBを勧めています。VRAMが少ないとふつうのメモリ（RAM）も使えますが、答えが遅くなることがあるそうです<a class="ref" href="#src-3">[3]</a>。LM Studioは、WindowsではRAM 16GB以上と、GPU専用のVRAM 4GB以上を勧めています<a class="ref" href="#src-15">[15]</a>。</p>
       </section>
 
       <figure class="bar-chart">
@@ -211,7 +214,7 @@
 
       <figure class="diagram">
         <svg viewBox="0 0 340 196" width="340" height="196" role="img" aria-label="実際に要るメモリの内訳の図。重み（モデル本体）、会話の長さの分、ソフトなどの分の3つを足したものになる。Googleの表の値は重みの分だけで、会話の長さの分とソフトなどの分は含まない。会話が長いほどメモリが増える。VRAMが足りないときはふつうのメモリ（RAM）も使えるが、答えが遅くなることがある（Ollamaの説明）" font-family="inherit"><text x="8" y="18" font-size="12" style="fill:var(--text-muted)">実際に要るメモリ（VRAMなど）の内訳</text><rect x="8" y="30" width="150" height="46" rx="6" style="fill:var(--accent)"/><text x="83" y="58" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--accent-ink)">重み（モデル本体）</text><rect x="161" y="30" width="96" height="46" rx="6" style="fill:var(--accent-soft);stroke:var(--accent)"/><text x="209" y="50" font-size="11.5" text-anchor="middle" style="fill:var(--text)">会話の長さ</text><text x="209" y="66" font-size="11.5" text-anchor="middle" style="fill:var(--text)">の分</text><rect x="260" y="30" width="72" height="46" rx="6" style="fill:var(--surface);stroke:var(--border)"/><text x="296" y="50" font-size="11.5" text-anchor="middle" style="fill:var(--text)">ソフト</text><text x="296" y="66" font-size="11.5" text-anchor="middle" style="fill:var(--text)">などの分</text><path d="M8 84 V90 H158 V84" stroke-width="1.5" style="stroke:var(--accent);fill:none"/><path d="M161 84 V90 H332 V84" stroke-width="1.5" style="stroke:var(--text-muted);fill:none"/><text x="8" y="108" font-size="11.5" style="fill:var(--text)">Googleの表の値は</text><text x="8" y="124" font-size="11.5" style="fill:var(--text)">ここだけ</text><text x="332" y="108" font-size="11.5" text-anchor="end" style="fill:var(--text)">表には入っていない</text><text x="332" y="124" font-size="11.5" text-anchor="end" style="fill:var(--text)">会話が長いほど増える</text><line x1="8" y1="140" x2="332" y2="140" stroke-width="1" stroke-dasharray="4 3" style="stroke:var(--border)"/><text x="8" y="162" font-size="11" style="fill:var(--text-muted)">VRAMが足りないときは、ふつうのメモリ（RAM）</text><text x="8" y="180" font-size="11" style="fill:var(--text-muted)">も使えるが、答えが遅くなることがある（Ollama）</text></svg>
-        <figcaption>実際に要るメモリの内訳（GoogleとOllamaの説明をもとに筆者が作図）</figcaption>
+        <figcaption>実際に要るメモリの内訳（GoogleとOllamaの説明をもとに作図）</figcaption>
       </figure>
 
       <section class="item-card">
@@ -235,11 +238,11 @@
           </tbody>
         </table>
       </div>
-      <p class="chart-note">2つの列は、測っているものが違います。左はGoogleなどが示す「動かすのに要るメモリ」、右はOllamaで取得するファイルの大きさです。Gemma 4では右の方が大きく、差の理由は公式の説明に見当たりませんでした。数字どうしを直接比べないでください。Ollamaは、gemma4:e2bの取得は約7.2GBとも説明しています<a class="ref" href="#src-3">[3]</a>。</p>
+      <p class="chart-note">2つの列は、測っているものが違います。左はGoogleなどが示す「動かすのに要るメモリ」、右はOllamaで取得するファイルの大きさです。Gemma 4では右の方が大きく、差の理由は公式の説明に見当たりませんでした。なので、数字どうしを直接比べることはできません。Ollamaは、gemma4:e2bの取得は約7.2GBとも説明しています<a class="ref" href="#src-3">[3]</a>。</p>
 
       <div class="table-wrap">
         <table>
-          <caption>手持ちのメモリと、公式の説明で目安に入るもの（筆者が整理）</caption>
+          <caption>手持ちのメモリと、公式の説明で目安に入るもの</caption>
           <thead><tr><th scope="col">メモリ</th><th scope="col">公式の説明</th></tr></thead>
           <tbody>
             <tr><th scope="row">8GB</th><td>Ollamaは、gemma4:e2bに空きVRAM（Macはユニファイドメモリ）8GBを勧める<a class="ref" href="#src-3">[3]</a>。LM Studioは、8GBのMacなら小さいモデルを、としている<a class="ref" href="#src-15">[15]</a></td></tr>
@@ -258,7 +261,7 @@
       <section class="item-card">
         <h3>WindowsやLinuxでは、GPUの種類を確かめる</h3>
         <p class="item-point">OllamaはNVIDIA・AMDのGPUに対応</p>
-        <p>Ollamaは、NVIDIAのGPUでは、計算機能の世代（compute capability）が5.0以上で、ドライバーが550以降のものに対応するとしています。AMDのGPUはROCmやVulkanという仕組みで使えます<a class="ref" href="#src-26">[26]</a>。同じ製品名でもVRAMの量が違うことがあり、例えばGeForce RTX 5060 Tiは16GBと8GBの2種類です<a class="ref" href="#src-21">[21]</a>。買うときは、VRAMの量を確かめるのがよいでしょう（筆者の見解）。</p>
+        <p>Ollamaは、NVIDIAのGPUでは、計算機能の世代（compute capability）が5.0以上で、ドライバーが550以降のものに対応しています。AMDのGPUはROCmやVulkanという仕組みで使えます<a class="ref" href="#src-26">[26]</a>。同じ製品名でもVRAMの量が違うことがあり、たとえばGeForce RTX 5060 Tiは16GBと8GBの2種類です<a class="ref" href="#src-21">[21]</a>。買うときは、VRAMの量を見ておくのがいいと思います。</p>
         <details class="item-more">
           <summary>くわしく</summary>
           <ul>
@@ -277,7 +280,7 @@
       <section class="item-card">
         <h3>Macは、Appleシリコンかどうかで変わる</h3>
         <p class="item-point">IntelのMacでは、OllamaはCPUだけで動く</p>
-        <p>Ollamaは、macOS 14（Sonoma）以降に対応し、AppleのMシリーズではCPUとGPUの両方、Intel（x86）のMacではCPUだけで動くとしています<a class="ref" href="#src-27">[27]</a>。LM Studioは、AppleシリコンのMacで、macOS 14.0以降が必要です。IntelのMacには、今のところ対応していません<a class="ref" href="#src-15">[15]</a>。MacBook Airのメモリは16GBからで、24GBか32GBも選べます<a class="ref" href="#src-28">[28]</a>。</p>
+        <p>Ollamaは、macOS 14（Sonoma）以降に対応しています。AppleのMシリーズではCPUとGPUの両方、Intel（x86）のMacではCPUだけで動きます<a class="ref" href="#src-27">[27]</a>。LM Studioは、AppleシリコンのMacで、macOS 14.0以降が必要です。IntelのMacには、今のところ対応していません<a class="ref" href="#src-15">[15]</a>。MacBook Airのメモリは16GBからで、24GBか32GBも選べます<a class="ref" href="#src-28">[28]</a>。</p>
       </section>
 
       <figure class="photo">
@@ -362,14 +365,14 @@
 
       <section class="item-card">
         <h3>初めてなら、メモリの目安が小さいモデルから</h3>
-        <p class="item-point">公式の最初の手順も、小さい版を使っている（筆者の提案）</p>
-        <p>Ollamaの最初の手順はGemma 4の一番小さい版（E2B）を<a class="ref" href="#src-3">[3]</a>、llama.cppの説明はQwen3.5の0.8B版を例にしています<a class="ref" href="#src-35">[35]</a>。まず小さい版で、自分のパソコンで動くか、速さに不満がないかを試し、足りなければ大きい版に替えるのが、無理のない進め方だと考えられます（筆者の提案）。</p>
+        <p class="item-point">公式の最初の手順も、小さい版を使っている</p>
+        <p>Ollamaの最初の手順はGemma 4の一番小さい版（E2B）を<a class="ref" href="#src-3">[3]</a>、llama.cppの説明はQwen3.5の0.8B版を例にしています<a class="ref" href="#src-35">[35]</a>。私なら、まず小さい版で、自分のパソコンで動くか、速さに不満がないかを試し、足りなければ大きい版に替えます。</p>
       </section>
 
       <section class="item-card">
         <h3>ライセンスは、モデルごとに違う</h3>
         <p class="item-point">Llama 4は、条件付きの独自ライセンス</p>
-        <p>Llama 4のライセンスは、モデルやそれを含む製品を配布・提供するときに、関連するウェブサイトなどへ「Built with Llama」と目立つように表示することを求めています。また、Llama 4の公開日の時点で月間の利用者が7億人を超える事業者には、Metaの別の許諾を求めています<a class="ref" href="#src-47">[47]</a>。Gemma 4はApache 2.0ですが、Googleの「Gemma Terms of Use」という独自の規約は、付録に載った別のGemmaのモデルに適用されます<a class="ref" href="#src-44">[44]</a>。Mistral Large 4も、独自のライセンスです<a class="ref" href="#src-48">[48]</a>。仕事や公開するサービスに使う前に、モデルごとのライセンスを読むことが大切です（筆者の見解）。</p>
+        <p>Llama 4のライセンスは、モデルやそれを含む製品を配布・提供するときに、関連するウェブサイトなどへ「Built with Llama」と目立つように表示することを求めています<a class="ref" href="#src-47">[47]</a>。また、Llama 4の公開日の時点で月間の利用者が7億人を超える事業者には、Metaの別の許諾が必要です<a class="ref" href="#src-47">[47]</a>。Gemma 4はApache 2.0ですが、Googleの「Gemma Terms of Use」という独自の規約は、付録に載った別のGemmaのモデルに適用されます<a class="ref" href="#src-44">[44]</a>。Mistral Large 4も、独自のライセンスです<a class="ref" href="#src-48">[48]</a>。仕事や公開するサービスに使う前に、モデルごとのライセンスを読んでおく必要があると思います。</p>
         <details class="item-more">
           <summary>くわしく</summary>
           <ul>
@@ -382,7 +385,7 @@
       <section class="item-card">
         <h3>国内の公開元のモデル</h3>
         <p class="item-point">LLM-jp-4.1は、2026年9月にApache 2.0で公開</p>
-        <p>国立情報学研究所の大規模言語モデル研究開発センターは、2026年9月28日に「LLM-jp-4.1」を公開しました。2026年4月から順次公開しているLLM-jp-4を改良したもので、約86億パラメータの8Bなど3つのモデルを、Apache License 2.0で公開しています<a class="ref" href="#src-50">[50]</a>。東京科学大学と産業技術総合研究所のSwallowは、2026年2月20日にGPT-OSS SwallowとQwen3 Swallowを公開しました<a class="ref" href="#src-51">[51]</a><a class="ref" href="#src-52">[52]</a>。</p>
+        <p>国立情報学研究所の大規模言語モデル研究開発センターは、2026年9月28日に「LLM-jp-4.1」を公開しました<a class="ref" href="#src-50">[50]</a>。2026年4月から順次公開しているLLM-jp-4を改良したもので、約86億パラメータの8Bなど3つのモデルを、Apache License 2.0で公開しています<a class="ref" href="#src-50">[50]</a>。東京科学大学と産業技術総合研究所のSwallowは、2026年2月20日にGPT-OSS SwallowとQwen3 Swallowを公開しました<a class="ref" href="#src-51">[51]</a><a class="ref" href="#src-52">[52]</a>。</p>
         <details class="item-more">
           <summary>くわしく</summary>
           <ul>
@@ -442,7 +445,7 @@
       <section class="item-card">
         <h3>ソフトを新しく保つ</h3>
         <p class="item-point">2026年5月、JVNがOllamaの脆弱性を公表</p>
-        <p>JVN（JPCERT/CCとIPAの脆弱性情報サイト）は2026年5月11日、Ollamaのモデルを量子化する部分で、GGUFファイルの確かめ方が不十分なため、メモリの範囲外を読み書きされる脆弱性があると公表しました。モデルをアップロードする窓口に入れる第三者が、細工したファイルを送れるとしています<a class="ref" href="#src-55">[55]</a>。CERT/CCは2026年4月22日の時点で、修正版はまだないとし、回避策を勧めました<a class="ref" href="#src-4">[4]</a>。</p>
+        <p>JVN（JPCERT/CCとIPAの脆弱性情報サイト）は2026年5月11日、Ollamaの脆弱性を公表しました<a class="ref" href="#src-55">[55]</a>。モデルを量子化する部分でGGUFファイルの確かめ方が不十分なため、メモリの範囲外を読み書きされるおそれがあり、モデルをアップロードする窓口に入れる第三者が、細工したファイルを送れるそうです<a class="ref" href="#src-55">[55]</a>。CERT/CCは2026年4月22日の時点で、修正版はまだないとし、回避策を勧めました<a class="ref" href="#src-4">[4]</a>。</p>
         <details class="item-more">
           <summary>くわしく</summary>
           <ul>
@@ -460,13 +463,13 @@
 
       <section class="item-card">
         <h3>答えをうのみにしない</h3>
-        <p class="item-point">大事なことは、元の資料で確かめる（筆者の見解）</p>
+        <p class="item-point">大事なことは、元の資料で確かめるのがいいと思います</p>
         <p>言語モデルは、もっともらしいが不正確・古い内容を作ることがあります<a class="ref" href="#src-6">[6]</a>。こうした誤り（ハルシネーション）について、総務省・経済産業省のAI事業者ガイドライン（第1.2版、2026年3月31日）は、資料を検索して答えに使う「RAG（検索拡張生成）」などで抑えることが期待されている、としています<a class="ref" href="#src-59">[59]</a>。</p>
       </section>
 
       <section class="item-card">
         <h3>個人情報と、仕事のルール</h3>
-        <p class="item-point">ローカルでも、勤め先のルールに従う（筆者の見解）</p>
+        <p class="item-point">ローカルでも、勤め先のルールには従うべきだと思います</p>
         <p>個人情報保護委員会は2023年6月2日、生成AIサービスでは、入力した個人情報が機械学習に使われ、正確または不正確な内容で出力されるおそれがあると、利用者に注意を呼びかけました<a class="ref" href="#src-60">[60]</a>。事業者には、個人データを入力するなら、サービスの提供者がそれを機械学習に使わないことなどを十分に確かめるよう求めています<a class="ref" href="#src-60">[60]</a>。AI事業者ガイドラインも、AIを仕事で使う人に、個人情報を不適切に入力しないよう求めています<a class="ref" href="#src-59">[59]</a>。</p>
         <details class="item-more">
           <summary>くわしく</summary>
@@ -501,15 +504,15 @@
       <p>パソコンのソフト全般の選び方や値上げの動きは、<a href="teiban-soft-2026.html">定番ソフトのまとめの記事</a>にまとめています。</p>
 
       <div class="note">
-        <p class="box-title">今回確認できなかった点</p>
+        <p class="box-title">調べきれなかったこと</p>
         <ul>
-          <li>モデルの大きさごとに要るメモリの、Ollama・LM Studioによる一般的な目安（Ollamaはgemma4:e2bの例のみ）</li>
-          <li>Googleの目安と、Ollamaで取得するファイルの大きさが違う理由</li>
-          <li>ローカルLLMの消費電力・電気代の公的な目安（製品の最大値などのみ確認）</li>
-          <li>OllamaやLM StudioがNPUを使えるかどうか（公式の対応表に記載が見当たらなかった）</li>
-          <li>Qwen3.5より新しいQwenの版の、ライセンスと必要なメモリ</li>
-          <li>Ollamaの脆弱性（2026年5月にJVNが公表）の修正版が出たかどうか</li>
-          <li>Ollamaの有料プランの料金の、税の扱い</li>
+          <li>モデルの大きさごとに要るメモリについて、Ollama・LM Studioの一般的な目安は見つかりませんでした。Ollamaはgemma4:e2bの例だけです。</li>
+          <li>Googleの目安と、Ollamaで取得するファイルの大きさが違う理由は、分かりませんでした。</li>
+          <li>ローカルLLMの消費電力・電気代の公的な目安は見つからず、製品の最大値などしか確かめられていません。</li>
+          <li>OllamaやLM StudioがNPUを使えるかどうかは、公式の対応表に書かれておらず、分かりませんでした。</li>
+          <li>Qwen3.5より新しいQwenの版の、ライセンスと必要なメモリは調べきれていません。</li>
+          <li>Ollamaの脆弱性（2026年5月にJVNが公表）の修正版が出たかどうかは、確かめられていません。</li>
+          <li>Ollamaの有料プランの料金の、税の扱いは分かりませんでした。</li>
         </ul>
       </div>
 
@@ -598,8 +601,9 @@
 
       <aside class="disclaimer">
         <p>
-          この記事は2026年11月18日時点の情報をもとにまとめたものです。ソフトやモデルの版、対応する機材、ライセンス、料金は、変わることがあります。
+          2026年11月18日に調べた時点の情報です。ソフトやモデルの版、対応する機材、ライセンス、料金は、変わることがあります。
         </p>
+        <p>2026年12月8日更新: 内容は変えずに、文章を短く読みやすく直しました。</p>
       </aside>
     </article>
   </main>
