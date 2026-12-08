@@ -20,7 +20,7 @@
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="../assets/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"Obsidianと生成AIを組み合わせる方法：3つのやり方、費用、プライバシーの注意（2026年版）","description":"メモアプリObsidianと生成AIを組み合わせる方法を、Obsidian・Anthropic・OpenAI・Ollamaなどの公式情報と個人情報保護委員会の注意喚起でまとめました。プラグインで使う・外のAIにフォルダを読ませる（MCP）・自分のパソコンでAIを動かすの3つのやり方、主なAIプラグインのダウンロード数と公式ディレクトリの評価、APIと月額プランの料金、入力が学習に使われるかの違い。2026年11月9日調査。","inLanguage":"ja","datePublished":"2026-11-09","dateModified":"2026-11-09","mainEntityOfPage":"https://atsatshub.github.io/research-notes/articles/obsidian-ai-2026.html","image":["https://atsatshub.github.io/research-notes/assets/ogp.png","https://atsatshub.github.io/research-notes/articles/images/obsidian-ai-2026/laptop-notes.jpg"],"author":{"@type":"Organization","name":"雑学アーカイブ","url":"https://atsatshub.github.io/research-notes/about.html"},"publisher":{"@type":"Organization","name":"雑学アーカイブ","url":"https://atsatshub.github.io/research-notes/about.html","logo":{"@type":"ImageObject","url":"https://atsatshub.github.io/research-notes/assets/apple-touch-icon.png"}}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://atsatshub.github.io/research-notes/"},{"@type":"ListItem","position":2,"name":"仕事・学習の道具","item":"https://atsatshub.github.io/research-notes/?cat=%E4%BB%95%E4%BA%8B%E3%83%BB%E5%AD%A6%E7%BF%92%E3%81%AE%E9%81%93%E5%85%B7"},{"@type":"ListItem","position":3,"name":"Obsidianと生成AIを組み合わせる方法：3つのやり方、費用、プライバシーの注意（2026年版）"}]}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"Obsidianと生成AIを組み合わせる方法：3つのやり方、費用、プライバシーの注意（2026年版）","description":"メモアプリObsidianと生成AIを組み合わせる方法を、Obsidian・Anthropic・OpenAI・Ollamaなどの公式情報と個人情報保護委員会の注意喚起でまとめました。プラグインで使う・外のAIにフォルダを読ませる（MCP）・自分のパソコンでAIを動かすの3つのやり方、主なAIプラグインのダウンロード数と公式ディレクトリの評価、APIと月額プランの料金、入力が学習に使われるかの違い。2026年11月9日調査。","inLanguage":"ja","datePublished":"2026-11-09","dateModified":"2026-12-08","mainEntityOfPage":"https://atsatshub.github.io/research-notes/articles/obsidian-ai-2026.html","image":["https://atsatshub.github.io/research-notes/assets/ogp.png","https://atsatshub.github.io/research-notes/articles/images/obsidian-ai-2026/laptop-notes.jpg"],"author":{"@type":"Organization","name":"雑学アーカイブ","url":"https://atsatshub.github.io/research-notes/about.html"},"publisher":{"@type":"Organization","name":"雑学アーカイブ","url":"https://atsatshub.github.io/research-notes/about.html","logo":{"@type":"ImageObject","url":"https://atsatshub.github.io/research-notes/assets/apple-touch-icon.png"}}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://atsatshub.github.io/research-notes/"},{"@type":"ListItem","position":2,"name":"仕事・学習の道具","item":"https://atsatshub.github.io/research-notes/?cat=%E4%BB%95%E4%BA%8B%E3%83%BB%E5%AD%A6%E7%BF%92%E3%81%AE%E9%81%93%E5%85%B7"},{"@type":"ListItem","position":3,"name":"Obsidianと生成AIを組み合わせる方法：3つのやり方、費用、プライバシーの注意（2026年版）"}]}]}</script>
 </head>
 <body>
   <a class="skip-link" href="#main">本文へ移動</a>
@@ -39,6 +39,7 @@
 
       <ul class="article-meta">
         <li>調査日: <time datetime="2026-11-09">2026年11月9日</time></li>
+        <li>更新日: <time datetime="2026-12-08">2026年12月8日</time></li>
         <li><span class="tag">仕事・学習の道具</span></li>
       </ul>
 
@@ -46,7 +47,7 @@
         <p class="summary-title">要点まとめ</p>
         <ul>
           <li>Obsidianのノートは、フォルダに入ったMarkdownのテキストファイル<a class="ref" href="#src-1">[1]</a></li>
-          <li>AIとの組み合わせ方は、プラグイン・外のAI・自分のPCの3通り（筆者の整理）</li>
+          <li>AIとの組み合わせ方は、プラグイン・外のAI・自分のPCの3通り</li>
           <li>AI関連で最も多いプラグインCopilotは、約<strong>337万</strong>ダウンロード<a class="ref" href="#src-2">[2]</a></li>
           <li>APIは使った分だけ払う。Sonnet 5.5は100万トークンで入力2ドル<a class="ref" href="#src-3">[3]</a></li>
           <li>個人向けのClaudeは、会話を学習に使うかを利用者が選ぶ方式<a class="ref" href="#src-4">[4]</a></li>
@@ -68,7 +69,9 @@
 
       <button type="button" class="expand-all" hidden>くわしくをすべて開く</button>
 
-      <p>Obsidianにためたメモを、生成AIで要約したり、関連するノートを探したり、質問に答えさせたりする使い方が広がっています。この記事では、ObsidianとAIを組み合わせる方法を3つに分けて、それぞれの違い、費用、プライバシーの注意点を公式情報でまとめました。特定の製品をすすめるものではありません。Obsidianの基本は<a href="obsidian-notes-2026.html">Obsidianの始め方と注意点</a>にまとめています。</p>
+      <p>Obsidianにためたメモを、生成AIで要約したり、関連するノートを探したり、質問に答えさせたりする使い方が広がっています。ただ、やり方によって費用も、ノートがどこへ送られるかも違います。</p>
+
+      <p>ここでは、ObsidianとAIを組み合わせる方法を3つに分け、違い・費用・プライバシーの注意点を公式情報で調べました。特定の製品をすすめる記事ではありません。Obsidianの基本は<a href="obsidian-notes-2026.html">Obsidianの始め方と注意点</a>に書いています。</p>
 
       <figure class="photo">
         <img src="images/obsidian-ai-2026/laptop-notes.jpg" width="960" height="640" loading="lazy" alt="木の机の上のノートパソコンと、付箋・ペン・開いた手帳">
@@ -91,7 +94,7 @@
 
       <figure class="diagram">
         <svg viewBox="0 0 340 300" width="340" height="300" role="img" aria-label="ObsidianとAIを組み合わせる3つの方法の図。中央にMarkdownファイルの入った保管庫のフォルダがある。方法1はObsidianの中のプラグインがクラウドのAIに送る。方法2はClaude CodeやMCPなど外のAIがフォルダを読む。方法3はOllamaなど自分のパソコンで動くAIを使い、ノートはパソコンの外に出ない" font-family="inherit"><rect x="4" y="8" width="160" height="72" rx="8" style="fill:var(--surface);stroke:var(--border)"/><text x="84.0" y="32" font-size="13" text-anchor="middle" font-weight="700" style="fill:var(--text)">方法1 プラグイン</text><text x="84.0" y="52" font-size="11.5" text-anchor="middle" style="fill:var(--text-muted)">Obsidianの中から</text><text x="84.0" y="69" font-size="11.5" text-anchor="middle" style="fill:var(--text-muted)">クラウドのAIへ送る</text><rect x="176" y="8" width="160" height="72" rx="8" style="fill:var(--surface);stroke:var(--border)"/><text x="256.0" y="32" font-size="13" text-anchor="middle" font-weight="700" style="fill:var(--text)">方法2 外のAI</text><text x="256.0" y="52" font-size="11.5" text-anchor="middle" style="fill:var(--text-muted)">Claude Code・MCPが</text><text x="256.0" y="69" font-size="11.5" text-anchor="middle" style="fill:var(--text-muted)">フォルダを読む</text><rect x="95" y="114" width="150" height="72" rx="8" style="fill:var(--accent-soft);stroke:var(--accent)"/><text x="170.0" y="138" font-size="13" text-anchor="middle" font-weight="700" style="fill:var(--text)">保管庫（フォルダ）</text><text x="170.0" y="158" font-size="11.5" text-anchor="middle" style="fill:var(--text-muted)">Markdownの</text><text x="170.0" y="175" font-size="11.5" text-anchor="middle" style="fill:var(--text-muted)">テキストファイル</text><rect x="85" y="220" width="170" height="72" rx="8" style="fill:var(--surface);stroke:var(--border)"/><text x="170.0" y="244" font-size="13" text-anchor="middle" font-weight="700" style="fill:var(--text)">方法3 自分のPCのAI</text><text x="170.0" y="264" font-size="11.5" text-anchor="middle" style="fill:var(--text-muted)">Ollamaなど。ノートは</text><text x="170.0" y="281" font-size="11.5" text-anchor="middle" style="fill:var(--text-muted)">PCの外に出ない</text><path d="M84 80 L130 114" stroke-width="2" style="stroke:var(--accent);fill:none"/><path d="M256 80 L210 114" stroke-width="2" style="stroke:var(--accent);fill:none"/><path d="M170 186 L170 220" stroke-width="2" style="stroke:var(--accent);fill:none"/></svg>
-        <figcaption>ObsidianとAIを組み合わせる3つの方法（筆者の整理）</figcaption>
+        <figcaption>ObsidianとAIを組み合わせる3つの方法（整理）</figcaption>
       </figure>
 
       <h2 id="sec-2">方法1：Obsidianの中でプラグインを使う</h2>
@@ -109,12 +112,12 @@
           </tbody>
         </table>
       </div>
-      <p>ダウンロード数の出典: Obsidianの公式GitHubの統計<a class="ref" href="#src-2">[2]</a>。プラグイン自体は入れられても、多くはAIの提供元のAPIキーや契約が別に必要です（筆者の見解）。Smart Connectionsは、内蔵のモデルを使えばAPIキーなしで関連ノートを探せます<a class="ref" href="#src-14">[14]</a>。Copilotには、任意の有料機能があります<a class="ref" href="#src-9">[9]</a>。</p>
+      <p>ダウンロード数の出典は、Obsidianの公式GitHubの統計です<a class="ref" href="#src-2">[2]</a>。プラグイン自体は入れられても、多くはAIの提供元のAPIキーや契約が別に要ると思います。Smart Connectionsは、内蔵のモデルを使えばAPIキーなしで関連ノートを探せます<a class="ref" href="#src-14">[14]</a>。Copilotには、任意の有料機能があります<a class="ref" href="#src-9">[9]</a>。</p>
 
       <section class="item-card">
         <h3>入れる前に、プラグインの権限と評価を確かめる</h3>
         <p class="item-point">プラグインはファイルにもネットにもアクセスできる</p>
-        <p>Obsidianは、初期設定では外部のプラグインを動かさない「制限モード」になっています<a class="ref" href="#src-15">[15]</a>。公式ヘルプは、コミュニティプラグインはファイルにアクセスでき、インターネットに接続でき、追加のプログラムを入れることもできると説明しています<a class="ref" href="#src-15">[15]</a>。機密のデータを扱うなら、独自にセキュリティの確認をするよう勧めています<a class="ref" href="#src-15">[15]</a>。</p>
+        <p>Obsidianは、初期設定では外部のプラグインを動かさない「制限モード」になっています<a class="ref" href="#src-15">[15]</a>。公式ヘルプによると、コミュニティプラグインはファイルにアクセスでき、インターネットにつながり、追加のプログラムを入れることもできます<a class="ref" href="#src-15">[15]</a>。機密のデータを扱うなら、独自にセキュリティの確認をするよう勧めています<a class="ref" href="#src-15">[15]</a>。</p>
         <details class="item-more">
           <summary>くわしく</summary>
           <ul>
@@ -130,7 +133,7 @@
       <section class="item-card">
         <h3>MCPは、AIを外のデータにつなぐ共通の規格</h3>
         <p class="item-point">MCPは「AIアプリ用のUSB-C」のような共通の差し込み口</p>
-        <p>MCP（Model Context Protocol）は、AIアプリを外部のシステムにつなぐためのオープンな規格で、公式はUSB-Cの差し込み口にたとえています<a class="ref" href="#src-19">[19]</a>。Claude Desktopでは、ファイルを扱うMCPサーバーを入れて、読ませるフォルダを設定で指定します<a class="ref" href="#src-20">[20]</a>。AIがファイルを操作する前には、利用者の承認が必要です<a class="ref" href="#src-20">[20]</a>。保管庫のフォルダだけを指定すれば、AIに見せる範囲を絞れます（筆者の見解）。</p>
+        <p>MCP（Model Context Protocol）は、AIアプリを外部のシステムにつなぐオープンな規格で、公式はUSB-Cの差し込み口にたとえています<a class="ref" href="#src-19">[19]</a>。Claude Desktopでは、ファイルを扱うMCPサーバーを入れ、読ませるフォルダを設定で指定します<a class="ref" href="#src-20">[20]</a>。AIがファイルを操作する前には、利用者の承認が必要です<a class="ref" href="#src-20">[20]</a>。保管庫のフォルダだけを指定すれば、AIに見せる範囲を絞れます。</p>
         <details class="item-more">
           <summary>くわしく</summary>
           <ul>
@@ -144,7 +147,7 @@
       <section class="item-card">
         <h3>Claude Codeは、フォルダの中のファイルを直接読み書きする</h3>
         <p class="item-point">ファイルの読み書きやコマンドの実行まで行うAIの道具</p>
-        <p>Claude Codeは、フォルダの中のファイルを読み、編集し、コマンドを実行するAIの道具で、使うにはClaudeの有料プランか、Anthropic Consoleのアカウントが必要です<a class="ref" href="#src-23">[23]</a>。保管庫のフォルダで使えば、ノートの整理や下書きを頼めます（筆者の見解）。なお、Anthropicは、第三者の開発者が自分のアプリでClaude.aiのログインを提供することなどを認めないと規約に書いています<a class="ref" href="#src-24">[24]</a>。</p>
+        <p>Claude Codeは、フォルダの中のファイルを読み、編集し、コマンドを実行するAIの道具です。使うにはClaudeの有料プランか、Anthropic Consoleのアカウントが要ります<a class="ref" href="#src-23">[23]</a>。保管庫のフォルダで使えば、ノートの整理や下書きを頼めそうです。なお、Anthropicは規約で、第三者の開発者が自分のアプリでClaude.aiのログインを提供することなどを認めていません<a class="ref" href="#src-24">[24]</a>。</p>
       </section>
 
       <h2 id="sec-4">方法3：自分のパソコンでAIを動かす</h2>
@@ -158,7 +161,7 @@
           <ul>
             <li>Ollamaのクラウドのモデルは別料金で、Proは月20ドル<a class="ref" href="#src-25">[25]</a></li>
             <li>どれくらいのメモリが必要かの公式の目安は、調査では見つからなかった</li>
-            <li>パソコンの性能によって、動かせるモデルの大きさや速さが変わる（筆者の見解）</li>
+            <li>パソコンの性能で、動かせるモデルの大きさや速さが変わると思います</li>
           </ul>
         </details>
       </section>
@@ -187,7 +190,7 @@
           <summary>くわしく</summary>
           <ul>
             <li>Claude 4.7以降のモデルは、同じ文章でもトークンを約30%多く数える<a class="ref" href="#src-3">[3]</a></li>
-            <li>同じ文章量でも、モデルによって料金の計算が変わる（筆者の見解）</li>
+            <li>同じ文章量でも、モデルによって料金の計算は変わるはずです</li>
           </ul>
         </details>
       </section>
@@ -210,17 +213,17 @@
       <section class="item-card">
         <h3>個人情報保護委員会の注意</h3>
         <p class="item-point">入力した個人情報が、AIの学習に使われることがある</p>
-        <p>個人情報保護委員会は2023年6月に、入力した個人情報が生成AIの学習に使われ、正確または不正確な内容で出力されるおそれがあるとして、一般の利用者に注意を呼びかけました<a class="ref" href="#src-33">[33]</a>。サービスの利用規約やプライバシーポリシーを十分に確認したうえで判断するよう求めています<a class="ref" href="#src-33">[33]</a>。他人の名前や連絡先、仕事の機密が入ったノートは、AIに読ませる保管庫と分けておくと安心です（筆者の見解）。</p>
+        <p>個人情報保護委員会は2023年6月、入力した個人情報が生成AIの学習に使われ、正確または不正確な内容で出力されるおそれがあるとして、一般の利用者に注意を呼びかけました<a class="ref" href="#src-33">[33]</a>。サービスの利用規約やプライバシーポリシーを十分に確認したうえで判断するよう求めています<a class="ref" href="#src-33">[33]</a>。他人の名前や連絡先、仕事の機密が入ったノートは、AIに読ませる保管庫と分けておくと安心だと思います。</p>
       </section>
 
       <div class="note">
-        <p class="box-title">今回確認できなかった点</p>
+        <p class="box-title">調べきれなかったこと</p>
         <ul>
-          <li>ChatGPTの月額と、学習に使わない設定の公式の説明（公式ページを読めなかった）</li>
-          <li>Claudeの料金の日本円での表示</li>
-          <li>Obsidianが「AIの機能を入れない」と明言した公式の文</li>
-          <li>ローカルLLMに必要なメモリの公式の目安</li>
-          <li>公式ディレクトリで、各プラグインの評価がその表示になった理由</li>
+          <li>ChatGPTの月額と、学習に使わない設定の公式の説明は、公式ページを読めず確かめられていません。</li>
+          <li>Claudeの料金の日本円での表示は、見つかりませんでした。</li>
+          <li>Obsidianが「AIの機能を入れない」と明言した公式の文は、見つかりませんでした。</li>
+          <li>ローカルLLMに必要なメモリの、公式の目安は見つかりませんでした。</li>
+          <li>公式ディレクトリで、各プラグインの評価がその表示になった理由は分かりませんでした。</li>
         </ul>
       </div>
 
@@ -281,8 +284,9 @@
 
       <aside class="disclaimer">
         <p>
-          この記事は2026年11月9日時点の情報をもとにまとめたものです。料金やサービスの内容は変更されることがあります。この記事は特定のアプリやサービスをすすめるものではありません。
+          2026年11月9日に調べた時点の情報です。料金やサービスの内容は、そのあと変わることがあります。特定のアプリやサービスをすすめる記事ではありません。
         </p>
+        <p>2026年12月8日更新: 内容は変えずに、文章を短く読みやすく直しました。</p>
       </aside>
     </article>
   </main>
