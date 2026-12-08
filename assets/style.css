@@ -38,9 +38,12 @@
 
   --radius: 4px;
   --content-width: 760px;
-  --font: system-ui, -apple-system, "Hiragino Sans", "Hiragino Kaku Gothic ProN",
-    "Noto Sans JP", "Yu Gothic UI", "Meiryo", sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  /* 日本語のフォントを先頭に置く。system-ui などを先にすると、端末によっては漢字や句読点が
+     中国語用のフォント（中国語の字形）で表示されるため使わない */
+  --font: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", "Noto Sans CJK JP",
+    "BIZ UDPGothic", "Yu Gothic UI", "Meiryo", "IPAexGothic", "IPAPGothic", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "BIZ UDGothic", "Noto Sans Mono CJK JP",
+    "IPAGothic", monospace;
 }
 
 /* ダークモード: OSの設定に従う（表示設定で「ライト」を選んだ場合を除く） */
@@ -127,6 +130,14 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+}
+
+/* 入力欄やボタンも、本文と同じ日本語のフォントにする（ブラウザの既定のフォントを使わない） */
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
 }
 
 /* 表示設定「文字の大きさ：大きめ」 */
