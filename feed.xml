@@ -6,7 +6,23 @@
   <description>税や年金の手続き、買い物の値段、出かける先、仕事で使う言葉など、気になって調べたことを1本ずつ記事にしている個人のノートです。数字や決まりごとには出典を付けています。</description>
   <language>ja</language>
   <atom:link href="https://atsatshub.github.io/research-notes/feed.xml" rel="self" type="application/rss+xml"/>
-  <lastBuildDate>Wed, 02 Dec 2026 00:00:00 +0900</lastBuildDate>
+  <lastBuildDate>Wed, 09 Dec 2026 00:00:00 +0900</lastBuildDate>
+  <item>
+    <title>年末年始のセール：航空券・旅行と、初売り・福袋の時期と条件（2026〜2027年）</title>
+    <link>https://atsatshub.github.io/research-notes/articles/nenmatsu-nenshi-sale-2026.html</link>
+    <guid isPermaLink="true">https://atsatshub.github.io/research-notes/articles/nenmatsu-nenshi-sale-2026.html</guid>
+    <pubDate>Wed, 09 Dec 2026 00:00:00 +0900</pubDate>
+    <category>おでかけ・旅行</category>
+    <description>年末年始のセールで安く買えるのは、ほぼ年明け以降の便。去年のPeach・ジェットスター・ZIPAIR・JAL・ANAのセールの時期と運賃、いま買えるANAのセールや青春18きっぷ、楽天・Amazon・Appleの初売り、家電店と百貨店の福袋を、各社の発表と報道で調べた</description>
+  </item>
+  <item>
+    <title>青島（中国）への出張・滞在：ビザ免除の延長、入国カード、支払い・通信、法律の注意点（2026年版）</title>
+    <link>https://atsatshub.github.io/research-notes/articles/qingdao-shuccho-2026.html</link>
+    <guid isPermaLink="true">https://atsatshub.github.io/research-notes/articles/qingdao-shuccho-2026.html</guid>
+    <pubDate>Wed, 09 Dec 2026 00:00:00 +0900</pubDate>
+    <category>おでかけ・旅行</category>
+    <description>中国のビザ免除は2028年末まで延長。羽田からの直行便、オンラインの入国カード、アリペイの使い方、つながらない海外サービス、撮影・反スパイ法・宿泊登記の注意、冬の寒さ、働くときの手続きと医療費を、外務省などの資料で調べた</description>
+  </item>
   <item>
     <title>父親への退職祝い：60代男性の暮らしの統計から考える、贈り物と渡す時期（2026年版）</title>
     <link>https://atsatshub.github.io/research-notes/articles/father-taishoku-iwai-2026.html</link>
@@ -230,22 +246,6 @@
     <pubDate>Thu, 12 Nov 2026 00:00:00 +0900</pubDate>
     <category>おでかけ・旅行</category>
     <description>宿泊旅行統計で見る人が多く泊まる都道府県と混む月・空く月、旅行の費用と北陸新幹線の所要時間、2026年の宿泊税と富士山・姫路城などの料金、世界遺産・国立公園・温泉・国宝の多い地域、桜と紅葉の平年日</description>
-  </item>
-  <item>
-    <title>海外旅行の行き先を選ぶ：渡航者数の統計、事前の入国申請、安全と費用の決まり（2026年版）</title>
-    <link>https://atsatshub.github.io/research-notes/articles/kaigai-ryoko-saki.html</link>
-    <guid isPermaLink="true">https://atsatshub.github.io/research-notes/articles/kaigai-ryoko-saki.html</guid>
-    <pubDate>Thu, 12 Nov 2026 00:00:00 +0900</pubDate>
-    <category>おでかけ・旅行</category>
-    <description>出国日本人数の推移、2026年7月の出国税の引き上げと旅券手数料の値下げ、ESTA・ETA・EES・K-ETA などの事前の入国申請、アジアのオンライン到着カード、危険情報と海外邦人援護の統計、燃油サーチャージと現地の観光税</description>
-  </item>
-  <item>
-    <title>定年退職を迎えた親へのプレゼント：いまの定年の実態、親世代が喜ぶこと、相場とマナー</title>
-    <link>https://atsatshub.github.io/research-notes/articles/teinen-oya-present.html</link>
-    <guid isPermaLink="true">https://atsatshub.github.io/research-notes/articles/teinen-oya-present.html</guid>
-    <pubDate>Thu, 12 Nov 2026 00:00:00 +0900</pubDate>
-    <category>年代・人生の節目</category>
-    <description>60歳定年と65歳までの雇用確保、60代の就業率、親世代が喜びを感じること（内閣府の調査）、百貨店のマナーの説明の違い、贈与税の110万円と祝物、ジパング倶楽部の2026年の変更、退職後の手続きの窓口</description>
   </item>
 </channel>
 </rss>
