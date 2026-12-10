@@ -15,7 +15,7 @@ CLAUDE.md のルールのうち、HTML を読むだけで確かめられるも�
   期限のある記事（p.ended-note）の書き方と、トップのカードの data-ends が記事の期限と同じか、
   期限を過ぎた知らせが hidden のまま残っていないか（残っていれば tools/update_pages.py を実行する）
 - 全ページ: RSS の案内（<head> の <link rel="alternate"> と、フッターのリンク）
-- 検索用のデータ（assets/search-index.json）・関連する記事（assets/related.json）・RSS（feed.xml）が
+- 検索用のデータ（assets/search-index.json）・関連する記事（assets/related/）・RSS（feed.xml）が
   いまの記事の内容と合っているか（古いときは tools/update_pages.py を実行する）
 - トップ: 記事カードの data-seq（追加順の通し番号）が全件にあり、重複していないか、
   サムネイル（tools/make_thumbs.py が入れる）が全カードに1つずつあり、写真のファイルと
@@ -407,7 +407,8 @@ def main():
             print("  -", o)
         total += len(thumb_errs)
     # 外への送信・スクリプト（GitHub と揃える機能の鍵を守るため）
-    sec_errs = check_security(articles + ROOT_PAGES + ["template.html"])
+    related_pages = sorted(p.replace(os.sep, "/") for p in glob.glob(make_data.RELATED_DIR + "/*.html"))
+    sec_errs = check_security(articles + ROOT_PAGES + ["template.html"] + related_pages)
     if sec_errs:
         print("== 外への送信・スクリプト")
         for o in sec_errs:
@@ -428,7 +429,7 @@ def main():
             print("== sitemap.xml\n  - 存在しないページ", loc)
             total += 1
     # 検索用のデータ・関連する記事・RSS が、いまの記事の内容と合っているか
-    data_errs = [f"{p} が古い、またはない（tools/update_pages.py を実行）" for p in make_data.stale()]
+    data_errs = [f"{p} が古い、またはない（tools/update_pages.py を実行）" for p in make_data.summarize(make_data.stale())]
     try:
         ET.parse(make_data.FEED_PATH)
     except (OSError, ET.ParseError) as e:

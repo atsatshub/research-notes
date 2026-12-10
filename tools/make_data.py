@@ -8,8 +8,10 @@ index.html の記事カードと articles/*.html の本文から、次の3つを
 1. assets/search-index.json
    トップページの検索が、記事の中の見出し・要点まとめ・ひとこと・表の見出しまで探せるようにするデータ。
    検索欄を使うときだけ assets/site.js が読み込む。
-2. assets/related.json
-   記事の最後に出す「関連する記事」。本文に出てくる言葉の近さで、記事ごとに4件を選ぶ。
+2. assets/related/<記事のファイル名>.html（記事ごとに1つ）
+   記事の最後に出す「関連する記事」。本文に出てくる言葉の近さで、記事ごとに4件を選び、
+   index.html のカード（とサムネイルの写真の出典）をそのまま写しておく。
+   記事ページはこの小さなファイルだけを読む（index.html 全体を読まずにすむ）。
 3. feed.xml
    新着記事の RSS（新しく追加した順に30件）。
 
@@ -32,7 +34,7 @@ import update_pages  # noqa: E402
 BASE = update_pages.BASE
 SITE = update_pages.SITE
 SEARCH_PATH = "assets/search-index.json"
-RELATED_PATH = "assets/related.json"
+RELATED_DIR = "assets/related"
 FEED_PATH = "feed.xml"
 RELATED_COUNT = 4  # 記事ごとに選ぶ関連記事の数
 SAME_CATEGORY_BONUS = 0.03  # 同じカテゴリの記事を少しだけ優先する
@@ -166,7 +168,52 @@ def build_related(arts, bodies):
             scored.append((-round(score, 6), j))
         scored.sort()
         data[a["name"]] = [arts[j]["name"] for _, j in scored[:RELATED_COUNT]]
-    return dump_lines(dict(sorted(data.items())))
+    return data
+
+
+def index_blocks():
+    """index.html の記事カード（<li>…</li>）と、サムネイルの写真の出典の行を、記事のファイル名ごとに返す"""
+    with open("index.html", encoding="utf-8") as f:
+        s = re.sub(r"<!--.*?-->", "", f.read(), flags=re.S).replace("\r\n", "\n")
+    cards = {}
+    for m in re.finditer(r'<li data-seq="\d+"(?: data-ends="[^"]*")?>\s*<a class="article-card" href="articles/([a-z0-9-]+)\.html">.*?</a>\s*</li>', s, re.S):
+        cards[m.group(1)] = m.group(0)
+    credits = {m.group(1): m.group(0) for m in re.finditer(r'<li id="credit-([a-z0-9-]+)">.*?</li>', s, re.S)}
+    return cards, credits
+
+
+def build_related_pages(arts, related):
+    """記事ごとの「関連する記事」のファイル（{パス: 中身}）"""
+    cards, credits = index_blocks()
+    cat_of = {a["name"]: a["cat"] for a in arts}
+    cat_count = {}
+    for a in arts:
+        cat_count[a["cat"]] = cat_count.get(a["cat"], 0) + 1
+    esc = lambda t: html.escape(t, quote=True)  # noqa: E731
+    pages = {}
+    for a in arts:
+        picks = [p for p in related[a["name"]] if p in cards]
+        out = [
+            "<!DOCTYPE html>",
+            '<html lang="ja">',
+            "<head>",
+            '<meta charset="UTF-8">',
+            '<meta name="robots" content="noindex">',
+            f"<title>関連する記事（{esc(a['title'])}）｜{esc(SITE)}</title>",
+            "</head>",
+            "<body>",
+            "<!-- tools/make_data.py が作るファイル。記事の最後の「関連する記事」が読み込む（手で直さない） -->",
+            f'<ul class="article-list" data-cat="{esc(a["cat"])}" data-cat-count="{cat_count[a["cat"]]}">',
+        ]
+        for p in picks:
+            card = "\n".join(line.strip() for line in cards[p].strip().split("\n"))
+            out.append(card.replace("<li ", f'<li data-cat="{esc(cat_of[p])}" ', 1))
+        out.append("</ul>")
+        out.append('<ol class="sources">')
+        out += [credits[p].strip() for p in picks if p in credits]
+        out += ["</ol>", "</body>", "</html>", ""]
+        pages[f"{RELATED_DIR}/{a['name']}.html"] = "\n".join(out)
+    return pages
 
 
 # ---------- RSS ----------
@@ -215,7 +262,16 @@ def build_all():
     """{ファイル名: 中身} を返す"""
     arts = read_index()
     bodies = {a["name"]: read_article(a["name"]) for a in arts}
-    return {SEARCH_PATH: build_search(arts, bodies), RELATED_PATH: build_related(arts, bodies), FEED_PATH: build_feed(arts)}
+    out = {SEARCH_PATH: build_search(arts, bodies), FEED_PATH: build_feed(arts)}
+    out.update(build_related_pages(arts, build_related(arts, bodies)))
+    return out
+
+
+def leftovers(want):
+    """作るファイルの一覧にない、assets/related/ の古いファイル（消した記事のものなど）"""
+    if not os.path.isdir(RELATED_DIR):
+        return []
+    return sorted(f"{RELATED_DIR}/{f}" for f in os.listdir(RELATED_DIR) if f"{RELATED_DIR}/{f}" not in want)
 
 
 def read_text(path):
@@ -227,18 +283,33 @@ def read_text(path):
 
 
 def stale():
-    """作り直すと中身が変わるファイル（＝古くなっているファイル）の一覧"""
-    return [path for path, want in build_all().items() if read_text(path) != want]
+    """作り直すと中身が変わるファイル（＝古くなっているファイル）と、消すべき古いファイルの一覧"""
+    want = build_all()
+    return [path for path, text in want.items() if read_text(path) != text] + leftovers(want)
 
 
 def write_all():
+    want = build_all()
     changed = []
-    for path, want in build_all().items():
-        if read_text(path) != want:
+    os.makedirs(RELATED_DIR, exist_ok=True)
+    for path, text in want.items():
+        if read_text(path) != text:
             with open(path, "w", encoding="utf-8", newline="\n") as f:
-                f.write(want)
+                f.write(text)
             changed.append(path)
+    for path in leftovers(want):
+        os.remove(path)
+        changed.append(path + "（削除）")
     return changed
+
+
+def summarize(paths):
+    """assets/related/ のファイルは数が多いので、件数にまとめて表示する"""
+    rel = [p for p in paths if p.startswith(RELATED_DIR + "/")]
+    rest = [p for p in paths if not p.startswith(RELATED_DIR + "/")]
+    if len(rel) > 3:
+        return rest + [f"{RELATED_DIR}/ の {len(rel)} ファイル（{', '.join(os.path.basename(p.split('（')[0]) for p in rel[:3])} など）"]
+    return rest + rel
 
 
 def main():
@@ -246,10 +317,10 @@ def main():
         sys.exit("リポジトリのルートで実行してください")
     if "--check" in sys.argv[1:]:
         old = stale()
-        print("古くなっている: " + ", ".join(old) if old else "最新です")
+        print("古くなっている: " + ", ".join(summarize(old)) if old else "最新です")
         sys.exit(1 if old else 0)
     changed = write_all()
-    print("検索用データ・関連する記事・RSS: " + ("更新 " + ", ".join(changed) if changed else "変更なし"))
+    print("検索用データ・関連する記事・RSS: " + ("更新 " + ", ".join(summarize(changed)) if changed else "変更なし"))
 
 
 if __name__ == "__main__":

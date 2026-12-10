@@ -22,7 +22,7 @@
    - トップ: 記事カードの <li> に、記事と同じ data-ends を付ける（site.js がカードに「終了」の印を出す）
 
 全ページを対象にしたとき（ページを指定しないとき）は、最後に tools/make_data.py と同じ処理をして、
-検索用のデータ（assets/search-index.json）・関連する記事（assets/related.json）・RSS（feed.xml）も作り直す。
+検索用のデータ（assets/search-index.json）・関連する記事（assets/related/）・RSS（feed.xml）も作り直す。
 """
 import datetime
 import glob
@@ -189,7 +189,7 @@ def main():
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
         import make_data
         made = make_data.write_all()
-        print("検索用データ・関連する記事・RSS: " + ("更新 " + ", ".join(made) if made else "変更なし"))
+        print("検索用データ・関連する記事・RSS: " + ("更新 " + ", ".join(make_data.summarize(made)) if made else "変更なし"))
 
 
 if __name__ == "__main__":
