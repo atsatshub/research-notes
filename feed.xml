@@ -6,7 +6,23 @@
   <description>税や年金の手続き、買い物の値段、出かける先、仕事で使う言葉など、気になって調べたことを1本ずつ記事にしている個人のノートです。数字や決まりごとには出典を付けています。</description>
   <language>ja</language>
   <atom:link href="https://atsatshub.github.io/research-notes/feed.xml" rel="self" type="application/rss+xml"/>
-  <lastBuildDate>Wed, 09 Dec 2026 00:00:00 +0900</lastBuildDate>
+  <lastBuildDate>Thu, 10 Dec 2026 00:00:00 +0900</lastBuildDate>
+  <item>
+    <title>インフラツーリズムの楽しみ方：ダムの観光放流、地下放水路、橋の塔頂、疏水の船、工事現場の見学会（2026〜2027年）</title>
+    <link>https://atsatshub.github.io/research-notes/articles/infra-tourism-2026.html</link>
+    <guid isPermaLink="true">https://atsatshub.github.io/research-notes/articles/infra-tourism-2026.html</guid>
+    <pubDate>Thu, 10 Dec 2026 00:00:00 +0900</pubDate>
+    <category>おでかけ・旅行</category>
+    <description>ダムの放流や地下放水路、橋の塔頂などを見に行く「インフラツーリズム」の探し方と、季節ごとに行ける時期、申し込みの条件を、国土交通省と各施設の公式ページで調べた。首都圏外郭放水路・ブリッジワールド・びわ湖疏水船・宮ヶ瀬ダム・黒部ダム・成瀬ダムの例と、予約前に確かめたい点</description>
+  </item>
+  <item>
+    <title>海外のプラント事故から学ぶ：フリックスボロー・セベソ・ボパール・パイパーアルファ・テキサスシティの原因と、事故から生まれたしくみ</title>
+    <link>https://atsatshub.github.io/research-notes/articles/kaigai-plant-jiko-kyokun.html</link>
+    <guid isPermaLink="true">https://atsatshub.github.io/research-notes/articles/kaigai-plant-jiko-kyokun.html</guid>
+    <pubDate>Thu, 10 Dec 2026 00:00:00 +0900</pubDate>
+    <category>プラント・工場設備</category>
+    <description>安全教育でよく名前が出る海外の5つの大事故を、英国安全衛生庁（HSE）と米国化学安全委員会（CSB）の報告書、失敗知識データベースで調べた。何が起きたか、なぜ防げなかったか、5件に共通する教訓、事故のあとにできたセベソ指令・米国のPSM・英国のセーフティケース・API RP 754、職場で見直したい8つの点</description>
+  </item>
   <item>
     <title>ダムカード・マンホールカード・御城印・100名城スタンプ：もらい方と回り方の決まり（2026年）</title>
     <link>https://atsatshub.github.io/research-notes/articles/dam-manhole-card-gojoin-2026.html</link>
@@ -230,22 +246,6 @@
     <pubDate>Tue, 17 Nov 2026 00:00:00 +0900</pubDate>
     <category>趣味・アウトドア</category>
     <description>国のルートの193kmと北湖一周の約150km、反時計回りと路面の青線、日程の例、米原駅・大津港のレンタサイクルと近江鉄道・船での運び方、滋賀県の自転車保険の義務とビワイチ推進条例、サポートステーションと認定証、季節と天気、体験者数</description>
-  </item>
-  <item>
-    <title>ロードバイクの始め方：選び方・費用・装備と、2026年4月からの自転車の交通ルール</title>
-    <link>https://atsatshub.github.io/research-notes/articles/roadbike-hajimekata.html</link>
-    <guid isPermaLink="true">https://atsatshub.github.io/research-notes/articles/roadbike-hajimekata.html</guid>
-    <pubDate>Thu, 12 Nov 2026 00:00:00 +0900</pubDate>
-    <category>趣味・アウトドア</category>
-    <description>クロスバイクとの違いと各部の名前、身長とサイズ、完成車の価格の例、ヘルメットの努力義務と着用率、ライト・防犯登録・自転車保険の決まり、2026年4月からの青切符と反則金、車が自転車の横を通るときの決まり、輪行とナショナルサイクルルート、点検</description>
-  </item>
-  <item>
-    <title>キャンプの始め方：形と費用、道具、火・一酸化炭素・川・クマの安全と決まり</title>
-    <link>https://atsatshub.github.io/research-notes/articles/camp-hajimekata.html</link>
-    <guid isPermaLink="true">https://atsatshub.github.io/research-notes/articles/camp-hajimekata.html</guid>
-    <pubDate>Thu, 12 Nov 2026 00:00:00 +0900</pubDate>
-    <category>趣味・アウトドア</category>
-    <description>オートキャンプの数字、サイトの種類と国営公園などの料金の例、テントを張ってよい場所、2026年1月からの林野火災注意報・警報とたき火、テントの中の一酸化炭素、川の増水と天気、クマとマダニ、肉の加熱、刃物の持ち歩き</description>
   </item>
 </channel>
 </rss>
