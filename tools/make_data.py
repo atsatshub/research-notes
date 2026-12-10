@@ -58,7 +58,7 @@ def read_index():
         s = re.sub(r"<!--.*?-->", "", f.read(), flags=re.S)
     pat = re.compile(
         r'<h3 class="article-group-title"[^>]*>(.*?)</h3>'
-        r'|<li data-seq="(\d+)">\s*<a class="article-card" href="articles/([a-z0-9-]+)\.html">(.*?)</a>', re.S)
+        r'|<li data-seq="(\d+)"(?: data-ends="[^"]*")?>\s*<a class="article-card" href="articles/([a-z0-9-]+)\.html">(.*?)</a>', re.S)
     arts, cat = [], ""
     for m in pat.finditer(s):
         if m.group(1) is not None:

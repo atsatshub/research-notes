@@ -11,7 +11,9 @@ CLAUDE.md のルールのうち、HTML を読むだけで確かめられるも�
   表の table-wrap、画像の alt、取り消し線、【 】プレースホルダの残り、閉じ忘れタグ、重複 id、
   パンくずのカテゴリ（index.html の見出しと同じ名前で、絞り込みへのリンクになっているか）、
   構造化データ（JSON-LD の題名・日付が本文と同じか。違うときは tools/update_pages.py を実行する）、
-  共有されたときの画像（og:image）が記事の最初の写真になっているか
+  共有されたときの画像（og:image）が記事の最初の写真になっているか、
+  期限のある記事（p.ended-note）の書き方と、トップのカードの data-ends が記事の期限と同じか、
+  期限を過ぎた知らせが hidden のまま残っていないか（残っていれば tools/update_pages.py を実行する）
 - 全ページ: RSS の案内（<head> の <link rel="alternate"> と、フッターのリンク）
 - 検索用のデータ（assets/search-index.json）・関連する記事（assets/related.json）・RSS（feed.xml）が
   いまの記事の内容と合っているか（古いときは tools/update_pages.py を実行する）
@@ -28,6 +30,7 @@ CLAUDE.md のルールのうち、HTML を読むだけで確かめられるも�
 - 文字: 日本の字体にない漢字（簡体字など）がないか、assets/style.css の --font の先頭が日本語のフォントか
 問題がなければ「ALL OK」と出る。
 """
+import datetime
 import glob
 import html
 import json
@@ -146,6 +149,22 @@ def check_article(f, s, idx, sm, out):
     ogi = re.search(r'og:image" content="([^"]+)"', s)
     if not ogi or ogi.group(1) != update_pages.og_image(s):
         out.append("og:image が記事の最初の写真になっていない（tools/update_pages.py を実行）")
+    # 期限のある記事（セール・催しなど）: 書き方と、トップのカードの data-ends
+    end = update_pages.ENDS_RE.search(s)
+    if 'class="ended-note"' in s:
+        try:
+            ok = bool(end) and datetime.date.fromisoformat(end.group(1)) is not None
+        except ValueError:
+            ok = False
+        if not ok:
+            out.append('期限の知らせは <p class="ended-note" data-ends="YYYY-MM-DD" hidden> の形で書く')
+    name = f[len("articles/"):-len(".html")]
+    card = re.search(r'<li data-seq="\d+"(?: data-ends="([^"]*)")?>\s*<a class="article-card" href="articles/'
+                     + re.escape(name) + r'\.html"', idx)
+    if card and card.group(1) != (end.group(1) if end else None):
+        out.append("トップのカードの data-ends が記事の期限と違う（tools/update_pages.py を実行）")
+    if end and end.group(2) and update_pages.today_jst() > end.group(1):
+        out.append("期限を過ぎたのに、知らせが hidden のまま（tools/update_pages.py を実行）")
     # パンくずのカテゴリ（index.html の見出しと同じ名前で、絞り込みへのリンク）
     cats = {re.sub(r"（.*?）", "", c).strip() for c in re.findall(r'<h3 class="article-group-title"[^>]*>(.*?)</h3>', idx)}
     crumb = re.search(r'<p class="breadcrumb"><a href="\.\./index\.html">トップ</a> › <a href="\.\./index\.html\?cat=[^"]+">([^<]+)</a></p>', s)
@@ -372,7 +391,7 @@ def main():
             for o in out:
                 print("  -", o)
     # トップ: 記事カードの data-seq（追加順の通し番号）
-    cards = re.findall(r'<li( data-seq="(\d+)")?>\s*<a class="article-card" href="articles/[a-z0-9-]+\.html"', idx)
+    cards = re.findall(r'<li( data-seq="(\d+)")?(?: data-ends="[^"]*")?>\s*<a class="article-card" href="articles/[a-z0-9-]+\.html"', idx)
     seqs = [n for _, n in cards if n]
     if len(seqs) != len(cards) or len(set(seqs)) != len(seqs):
         print("== index.html")

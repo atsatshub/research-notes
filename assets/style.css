@@ -765,6 +765,19 @@ article .summary strong {
   color: var(--warn-text);
 }
 
+/* 期限が過ぎた記事の知らせ（記事の冒頭。assets/site.js が期限の翌日から出す） */
+.ended-note {
+  background: var(--warning-bg);
+  border-left: 3px solid var(--warning-border);
+  border-radius: var(--radius);
+  padding: 10px 16px;
+  margin: 0 0 1.2em;
+}
+
+.ended-note[hidden] {
+  display: none;
+}
+
 .note > :last-child,
 .warning > :last-child,
 .summary > :last-child {
@@ -2419,7 +2432,7 @@ article h3[id],
 
 /* ---------- この端末の記録と、読むための道具（assets/site.js） ---------- */
 
-/* カードの印（新着・保存済み・お気に入り・読みかけ・読了）。調査日の行の右端に並べる */
+/* カードの印（終了・新着・保存済み・お気に入り・読みかけ・読了）。調査日の行の右端に並べる */
 .article-card-date {
   display: flow-root;
 }
@@ -2452,6 +2465,13 @@ article h3[id],
   color: var(--warn-text);
   background: var(--warning-bg);
   box-shadow: inset 0 0 0 1px var(--warning-border);
+}
+
+/* 期限（セール・催しの期間）が過ぎた記事 */
+.card-flag.is-ended {
+  color: var(--surface);
+  background: var(--text-muted);
+  box-shadow: none;
 }
 
 /* 検索欄の下の行: 左に件数と「前回から N件追加」、右にボタン */
