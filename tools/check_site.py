@@ -28,6 +28,7 @@ CLAUDE.md のルールのうち、HTML を読むだけで確かめられるも�
   iframe・on〜= の属性・外部の画像やスタイルがない、assets/*.js が HTML を文字列で書き込んだり
   文字列をスクリプトとして動かしたりしない、通信先はサイト自身と api.github.com だけ
 - 文字: 日本の字体にない漢字（簡体字など）がないか、assets/style.css の --font の先頭が日本語のフォントか
+- 見直し予定（tools/review_plan.md）: 全記事が1行ずつあり、月の書き方が正しいか（時期が来た記事は tools/review_due.py で出す）
 問題がなければ「ALL OK」と出る。
 """
 import datetime
@@ -43,6 +44,7 @@ from html.parser import HTMLParser
 # -I（隔離モード）ではこのフォルダが検索先に入らないので、自分で足してから読み込む
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import make_data  # noqa: E402
+import review_due  # noqa: E402
 import update_pages  # noqa: E402
 
 BASE = "https://atsatshub.github.io/research-notes/"
@@ -436,6 +438,13 @@ def main():
         for o in data_errs:
             print("  -", o)
         total += len(data_errs)
+    # 見直し予定（tools/review_plan.md）に、全記事が1行ずつあるか
+    plan_errs = review_due.plan_errors()
+    if plan_errs:
+        print("== 見直し予定")
+        for o in plan_errs:
+            print("  -", o)
+        total += len(plan_errs)
     print("ALL OK" if total == 0 else f"{total} 件の指摘")
     sys.exit(1 if total else 0)
 
