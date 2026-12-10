@@ -16,10 +16,15 @@
    記事の題名や日付を直したら、もう一度このツールを実行する（check_site.py が食い違いを知らせる）。
 4. 記事: SNS で共有されたときの画像（og:image）を、その記事の最初の写真にする
 5. RSS（feed.xml）の案内: <head> の <link rel="alternate">（RSS リーダーが自動で見つける）と、フッターのリンク
+6. 期限のある記事（セール・催しなど。記事の冒頭に <p class="ended-note" data-ends="YYYY-MM-DD" hidden>）
+   - 記事: 期限（その日まで）を過ぎていたら hidden を外す（スクリプトが動かなくても知らせが出るように）。
+     期限の前は hidden のままで、assets/site.js が期限の翌日から出す
+   - トップ: 記事カードの <li> に、記事と同じ data-ends を付ける（site.js がカードに「終了」の印を出す）
 
 全ページを対象にしたとき（ページを指定しないとき）は、最後に tools/make_data.py と同じ処理をして、
 検索用のデータ（assets/search-index.json）・関連する記事（assets/related.json）・RSS（feed.xml）も作り直す。
 """
+import datetime
 import glob
 import html
 import json
@@ -35,6 +40,8 @@ SKIP = '<a class="skip-link" href="#main">本文へ移動</a>'
 LD_RE = re.compile(r'[ \t]*<script type="application/ld\+json">.*?</script>\r?\n', re.S)
 CSS_RE = re.compile(r'([ \t]*)<link rel="stylesheet" href="([^"]*)assets/style\.css">')
 PRIVACY_RE = re.compile(r'([ \t]*)<li><a href="[^"]*privacy\.html">プライバシーポリシー</a></li>(\r?\n)')
+ENDS_RE = re.compile(r'<p class="ended-note" data-ends="(\d{4}-\d\d-\d\d)"( hidden)?>')
+CARD_RE = re.compile(r'(<li data-seq="\d+")(?: data-ends="[^"]*")?(>\s*<a class="article-card" href="articles/([a-z0-9-]+)\.html")')
 FEED_TITLE = SITE + " 新着記事"
 FEED_LABEL = "RSS（新着記事）"
 
@@ -124,7 +131,34 @@ def apply(path, s):
             s = s[:css.start()] + link + s[css.start():]
         if f'feed.xml">{FEED_LABEL}</a>' not in s:
             s = PRIVACY_RE.sub(lambda m: m.group(0) + f'{m.group(1)}<li><a href="{prefix}feed.xml">{FEED_LABEL}</a></li>{m.group(2)}', s, count=1)
+    # 6. 期限のある記事: 期限を過ぎたら知らせを出したままにする／トップのカードに期限を写す
+    if path.startswith("articles/"):
+        m = ENDS_RE.search(s)
+        if m and m.group(2) and today_jst() > m.group(1):
+            s = s[:m.start(2)] + s[m.end(2):]
+    elif path == "index.html":
+        ends = article_ends()
+        def card(m):
+            end = ends.get(m.group(3))
+            return m.group(1) + (f' data-ends="{end}"' if end else "") + m.group(2)
+        s = CARD_RE.sub(card, s)
     return s
+
+
+def today_jst():
+    """日本時間のきょう（YYYY-MM-DD）"""
+    return datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9))).strftime("%Y-%m-%d")
+
+
+def article_ends():
+    """記事ごとの期限（記事名 → YYYY-MM-DD）。期限のない記事は入れない"""
+    ends = {}
+    for p in glob.glob("articles/*.html"):
+        with open(p, encoding="utf-8") as f:
+            m = ENDS_RE.search(f.read())
+        if m:
+            ends[os.path.basename(p)[:-5]] = m.group(1)
+    return ends
 
 
 def og_image(s):

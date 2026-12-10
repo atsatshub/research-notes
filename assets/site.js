@@ -28,6 +28,9 @@
        （設定の入口は「#sync-setup」を付けて開いたメニュー。くわしくは下の「GitHub と揃える」）
   6. 記事ページの道具: 見出しへのリンクのコピー、横に長い表の「横にスクロールできます」、
      誤りを知らせるリンク（GitHub の Issue）。検索結果から章へ移るときは、検索語を記事の中で目立たせる
+  7. 期限のある記事（セール・催しなど）: 期限（data-ends="YYYY-MM-DD"、その日まで）を過ぎたら、
+     記事の冒頭の知らせ（p.ended-note）を出し、記事カードに「終了」の印を付ける。
+     期限は記事の p.ended-note に書き、tools/update_pages.py がトップのカード（li）にも写す
   assets/search-index.json と assets/related.json は tools/make_data.py が作る
 */
 (function () {
@@ -198,8 +201,16 @@
     return (entry[1] || 0) >= READ_PART ? "part" : "";
   }
 
-  // カードの調査日の行に、この端末の記録からの印（読みかけ・読了・お気に入り・保存済み・新着）を添える
-  // （favs はお気に入りの記事名の配列。省くとその場で読む）
+  // 期限（data-ends="YYYY-MM-DD"。その日まで）を過ぎたか。この端末の日付で比べる
+  function isEnded(ymd) {
+    if (!/^\d{4}-\d\d-\d\d$/.test(ymd || "")) return false;
+    var d = new Date();
+    var today = d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
+    return today > ymd;
+  }
+
+  // カードの調査日の行に、印（期限が過ぎた記事の「終了」と、この端末の記録からの読みかけ・読了・お気に入り・
+  // 保存済み・新着）を添える（favs はお気に入りの記事名の配列。省くとその場で読む）
   function addFlags(li, slug, saved, map, isNew, favs) {
     var date = li.querySelector(".article-card-date");
     if (!date) return;
@@ -213,6 +224,7 @@
       span.textContent = text;
       date.appendChild(span); // 日付の文字のあとに置く（入りきらないときは、印だけが次の行に回る）
     }
+    if (isEnded(li.getAttribute("data-ends"))) flag("is-ended", "終了");
     var state = readState(map[slug]);
     if (state === "done") flag("is-done", "読了");
     else if (state === "part") flag("is-part", "読みかけ");
@@ -1396,6 +1408,12 @@
 
     // 調査日・更新日からの経過
     if (meta) Array.prototype.forEach.call(meta.querySelectorAll("time[datetime]"), addAgo);
+
+    // 期限のある記事: 期限を過ぎていたら、冒頭の知らせを出す
+    // （tools/update_pages.py を期限のあとに実行すると、HTML でも出したままになる）
+    Array.prototype.forEach.call(article.querySelectorAll(".ended-note[data-ends]"), function (p) {
+      if (isEnded(p.getAttribute("data-ends"))) p.hidden = false;
+    });
 
     // 読了の目安（出典・目次・免責などを除いた本文の文字数から。1分あたり500字で計算）
     if (meta) {
