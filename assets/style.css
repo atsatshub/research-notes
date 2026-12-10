@@ -516,6 +516,8 @@ main.container {
   object-fit: cover;
 }
 
+/* 題名の改行: 「ー」や小さい「ッ」の前では切らない（strict）、行の長さをそろえて1〜2字だけの行を作らない（balance）。
+   対応するブラウザでは、文節で折り返す（auto-phrase）。数字と単位・熟語などは assets/site.js が .kw でまとめ、その中では切らない */
 .article-card-title {
   grid-area: title;
   align-self: start;
@@ -523,6 +525,13 @@ main.container {
   font-weight: 700;
   color: var(--text);
   line-height: 1.5;
+  line-break: strict;
+  word-break: auto-phrase;
+  text-wrap: balance;
+}
+
+.article-card-title .kw {
+  word-break: keep-all;
 }
 
 .article-card:hover .article-card-title {
@@ -537,6 +546,7 @@ main.container {
   font-weight: 400;
   line-height: 1.55;
   color: var(--text-muted);
+  text-wrap: pretty;
 }
 
 /* 説明文は2行で切る（カードの高さをそろえる） */

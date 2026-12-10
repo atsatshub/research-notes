@@ -7,7 +7,7 @@
 |---|---|
 | `build_article.py` | 下書き（`[[key]]` で出典を参照）と出典リスト（`sources.py`）から、出典番号を自動で振った完成版を作る |
 | `update_pages.py` | 全ページに「本文へ移動」のリンク、パンくずのカテゴリへのリンク、構造化データ（JSON-LD）、共有されたときの画像（og:image＝記事の最初の写真）、RSS の案内を入れる。期限のある記事（`p.ended-note`）は、期限をトップのカードに写し、期限を過ぎていれば知らせを出したままにする。何度実行してもよい。`build_article.py` も最後にこれを呼ぶ。全ページを対象にしたときは、最後に `make_data.py` と同じ処理もする |
-| `make_data.py` | 検索用のデータ（`assets/search-index.json`。記事の中の見出し・要点）、関連する記事（`assets/related.json`。本文の言葉の近さで4件）、RSS（`feed.xml`）を作る。ふだんは `update_pages.py` が呼ぶので、単独で実行しなくてよい |
+| `make_data.py` | 検索用のデータ（`assets/search-index.json`。記事の中の見出し・要点）、関連する記事（`assets/related/記事名.html`。本文の言葉の近さで選んだ4件のカードと写真の出典。記事ページはこれだけを読むので軽い）、RSS（`feed.xml`）を作る。ふだんは `update_pages.py` が呼ぶので、単独で実行しなくてよい |
 | `make_thumbs.py` | 記事一覧のサムネイルを作る（各記事の最初の写真を 4:3 に切り抜いて `articles/images/thumbs/` へ。どの記事にも写真を1枚以上入れる）。トップ末尾の「記事一覧の写真の出典」も作り直す。Pillow が必要。何度実行してもよい |
 | `drop_source.py` | 公開済みの記事から出典を1件消し、後ろの番号を詰める |
 | `check_site.py` | HTML を読むだけでできるチェック（head・canonical・sitemap・出典の対応・文字数ルール・サムネイルと写真の出典、検索用のデータ・関連する記事・RSS が古くないか、決めたもの以外のスクリプト・通信先がないか、など） |

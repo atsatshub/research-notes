@@ -6,8 +6,8 @@
   3. 記事ページ: 読了の目安、調査日からの経過、読み進み具合のバー、共有ボタン、
      トップへ戻るボタン、印刷時に折りたたみをすべて開く、
      広い画面では本文の横に目次を出し、いま読んでいる章に印を付ける（メニューの目次にも）、
-     記事の最後に「関連する記事」を出す（assets/related.json の4件を index.html から取り込む。
-     読めないときは同じカテゴリの記事。サムネイルの写真の出典も添える）
+     記事の最後に「関連する記事」を出す（assets/related/記事名.html の4件だけを読む。
+     読めないときは index.html を読み、同じカテゴリの記事。サムネイルの写真の出典も添える）
   4. トップページ: 記事の検索（空白で区切ると、すべてを含む記事）・カテゴリ絞り込み、
      カテゴリごとの「残りを表示」、調査日からの経過。
      検索は、カードの題名・説明に加えて、記事の中の見出し・要点まで探す
@@ -31,7 +31,7 @@
   7. 期限のある記事（セール・催しなど）: 期限（data-ends="YYYY-MM-DD"、その日まで）を過ぎたら、
      記事の冒頭の知らせ（p.ended-note）を出し、記事カードに「終了」の印を付ける。
      期限は記事の p.ended-note に書き、tools/update_pages.py がトップのカード（li）にも写す
-  assets/search-index.json と assets/related.json は tools/make_data.py が作る
+  assets/search-index.json と assets/related/ は tools/make_data.py が作る
 */
 (function () {
   "use strict";
@@ -780,19 +780,76 @@
 
   // 記事カードの題名を「：」（または「？ 」）の前後で分け、後ろを .article-card-sub にする
   // （例: 「健康診断の結果の見方」＋「数値の意味と再検査の目安…」。前半だけで何の記事か分かるように）
+  // あわせて、数字と単位・短いかっこ書き・カタカナ語・漢字の熟語を keepWords でまとめ、
+  // 「（2026年⏎版）」「勉⏎強法」のような切れ方をしないようにする
   function splitTitles(rootEl) {
     Array.prototype.forEach.call(rootEl.querySelectorAll(".article-card-title"), function (t) {
       if (t.children.length) return;
-      var m = t.textContent.match(/^(.+?)(：|？\s+)(.+)$/);
-      if (!m) return;
       var doc = t.ownerDocument || document;
-      t.textContent = m[2] === "：" ? m[1] : m[1] + "？";
+      var m = t.textContent.match(/^(.+?)(：|？\s+)(.+)$/);
+      var whole = t.textContent;
+      t.textContent = "";
+      if (!m) {
+        keepWords(t, whole, doc);
+        return;
+      }
+      keepWords(t, m[2] === "：" ? m[1] : m[1] + "？", doc);
       t.appendChild(doc.createTextNode(" "));
       var sub = doc.createElement("span");
       sub.className = "article-card-sub";
-      sub.textContent = m[3];
+      keepWords(sub, m[3], doc);
       t.appendChild(sub);
     });
+  }
+
+  // 途中で改行させたくないまとまり（上から順に試す。12字を超えたものは普通に折り返す）:
+  // 短いかっこ書き／数字と単位（「約」「令和」なども）／英字＋カタカナ（ITパスポート）／カタカナ語／英数字の語／
+  // 漢字の語（「買い替え」のような複合語や、送りがなも）／よく出るひらがなの語。
+  // あとに続く「の」「を」「から」などの助詞もまとまりに含め、文節の切れ目で改行させる
+  var KANJI = "[\\u4E00-\\u9FFF々]";
+  var HIRA_WORD = "まとめ|しくみ|おすすめ|ちがい|ことわざ|こと|もの|とき|ため|など";
+  var PARTICLES = "からの|までの|からは|までは|には|では|とは|での|への|との|から|まで|より|で(?!き)|[のをにはがとへもや]";
+  var PARTICLE = "(?:(?!" + HIRA_WORD + ")(?:" + PARTICLES + "))";
+  // 送りがなのあとの助詞（「始めやすい」の「や」は助詞ではないので除く）
+  var PARTICLE_AFTER_OKURI = "(?:(?!" + HIRA_WORD + ")(?:" + PARTICLES.replace("とへもや", "とへも") + "))";
+  // 送りがな（助詞になりやすい字と、次の語の頭になりやすい「お」「ご」以外のひらがな）
+  var OKURI = "(?:(?!" + HIRA_WORD + ")(?![のをにはがでとへもおご])[ぁ-ゖ])";
+  // 次の語の頭（ここで切れてよい）
+  var WORD_START = "[おご]|でき|" + HIRA_WORD;
+  var UNIT = "(?:か月|か所|か国|段階|週間|日間|年目|年間|時間|[年月日版倍分円%％件代歳人本時回位校社点級語選つ℃D])";
+  var NUM = "[0-9][0-9.,]*(?:万|億)?" + UNIT + "*";
+  var KEEP_RE = new RegExp([
+    "（[^（）・、]{1,8}）",
+    "(?:(?:令和|平成|約|第|最大)?(?:" + NUM + ")+(?:[〜~](?:" + NUM + ")+)?" +
+      "|[A-Z]{2,4}[ァ-ヺー]{2,6}(?![ァ-ヺー])|[ァ-ヺー]{2,}|[A-Za-z][A-Za-z0-9.+\\-]*)" + PARTICLE + "?",
+    "[おご]?" + KANJI + "+(?:" + OKURI + KANJI + "+)*" +
+      "(?:" + OKURI + "{1,4}(?:" + PARTICLE_AFTER_OKURI + "|(?=[^ぁ-ゖ]|$|" + WORD_START + "))|" + PARTICLE + ")?",
+    "やって|やった|おきたい|おくべき|できる|やすい|みんなの|なぜ|もとづく|とり方|でき方|ため方|" + HIRA_WORD
+  ].join("|"), "g");
+  var ENDS_WITH_PARTICLE = new RegExp("(?:" + PARTICLES + ")$");
+  var STARTS_WORD = new RegExp("^(?:[^ぁ-ゖ]|" + WORD_START + ")");
+  // この字の前では改行しない（句読点・閉じかっこ・小さい字・長音）
+  var NO_START = /^[、。，．・：；！？!?）」』】〉》ーぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮヵヶ々]/;
+
+  // まとまりは .kw（中では切らない）にする。まとまりが助詞で終わるときや、次が別の語のときは、
+  // 後ろに <wbr> を置いて、そこで改行できるようにする
+  function keepWords(target, text, doc) {
+    var last = 0;
+    text.replace(KEEP_RE, function (word, at) {
+      if (word.length < 2 || word.length > 12) return word;
+      if (at > last) target.appendChild(doc.createTextNode(text.slice(last, at)));
+      var span = doc.createElement("span");
+      span.className = "kw";
+      span.textContent = word;
+      target.appendChild(span);
+      last = at + word.length;
+      var rest = text.slice(last);
+      if (rest && !NO_START.test(rest) && (STARTS_WORD.test(rest) || ENDS_WITH_PARTICLE.test(word))) {
+        target.appendChild(doc.createElement("wbr"));
+      }
+      return word;
+    });
+    if (last < text.length) target.appendChild(doc.createTextNode(text.slice(last)));
   }
 
   // 新しい順（追加順の通し番号 data-seq が大きい順。なければ調査日の新しい順）
@@ -857,24 +914,6 @@
     span.className = "card-cat";
     span.textContent = name;
     date.appendChild(span); // 日付の文字のあとに置く（入りきらないときは、印だけが次の行に回る）
-  }
-
-  // 関連する記事（tools/make_data.py が、本文の言葉の近さで記事ごとに選んだもの）。読めないときは空
-  var relatedPromise = null;
-  function loadRelated() {
-    if (relatedPromise) return relatedPromise;
-    if (!window.fetch || !/^https?:$/.test(location.protocol)) {
-      relatedPromise = Promise.resolve({});
-    } else {
-      relatedPromise = fetch(siteBase() + "assets/related.json")
-        .then(function (res) {
-          return res.ok ? res.json() : {};
-        })
-        .catch(function () {
-          return {};
-        });
-    }
-    return relatedPromise;
   }
 
   // トップページの検索・絞り込みを外から動かす窓口（setupIndex が入れる）
@@ -1282,124 +1321,162 @@
   }
 
   // ---------- 記事ページ ----------
-  // 記事の最後に、関連する記事を出す
-  // （内容の近い4件。データを読めないときは同じカテゴリのほかの記事、それもなければ新着の記事）
+  // 記事の最後に、関連する記事を出す（内容の近い4件）。
+  // ふだんは tools/make_data.py が記事ごとに作る小さなファイル（assets/related/記事名.html）だけを読む。
+  // それを読めないときは index.html を読み、同じカテゴリのほかの記事（なければ新着の記事）を出す
   function setupMoreArticles(article) {
     var self = location.pathname.split("/").pop().replace(/\.html$/, "");
-    if (!self) return;
-    Promise.all([loadIndex(), loadRelated()])
-      .then(function (both) {
-        var index = both[0];
-        var related = both[1] || {};
-        var groups = index.groups;
-        var isSelf = function (li) {
-          return slugOf(li) === self;
-        };
-        var mine = null;
-        var bySlug = {};
-        var catOf = {};
-        groups.forEach(function (g) {
-          g.lis.forEach(function (li) {
-            bySlug[slugOf(li)] = li;
-            catOf[slugOf(li)] = g.name;
-          });
-          if (g.lis.some(isSelf)) mine = g;
-        });
-        // 内容の近い記事（一覧にあるものだけ）
-        var picks = (related[self] || [])
-          .map(function (slug) {
-            return bySlug[slug];
-          })
-          .filter(function (li) {
-            return li && !isSelf(li);
-          });
-        var others = mine
-          ? mine.lis.filter(function (li) {
-              return !isSelf(li);
-            })
-          : [];
-        var title;
-        var more = null;
-        if (picks.length >= 2) {
-          others = picks;
-          title = "関連する記事";
-          more = mine
-            ? el("a", { class: "more-link", href: "../index.html?cat=" + encodeURIComponent(mine.name) }, "「" + mine.name + "」の記事一覧（" + mine.lis.length + "件）")
-            : el("a", { class: "more-link", href: "../index.html" }, "記事一覧へ");
-        } else if (mine && others.length) {
-          title = "「" + mine.name + "」のほかの記事";
-          more = el("a", { class: "more-link", href: "../index.html?cat=" + encodeURIComponent(mine.name) }, "すべて見る（" + mine.lis.length + "件）");
-        } else {
-          // 同じカテゴリにほかの記事がないときは、サイト全体の新着を出す
-          var all = [];
-          groups.forEach(function (g) {
-            all = all.concat(g.lis);
-          });
-          others = newestFirst(all).filter(function (li) {
-            return !isSelf(li);
-          });
-          title = "新着の記事";
-          more = el("a", { class: "more-link", href: "../index.html" }, "記事一覧へ");
-        }
-        if (!others.length) return;
-
-        var section = el("section", { class: "more-articles", "aria-label": title });
-        var head = el("div", { class: "section-head" });
-        head.appendChild(el("h2", {}, title));
-        head.appendChild(more);
-        var list = el("ul", { class: "article-list" });
-        var credits = [];
-        others.slice(0, 4).forEach(function (li) {
-          // 読み込んだ index.html の中で複製し、リンクと画像の場所を直してから、このページに移す
-          // （直す前の場所の画像を読みに行かないように）
-          var src = li.cloneNode(true);
-          var a = src.querySelector("a.article-card");
-          // index.html から見た「articles/xxx.html」を、記事ページから見た「xxx.html」に直す
-          var name = a.getAttribute("href").split("/").pop();
-          a.setAttribute("href", name);
-          Array.prototype.forEach.call(src.querySelectorAll(".article-card-thumb img[src]"), function (img) {
-            img.setAttribute("src", img.getAttribute("src").replace(/^articles\//, ""));
-            // サムネイルの写真の出典（index.html の末尾の「写真の出典」の行）を添える
-            var credit = index.doc.getElementById("credit-" + name.replace(/\.html$/, ""));
-            if (credit) credits.push(credit);
-          });
-          var copy = document.importNode(src, true);
-          splitTitles(copy);
-          Array.prototype.forEach.call(copy.querySelectorAll(".article-card-date time[datetime]"), addAgo);
-          // ほかのカテゴリの記事も混ざるので、カテゴリ名を添える
-          addCatLabel(copy, catOf[name.replace(/\.html$/, "")]);
-          // この端末の記録からの印（保存済み・読みかけ・読了）
-          addFlags(copy, name.replace(/\.html$/, ""), savedList(), readMap(), false);
-          list.appendChild(copy);
-        });
-        section.appendChild(head);
-        section.appendChild(list);
-        if (credits.length) {
-          var box = el("details", { class: "sources-box more-credits" });
-          box.appendChild(el("summary", {}, "これらの記事の写真の出典（" + credits.length + "件）"));
-          var ol = el("ol", { class: "sources" });
-          credits.forEach(function (c) {
-            var item = document.importNode(c, true);
-            item.removeAttribute("id");
-            Array.prototype.forEach.call(item.querySelectorAll("a[href^='articles/']"), function (x) {
-              x.setAttribute("href", x.getAttribute("href").replace(/^articles\//, ""));
-            });
-            ol.appendChild(item);
-          });
-          box.appendChild(ol);
-          section.appendChild(box);
-        }
-        article.insertAdjacentElement("afterend", section);
-        // GitHub から読んだ記事の記録が届いたら、印を描き直す
-        syncReadHooks.push(function () {
-          Array.prototype.forEach.call(list.children, function (li) {
-            addFlags(li, slugOf(li), savedList(), readMap(), false);
-          });
-        });
+    if (!/^[a-z0-9-]+$/.test(self)) return;
+    loadRelatedCards(self)
+      .then(function (data) {
+        return data || moreFromIndex(self);
+      })
+      .then(function (data) {
+        if (data) showMoreArticles(article, data);
       })
       .catch(function () {
         /* 読めないときは何も出さない（フッターの「記事一覧」から戻れる） */
       });
+  }
+
+  // assets/related/記事名.html を読む。読めないとき・2件に満たないときは null
+  function loadRelatedCards(self) {
+    if (!window.fetch || !window.DOMParser || !/^https?:$/.test(location.protocol)) return Promise.resolve(null);
+    return fetch(siteBase() + "assets/related/" + self + ".html")
+      .then(function (res) {
+        return res.ok ? res.text() : null;
+      })
+      .then(function (html) {
+        if (!html) return null;
+        var doc = new DOMParser().parseFromString(html, "text/html");
+        var list = doc.querySelector("ul.article-list[data-cat]");
+        if (!list) return null;
+        var lis = Array.prototype.filter.call(list.children, function (c) {
+          return c.tagName === "LI" && slugOf(c) !== self;
+        });
+        if (lis.length < 2) return null;
+        var cat = list.getAttribute("data-cat");
+        return {
+          title: "関連する記事",
+          more: el("a", { class: "more-link", href: "../index.html?cat=" + encodeURIComponent(cat) }, "「" + cat + "」の記事一覧（" + list.getAttribute("data-cat-count") + "件）"),
+          lis: lis,
+          doc: doc,
+          catOf: function (li) {
+            return li.getAttribute("data-cat");
+          }
+        };
+      })
+      .catch(function () {
+        return null;
+      });
+  }
+
+  // index.html から、同じカテゴリのほかの記事（なければサイト全体の新着）を選ぶ
+  function moreFromIndex(self) {
+    return loadIndex().then(function (index) {
+      var groups = index.groups;
+      var isSelf = function (li) {
+        return slugOf(li) === self;
+      };
+      var mine = null;
+      var catOf = {};
+      groups.forEach(function (g) {
+        g.lis.forEach(function (li) {
+          catOf[slugOf(li)] = g.name;
+        });
+        if (g.lis.some(isSelf)) mine = g;
+      });
+      var others = mine
+        ? mine.lis.filter(function (li) {
+            return !isSelf(li);
+          })
+        : [];
+      var title;
+      var more;
+      if (mine && others.length) {
+        title = "「" + mine.name + "」のほかの記事";
+        more = el("a", { class: "more-link", href: "../index.html?cat=" + encodeURIComponent(mine.name) }, "すべて見る（" + mine.lis.length + "件）");
+      } else {
+        var all = [];
+        groups.forEach(function (g) {
+          all = all.concat(g.lis);
+        });
+        others = newestFirst(all).filter(function (li) {
+          return !isSelf(li);
+        });
+        title = "新着の記事";
+        more = el("a", { class: "more-link", href: "../index.html" }, "記事一覧へ");
+      }
+      if (!others.length) return null;
+      return {
+        title: title,
+        more: more,
+        lis: others,
+        doc: index.doc,
+        catOf: function (li) {
+          return catOf[slugOf(li)];
+        }
+      };
+    });
+  }
+
+  // 選んだカード（index.html か assets/related/ の中の <li>）を、記事の後ろに並べる
+  function showMoreArticles(article, data) {
+    var section = el("section", { class: "more-articles", "aria-label": data.title });
+    var head = el("div", { class: "section-head" });
+    head.appendChild(el("h2", {}, data.title));
+    head.appendChild(data.more);
+    var list = el("ul", { class: "article-list" });
+    var credits = [];
+    data.lis.slice(0, 4).forEach(function (li) {
+      // 読み込んだ文書の中で複製し、リンクと画像の場所を直してから、このページに移す
+      // （直す前の場所の画像を読みに行かないように）
+      var src = li.cloneNode(true);
+      src.removeAttribute("data-cat");
+      var a = src.querySelector("a.article-card");
+      // トップから見た「articles/xxx.html」を、記事ページから見た「xxx.html」に直す
+      var name = a.getAttribute("href").split("/").pop();
+      var slug = name.replace(/\.html$/, "");
+      a.setAttribute("href", name);
+      Array.prototype.forEach.call(src.querySelectorAll(".article-card-thumb img[src]"), function (img) {
+        img.setAttribute("src", img.getAttribute("src").replace(/^articles\//, ""));
+        // サムネイルの写真の出典（index.html の末尾の「写真の出典」と同じ行）を添える
+        var credit = data.doc.getElementById("credit-" + slug);
+        if (credit) credits.push(credit);
+      });
+      var copy = document.importNode(src, true);
+      splitTitles(copy);
+      Array.prototype.forEach.call(copy.querySelectorAll(".article-card-date time[datetime]"), addAgo);
+      // ほかのカテゴリの記事も混ざるので、カテゴリ名を添える
+      addCatLabel(copy, data.catOf(li));
+      // この端末の記録からの印（保存済み・読みかけ・読了）
+      addFlags(copy, slug, savedList(), readMap(), false);
+      list.appendChild(copy);
+    });
+    section.appendChild(head);
+    section.appendChild(list);
+    if (credits.length) {
+      var box = el("details", { class: "sources-box more-credits" });
+      box.appendChild(el("summary", {}, "これらの記事の写真の出典（" + credits.length + "件）"));
+      var ol = el("ol", { class: "sources" });
+      credits.forEach(function (c) {
+        var item = document.importNode(c, true);
+        item.removeAttribute("id");
+        Array.prototype.forEach.call(item.querySelectorAll("a[href^='articles/']"), function (x) {
+          x.setAttribute("href", x.getAttribute("href").replace(/^articles\//, ""));
+        });
+        ol.appendChild(item);
+      });
+      box.appendChild(ol);
+      section.appendChild(box);
+    }
+    article.insertAdjacentElement("afterend", section);
+    // GitHub から読んだ記事の記録が届いたら、印を描き直す
+    syncReadHooks.push(function () {
+      Array.prototype.forEach.call(list.children, function (li) {
+        addFlags(li, slugOf(li), savedList(), readMap(), false);
+      });
+    });
   }
 
   function setupArticle(article) {
