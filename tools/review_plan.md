@@ -74,7 +74,6 @@
 | ai-shumi-sousaku-2026 | 2027-03 | AIサービスの料金と規約（変わりやすい） |
 | pc-storage-zousetsu-2026 | 2027-03 | SSDの値段（変わりやすい） |
 | ai-shigoto-tsukaikata | 2027-06 | AIサービスの機能と、国のガイドライン |
-| local-llm-hajimekata | 2027-03 | モデルとツールの新しい版（変わりが速い） |
 | teiban-soft-2026 | 2027-03 | ソフトの値段と、サポート終了の予定 |
 | koteki-web-tool | 2027-04 | ツールの終了・移行（CiNii Booksの並行運用は2027年3月ごろまで） |
 | opensource-soft-erabikata | 2027-06 | ソフトの新しい版とライセンスの変更 |
@@ -136,8 +135,11 @@
 | shakaijin-otoku-7-housing-finance | 2027-04 | 購入期間が2027年3月31日までの制度と、住宅ローン減税 |
 | shakaijin-otoku-8-learning | 2027-04 | 受験料の改定と、新年度の講座 |
 | **ローカルLLMノート** | | |
+| local-llm-hajimekata | 2027-03 | シリーズの案内、モデルとツールの新しい版、Ollamaの脆弱性の修正（変わりが速い） |
 | local-llm-strata | 2027-01 | 新しい版で変わる対応GPU・パック・メモリの目安・安全面（変わりがとても速い） |
 | local-llm-models-2026 | 2027-02 | 新しいモデルの公開、評価サイトの順位、ライセンスの変更 |
 | local-llm-uncensored | 2027-03 | 改造版の数と削除、もとのモデルの規約、判決・条例の動き |
 | local-llm-pc | 2027-01 | メモリとGPUの値段、新しいGPU・Mac・大容量メモリの機械、ツールのメモリの設定（変わりがとても速い） |
 | local-llm-model-kihon | 2027-03 | ツールの保存場所とコマンド、Hugging Faceの保存の方針、配布が終わった例、ベンチマークの入れ替わり |
+| local-llm-tools | 2027-01 | 各ツールの版と初期の設定、新しいエンジンの実測、外から届く設定の脆弱性（変わりがとても速い） |
+| local-llm-katsuyou | 2027-02 | OWASPの一覧、GGUFを読む部分の脆弱性の件数、個人情報保護委員会と文化庁の資料、電気料金の目安 |

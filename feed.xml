@@ -8,6 +8,22 @@
   <atom:link href="https://atsatshub.github.io/research-notes/feed.xml" rel="self" type="application/rss+xml"/>
   <lastBuildDate>Sun, 20 Dec 2026 00:00:00 +0900</lastBuildDate>
   <item>
+    <title>ローカルLLMノート⑧ 活用と安全：要約・文書への質問・プログラムでの使い方、読ませた文に混ざる命令、モデルのファイルの危なさ、個人情報・著作権・電気代</title>
+    <link>https://atsatshub.github.io/research-notes/articles/local-llm-katsuyou.html</link>
+    <guid isPermaLink="true">https://atsatshub.github.io/research-notes/articles/local-llm-katsuyou.html</guid>
+    <pubDate>Sun, 20 Dec 2026 00:00:00 +0900</pubDate>
+    <category>ローカルLLMノート</category>
+    <description>使いみち、読ませた文に混ざる命令、モデルのファイルの危なさ、個人情報・著作権・電気代</description>
+  </item>
+  <item>
+    <title>ローカルLLMノート③ ツールの選び方と設定：Ollama・LM Studio・llama.cpp・新しいエンジンの違い、会話の長さと置き方、外に開かない使い方</title>
+    <link>https://atsatshub.github.io/research-notes/articles/local-llm-tools.html</link>
+    <guid isPermaLink="true">https://atsatshub.github.io/research-notes/articles/local-llm-tools.html</guid>
+    <pubDate>Sun, 20 Dec 2026 00:00:00 +0900</pubDate>
+    <category>ローカルLLMノート</category>
+    <description>ツールごとの違い、初期の設定、新しいエンジンの実測、外に開かない使い方</description>
+  </item>
+  <item>
     <title>ローカルLLMノート⑤ モデルの基本と保存：名前の読み方、量子化と品質、ファイルの形式、入手と確認、配布終了に備えるバックアップ、評価の読み方</title>
     <link>https://atsatshub.github.io/research-notes/articles/local-llm-model-kihon.html</link>
     <guid isPermaLink="true">https://atsatshub.github.io/research-notes/articles/local-llm-model-kihon.html</guid>
@@ -230,22 +246,6 @@
     <pubDate>Thu, 19 Nov 2026 00:00:00 +0900</pubDate>
     <category>資格・語学・学び直し</category>
     <description>乙4で扱える第4類の危険物（ガソリン・灯油など）と指定数量、甲・乙・丙の違いと立会い・危険物保安監督者、試験の科目と合格基準・手数料・電子申請、乙4の合格率の推移（令和元〜7年度）、免状の申請と保安講習、事故の傾向、2025〜2026年の変更</description>
-  </item>
-  <item>
-    <title>オンライン英会話を録音してAIで復習する方法：自分と相手の声を録る道具、文字起こし、AIでの添削、研究にもとづく復習のしかた（2026年版）</title>
-    <link>https://atsatshub.github.io/research-notes/articles/online-eikaiwa-tools.html</link>
-    <guid isPermaLink="true">https://atsatshub.github.io/research-notes/articles/online-eikaiwa-tools.html</guid>
-    <pubDate>Thu, 19 Nov 2026 00:00:00 +0900</pubDate>
-    <category>資格・語学・学び直し</category>
-    <description>レッスンを録音して文字に起こし、AIで添削してもらい、単語帳・音読で復習する流れ、Windows・Mac・iPhone・Androidで自分と相手の両方の声を録る方法、英会話サービスの録音の規約、Whisper・Wordなどの文字起こし、AIに入れたデータの扱い、指示文の例、書き起こし・間隔反復・シャドーイングの研究</description>
-  </item>
-  <item>
-    <title>ローカルLLMの始め方：自分のパソコンでAIを動かす利点と弱点、必要なメモリ、ツールとモデルの選び方（2026年版）</title>
-    <link>https://atsatshub.github.io/research-notes/articles/local-llm-hajimekata.html</link>
-    <guid isPermaLink="true">https://atsatshub.github.io/research-notes/articles/local-llm-hajimekata.html</guid>
-    <pubDate>Wed, 18 Nov 2026 00:00:00 +0900</pubDate>
-    <category>パソコン・ネット・AI</category>
-    <description>ローカルLLMとクラウドのAIの違い、良い点と弱い点、必要なメモリ・VRAM・NPUの目安（Gemma 4・gpt-ossなどの公式の値）、Ollama・LM Studioなどのツールとモデルのライセンス、最初の会話までの手順、外からの接続や不審なモデルファイルの危険とAI法、2025〜2026年の動き</description>
   </item>
 </channel>
 </rss>
