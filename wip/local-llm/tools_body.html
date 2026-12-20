@@ -27,7 +27,7 @@
 
       <button type="button" class="expand-all" hidden>くわしくをすべて開く</button>
 
-      <p>ローカルLLMを始めようとすると、Ollama、LM Studio、llama.cpp、Jan……と、名前がいくつも出てきます。どれも「手元でモデルを動かす」ソフトですが、得意なことと初期の設定がかなり違います。たとえば同じパソコンでも、会話の長さの初期値や、ほかの機械から届くかどうかは、ツールごとに変わります。</p>
+      <p>ローカルLLMを始めようとすると、Ollama、LM Studio、llama.cpp、Jan……と、名前がいくつも出てきます。どれも「手元でモデルを動かす」ソフトですが、得意なことと初期の設定がかなり違うのが困るところです。同じパソコンでも、会話の長さの初期値や、ほかの機械から届くかどうかは、ツールごとに変わります。</p>
 
       <p>ここでは、主なツールの違い、速さと答えに効く設定、安全に使うための設定を、公式の説明書きと実測の記事で調べました。必要なメモリの計算は<a href="local-llm-pc.html">②パソコンの選び方</a>、モデルのファイルの形式は<a href="local-llm-model-kihon.html">⑤モデルの基本と保存</a>に書いています。</p>
 
@@ -38,7 +38,7 @@
 
       <h2 id="sec-1">ツールの種類と、つながり方</h2>
 
-      <p>ローカルLLMのソフトは、おおまかに3つの層に分かれます。モデルを計算する「エンジン」、エンジンを包んでモデルの入手や設定をまとめる「アプリ」、ブラウザーなどで話すための「画面」です。たとえばLM Studioは、中でMLXとllama.cppを動かしていると書いています{{lmshome}}。KoboldCppやInferSSDも、llama.cppをもとに作られています{{kcpp}}{{inferssd}}。</p>
+      <p>ローカルLLMのソフトは、おおまかに3つの層に分かれます。モデルを計算する「エンジン」、エンジンを包んでモデルの入手や設定をまとめる「アプリ」、ブラウザーなどで話すための「画面」です。たとえばLM Studioは、自社の実行部分の中でMLXとllama.cppを使っていると書いています{{lmshome}}。KoboldCppやInferSSDも、llama.cppをもとに作られています{{kcpp}}{{inferssd}}。</p>
 
       <p>層どうしは、多くの場合「OpenAI互換のAPI」でつながります。OpenAIのAPIと同じ形の窓口を手元に開くので、OpenAI向けに作られたアプリや拡張機能を、住所を書き換えるだけで手元のモデルにつなげます{{ollopenai}}{{lmsoai}}{{llapp}}。</p>
 
@@ -77,7 +77,7 @@
             <li>アプリでは、設定のスライダーで会話の長さを変えられる{{ollctx}}</li>
             <li>コマンドでは、OLLAMA_CONTEXT_LENGTHで初期値を変える{{ollctx}}</li>
             <li>ollama psで、GPUとCPUの割合と、実際の長さが分かる{{ollctx}}</li>
-            <li>説明では、CPUに回さず全部GPUに置くのが速いとしている{{ollctx}}</li>
+            <li>速さのためには、CPUに回さず全部GPUに置くよう書いてある{{ollctx}}</li>
             <li>FAQには「初期値は4096」とだけ書いた所も残っていた{{ollfaq}}</li>
           </ul>
         </details>
@@ -102,11 +102,12 @@
       <section class="item-card">
         <h3>「:cloud」の付くモデルは、手元で動かない</h3>
         <p class="item-point">名前の末尾が:cloudなら、Ollamaのサーバーで動く{{olldl}}</p>
-        <p>Ollamaには、手元で動かすモデルと、Ollamaのクラウドで動かすモデルがあります。クラウドのモデルは名前が「:cloud」で終わり、入力した文はOllamaのサーバーに送られます{{olldl}}。説明では、クラウドの入力と答えは保存も学習もしないと書いています{{ollfaq}}。手元だけで使いたいなら、クラウドの機能を切る設定があります{{ollfaq}}。</p>
+        <p>Ollamaで選べるモデルには、手元で動かすものと、Ollamaのクラウドで動かすものの2種類があります。クラウドのモデルは名前が「:cloud」で終わり、入力した文はOllamaのサーバーに送られる仕組みです{{olldl}}。説明では、クラウドの入力と答えは保存も学習もしないと書いています{{ollfaq}}。手元だけで使いたい人のために、クラウドの機能を切る設定も用意されています{{ollfaq}}。</p>
         <details class="item-more">
           <summary>くわしく</summary>
           <ul>
-            <li>~/.ollama/server.jsonに"disable_ollama_cloud": trueを書く{{ollfaq}}</li>
+            <li>設定ファイル~/.ollama/server.jsonで切れる{{ollfaq}}</li>
+            <li>書くのは"disable_ollama_cloud": trueの1行{{ollfaq}}</li>
             <li>または環境変数OLLAMA_NO_CLOUD=1を設定して、再起動する{{ollfaq}}</li>
             <li>切ると、クラウドのモデルとウェブ検索は使えなくなる{{ollfaq}}</li>
             <li>手元で動かす分は、入力をOllamaが見ることはないと書いている{{ollfaq}}</li>
@@ -116,7 +117,7 @@
 
       <section class="item-card">
         <h3>動かせる機械</h3>
-        <p class="item-point">MacはApple シリコンでGPUが使える。Intel MacはCPUだけ{{ollmac}}</p>
+        <p class="item-point">MacはMシリーズならGPUも使う。IntelはCPUだけ{{ollmac}}</p>
         <p>Windowsは10の22H2以降で、NVIDIAのGPUならドライバー551.61以降が要ります{{ollwin}}。AMDのGPUはROCm v7かVulkanで動き、Vulkanが初期の設定です{{ollwin}}。MacはSonoma（14）以降です{{ollmac}}。</p>
         <details class="item-more">
           <summary>くわしく</summary>
@@ -134,14 +135,14 @@
 
       <section class="item-card">
         <h3>入れる前に見る条件</h3>
-        <p class="item-point">MacはApple シリコンだけ。WindowsはAVX2のCPUが要る{{lmsreq}}</p>
+        <p class="item-point">MacはApple シリコンだけ。WindowsはAVX2が要る{{lmsreq}}</p>
         <p>MacはApple シリコン（M1以降）でmacOS 14以降、メモリは16GB以上を勧めています{{lmsreq}}。Windowsはx64とARM（Snapdragon X Elite）に対応し、x64ではCPUにAVX2という命令が要ります。メモリ16GB以上、VRAM 4GB以上が目安です{{lmsreq}}。</p>
         <details class="item-more">
           <summary>くわしく</summary>
           <ul>
             <li>Linux版は、AppImageという形で配られている{{lmsreq}}</li>
             <li>2025年7月8日から、仕事で使うときも申し込みが要らなくなった{{lmswork}}</li>
-            <li>アプリ本体のソースコードは公開されていない{{lmsterms}}</li>
+            <li>利用規約は、ソースコードを会社の営業秘密と位置づけている{{lmsterms}}</li>
           </ul>
         </details>
       </section>
@@ -149,7 +150,7 @@
       <section class="item-card">
         <h3>ネットにつながなくても使える範囲</h3>
         <p class="item-point">落としたモデルとの会話や文書の読み込みは、ネットが要らない{{lmsoffline}}</p>
-        <p>LM Studioの説明では、ダウンロードしたモデルとの会話、文書を読ませる使い方、手元のサーバーは、ネットにつながなくても動きます。会話で入力したものは、機械の外に出ないと書いています{{lmsoffline}}。一方、モデルの検索とダウンロード、エンジンの入手、更新の確認はネットを使います{{lmsoffline}}。</p>
+        <p>LM Studioの説明では、ダウンロードしたモデルとの会話、文書を読ませる使い方、手元のサーバーは、ネットにつながなくても動きます。会話で入力したものは、機械の外に出ないそうです{{lmsoffline}}。一方、モデルの検索とダウンロード、エンジンの入手、更新の確認にはネットが要ります{{lmsoffline}}。</p>
         <details class="item-more">
           <summary>くわしく</summary>
           <ul>
@@ -163,7 +164,7 @@
       <section class="item-card">
         <h3>APIの窓口と、ほかの機械からの利用</h3>
         <p class="item-point">ネットワークに開くなら、認証をオンにするよう書いている{{lmsnet}}</p>
-        <p>窓口は、DeveloperタブのStart serverか、コマンドのlms server startで開きます{{lmsserver}}。「Serve on Local Network」をオンにすると同じネットワークの機械から届くようになりますが、説明書きでは127.0.0.1以外に開くときは認証を有効にするよう勧めています{{lmsnet}}。設定には、APIトークンを求める「Require Authentication」があります{{lmsset}}。</p>
+        <p>窓口は、DeveloperタブのStart serverか、コマンドのlms server startで開きます{{lmsserver}}。「Serve on Local Network」をオンにすると同じネットワークの機械から届くようになり、説明書きは、127.0.0.1以外に開くなら認証を有効にするよう勧めています{{lmsnet}}。そのための設定が、APIトークンを求める「Require Authentication」です{{lmsset}}。</p>
         <details class="item-more">
           <summary>くわしく</summary>
           <ul>
@@ -184,7 +185,7 @@
       <section class="item-card">
         <h3>入れ方と、最初のコマンド</h3>
         <p class="item-point">1行のコマンドか、winget・Homebrewで入る{{llreadme}}{{llinstall}}</p>
-        <p>説明書きでは、Mac・Linuxはcurlの1行、WindowsはPowerShellの1行で入れられます。wingetやHomebrewでも入ります{{llreadme}}{{llinstall}}。入れたあとは「llama cli -hf モデル名」で会話、「llama serve -hf モデル名」でOpenAI互換の窓口が開きます{{llreadme}}。</p>
+        <p>説明書きでは、Mac・Linuxはcurlの1行、WindowsはPowerShellの1行で入れられ、wingetやHomebrewにも対応しています{{llreadme}}{{llinstall}}。入れたあとは「llama cli -hf モデル名」で会話ができ、「llama serve -hf モデル名」でOpenAI互換の窓口が開く、という使い方です{{llreadme}}。</p>
         <details class="item-more">
           <summary>くわしく</summary>
           <ul>
@@ -198,7 +199,7 @@
       <section class="item-card">
         <h3>小さな「Llama」アプリ</h3>
         <p class="item-point">llama.cppの開発陣のアプリ。量子化や長さを自動で選ぶ{{llapp}}</p>
-        <p>llama.cppのチームとHugging Faceは、MacとWindows向けに「Llama」というアプリを出しています。1MBの小さなアプリで、無料、オープンソース、ネットなしでも動くと書いています{{llapp}}。モデルを選ぶと、メモリに入る範囲で量子化と会話の長さを選び、画像の入力や先読み（投機的デコード）もモデルに合わせてオンにします{{llapp}}。</p>
+        <p>llama.cppのチームとHugging Faceは、MacとWindows向けに「Llama」というアプリを出しています。ダウンロードは1MBと小さく、無料・オープンソースで、ネットなしでも動くとのことです{{llapp}}。モデルを選ぶと、メモリに入る範囲で量子化と会話の長さを選び、画像の入力や先読み（投機的デコード）もモデルに合わせてオンにします{{llapp}}。</p>
         <details class="item-more">
           <summary>くわしく</summary>
           <ul>
@@ -258,7 +259,7 @@
 
       <div class="warning">
         <p class="box-title">KoboldCppには、名前をまねた偽のサイトがある</p>
-        <p>KoboldCppの説明書きでは、「koboldcpp.com」と「koboldcpp.cc」は偽のサイトで、プロジェクトとは関係がないと注意しています{{kcpp}}。入手は、GitHubの公式のリリースからにするよう書いています。ほかのツールでも、検索で出てきたダウンロードのページが公式かどうかは、一度見ておくと安心だと思います。</p>
+        <p>KoboldCppの説明書きでは、「koboldcpp.com」と「koboldcpp.cc」は偽のサイトで、プロジェクトとは関係がないと注意しています{{kcpp}}。入手は、GitHubの公式のリリースからだけにするよう書かれていました。ほかのツールでも、検索で出てきたダウンロードのページが公式かどうかは、一度見ておくと安心だと思います。</p>
       </div>
 
       <section class="item-card">
@@ -324,7 +325,7 @@
 
       <section class="item-card">
         <h3>Basalt</h3>
-        <p class="item-point">NVIDIAのRTX 50シリーズなど、Blackwell世代のGPU専用{{basalt}}</p>
+        <p class="item-point">RTX 50シリーズなど、Blackwell世代のGPU専用{{basalt}}</p>
         <p>Basaltは、Strataをもとに、Blackwell世代のGPU向けに作り直したエンジンです{{basalt}}{{pcwengines}}。VRAMに入らないMoEの専門家をメインメモリに置き、OpenAIとAnthropicの形の窓口を持っています{{basalt}}。PC Watchの16GBの測定では、生成がいちばん速く、正しさは8.3でした{{pcwengines}}。</p>
         <details class="item-more">
           <summary>くわしく</summary>
@@ -371,7 +372,7 @@
         <p>PC Watchは、日本語の長い文章を16本ずつ書かせて、英単語や中国語の混ざり方も調べています。UD-Q4_K_MとNVFP4では16本中14本に混ざり、q4_liteでは本文が出た14本すべてに混ざりました{{pcwengines}}。NVFP4でtemperature（答えのばらつき）を0にすると、中国語が混ざった本数は11本から3本に減ったそうです{{pcwengines}}。これはモデルと重みの問題で、エンジンを替えても消えるわけではありません。</p>
       </div>
 
-      <p>記事の筆者は、16GBのGPUなら、Blackwell世代はBasalt、それ以外は入れやすさと正しさでRustingStrataを挙げています。32GBならInferSSDが総合でいちばんとしています{{pcwengines}}。どれも出て数か月のソフトで、毎日のように更新されているので、私なら最初の1本にはせず、OllamaやLM Studioで動くのを確かめたあと、速さが足りないときに試すと思います。</p>
+      <p>PC Watchの記事は、16GBのGPUなら、Blackwell世代はBasalt、それ以外は入れやすさと正しさでRustingStrataを挙げ、32GBならInferSSDが総合でいちばんという結論でした{{pcwengines}}。ただ、どれも新しいソフトです。私なら最初の1本にはせず、OllamaやLM Studioで動くのを確かめたあと、速さが足りないときに試すと思います。</p>
 
       <h2 id="sec-7">速さと答えに効く設定</h2>
 
@@ -392,7 +393,7 @@
       <section class="item-card">
         <h3>GPUとメインメモリへの置き分け</h3>
         <p class="item-point">全部GPUに置けるのがいちばん速い。入らなければ専門家から外す{{ollctx}}{{llserver}}</p>
-        <p>Ollamaは、CPUに回さずに全部をGPUに置くのが速いと書いています{{ollctx}}。入りきらないMoEのモデルでは、llama.cppの--n-cpu-moeのように、専門家の重みだけをメインメモリに置くと、ほかの部分をGPUに残せます{{llserver}}。LM Studioも、Qwen4-35B-A3BのようなモデルでGPUへの置き方の初期値を直しています{{lms0431}}。</p>
+        <p>Ollamaは、CPUに回さずに全部をGPUに置くのが速いと書いています{{ollctx}}。入りきらないMoEのモデルなら、llama.cppの--n-cpu-moeのように専門家の重みだけをメインメモリに置き、ほかの部分をGPUに残すやり方があります{{llserver}}。LM Studioも0.4.31で、Qwen4-35B-A3BなどのGPUへの置き方の初期値を直しました{{lms0431}}。</p>
         <details class="item-more">
           <summary>くわしく</summary>
           <ul>
@@ -434,7 +435,6 @@
         <details class="item-more">
           <summary>くわしく</summary>
           <ul>
-            <li>Rapid7の調査は、2026年11月10日時点の状態{{rapid7}}</li>
             <li>Ciscoは、認証、ファイアウォールやVPN、監視を勧めている{{cisco}}</li>
             <li>LM Studioは認証のオン・オフ、llama.cppは--api-keyがある{{lmsset}}{{llserver}}</li>
           </ul>
@@ -458,12 +458,12 @@
       <section class="item-card">
         <h3>道具を持たせる設定は、慎重に</h3>
         <p class="item-point">ファイルやコマンドを動かす機能は、信頼できる環境だけで{{llserver}}{{lmsset}}</p>
-        <p>llama-serverには、ファイルの読み書きやコマンドの実行をモデルにさせる、実験的な機能があります。説明書きは、信頼できない環境では有効にしないよう書いています{{llserver}}。LM Studioも、mcp.jsonの道具をAPIから呼ばせる設定は危険があるとして、認証を必須にしています{{lmsset}}。こうした使い方の注意は、⑧でもう少しくわしく書きます。</p>
+        <p>llama-serverには、ファイルの読み書きやコマンドの実行をモデルにさせる、実験的な機能があり、説明書きは信頼できない環境では有効にしないよう書いています{{llserver}}。LM Studioも、mcp.jsonの道具をAPIから呼ばせる設定は危険があるとして、認証をオンにしないと使えない作りです{{lmsset}}。こうした使い方の注意は、⑧でもう少しくわしく扱う予定です。</p>
         <details class="item-more">
           <summary>くわしく</summary>
           <ul>
             <li>llama-serverのCORSの初期値は「*」（どこからでも）{{llserver}}</li>
-            <li>--cors-origins localhostで、同じ所からだけに絞れる{{llserver}}</li>
+            <li>--cors-originsで、呼び出しを許す出どころを絞れる{{llserver}}</li>
             <li>Ollamaは初期値で、127.0.0.1と0.0.0.0からの呼び出しだけを許す{{ollfaq}}</li>
           </ul>
         </details>
