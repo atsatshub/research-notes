@@ -1,0 +1,524 @@
+      <section class="summary" aria-label="要点まとめ">
+        <p class="summary-title">要点まとめ</p>
+        <ul>
+          <li>「35B-A3B」は全体350億・1トークンで使う30億。置くのは全体{{qwen4}}{{gemma4}}</li>
+          <li>Q4_K_Mは16ビットの約3分の1の大きさで、品質の低下は小さい{{ppl}}</li>
+          <li>pickle形式（.binなど）は読むだけで危険。safetensorsかGGUFを{{pickle}}{{torchload}}</li>
+          <li>モデルは突然消える。WizardLM-2は公開から1日たたずに取り下げ{{tcwizard}}{{m404}}</li>
+          <li>重みと一緒にLICENSE・README・版の番号・SHA256を残す{{ggufspec}}{{hfdl}}{{hfcli}}</li>
+        </ul>
+      </section>
+
+      <nav class="toc" aria-label="この記事の目次">
+        <p class="toc-title">目次</p>
+        <ol>
+          <li><a href="#sec-1">モデルの名前の読み方</a></li>
+          <li><a href="#sec-2">量子化：大きさと品質</a></li>
+          <li><a href="#sec-3">ファイルの形式と安全性</a></li>
+          <li><a href="#sec-4">入手と確認のしかた</a></li>
+          <li><a href="#sec-5">配布が終わるリスク</a></li>
+          <li><a href="#sec-6">バックアップ：何をどう残すか</a></li>
+          <li><a href="#sec-7">ライセンスと自分用のコピー</a></li>
+          <li><a href="#sec-8">評価（ベンチマーク）の読み方</a></li>
+          <li><a href="#sources">出典</a></li>
+        </ol>
+      </nav>
+
+      <button type="button" class="expand-all" hidden>くわしくをすべて開く</button>
+
+      <p>Hugging Faceでモデルを探すと、同じモデルなのに「-it」「-GGUF」「-FP8」「Q4_K_M」「UD-Q4_K_XL」のような名前違いがずらりと並びます。どれを落とせばいいのか、名前だけでは分かりにくいところです。しかも、気に入ったモデルが、ある日ページごと消えていることもあります。</p>
+
+      <p>そこで、名前の読み方、量子化の大きさと品質、ファイルの形式、入手と確認のしかた、配布が終わるリスクとバックアップ、評価の読み方を、公式の説明書きと報道で調べました。個別のモデルの比較は<a href="local-llm-models-2026.html">⑥モデル一覧</a>、必要なメモリの計算は<a href="local-llm-pc.html">②パソコンの選び方</a>にあります。</p>
+
+      <figure class="photo">
+        <img src="images/local-llm-model-kihon/hard-disk.jpg" width="1200" height="800" loading="lazy" alt="白い台の上に、ふたを外した黒いハードディスクが斜めに置かれている。銀色の円盤と、その上に伸びる読み取り用の腕が見える">
+        <figcaption>ふたを外したハードディスク。銀色の円盤にデータを記録する</figcaption>
+      </figure>
+
+      <h2 id="sec-1">モデルの名前の読み方</h2>
+
+      <p>モデルの名前には、作った会社とシリーズ名のあとに、大きさ、調整の種類、配布の形式がつながっています。よく見る部品を並べました。</p>
+
+      <div class="table-wrap">
+        <table>
+          <caption>名前の部品と意味</caption>
+          <thead>
+            <tr>
+              <th scope="col">名前の部分</th>
+              <th scope="col">意味</th>
+              <th scope="col">例</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">-Base、無印</th><td>大量の文章で学習しただけの版（事前学習）</td><td>Qwen3-8B-Base{{qwenbase}}、gemma-4-E4B{{gemmait}}</td></tr>
+            <tr><th scope="row">-Instruct、-it</th><td>指示や会話に合わせて追加の学習をした版</td><td>gemma-4-E4B-it{{gemmait}}{{hfgemma}}</td></tr>
+            <tr><th scope="row">-Thinking</th><td>考えてから答える使い方だけの版</td><td>Qwen3-30B-A3B-Thinking-2507{{qwthink}}</td></tr>
+            <tr><th scope="row">35B-A3B</th><td>全体で350億、1トークンで使うのは30億（MoE）</td><td>Qwen4-35B-A3B{{qwen4}}</td></tr>
+            <tr><th scope="row">17B-16E</th><td>使うのは170億、専門家は16個（MoE）</td><td>Llama-4-Scout-17B-16E{{llama4blog}}</td></tr>
+            <tr><th scope="row">E4B</th><td>実効（effective）で40億。埋め込みを含めると80億</td><td>Gemma 4 E4B{{gemma4}}{{gemmait}}</td></tr>
+            <tr><th scope="row">-GGUF、-MLX、-FP8など</th><td>配布の形式や量子化の種類</td><td>ggml-org/Qwen4-35B-A3B-GGUF{{hfqwen4blog}}</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <section class="item-card">
+        <h3>BaseとInstruct</h3>
+        <p class="item-point">会話に使うのは-Instructや-it。Baseは追加学習の土台{{hfchat}}{{hfgemma}}</p>
+        <p>Hugging Faceの説明では、モデルはまず大量の文章で学習して「base」になり、そのあと会話向けに追加の学習をします{{hfchat}}。Gemmaの紹介では、baseは自分の用途に合わせて学習させる土台に向く、と書かれていました{{hfgemma}}。</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>Gemmaの「-it」は、指示に合わせて調整した（instruction-tuned）版{{hfgemma}}</li>
+            <li>QwenのBaseのカードには、学習の段階が「Pretraining」とある{{qwenbase}}</li>
+            <li>会話用の版は、決まった書式（チャットテンプレート）で入力する{{hfchat}}</li>
+            <li>書式を間違えると、答えの質が大きく落ちると書かれている{{hfchat}}</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>考える強さの切り替え</h3>
+        <p class="item-point">最近は、1つのモデルで考える強さを選べるものが多い{{qwen4}}{{gptoss20}}</p>
+        <p>以前は「-Thinking」のように、考えてから答える版を別に出していました{{qwthink}}。今は、同じモデルの設定で考える強さを変える形が増えています。</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>Qwen4-35B-A3Bは、xhigh・high・low・offの4段階{{qwen4}}</li>
+            <li>offにすると、考える段階をまるごと省く{{qwen4}}</li>
+            <li>gpt-ossは、指示文に「Reasoning: high」のように書いて選ぶ{{gptoss20}}</li>
+            <li>gpt-ossの段階は、low・medium・highの3つ{{gptoss20}}</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>MoEの「A」と「E」</h3>
+        <p class="item-point">使う量が少なくても、置くのは全体。メモリは全体で見る{{gemma4}}</p>
+        <p>MoE（専門家の混合）のモデルは、1トークンごとに一部の専門家だけを使います。Googleは、Gemma 4の26B A4Bについて、1トークンで使うのは約40億でも、260億すべてをメモリに読み込む必要があると説明しています{{gemma4}}。</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>Qwen4のカードは「35B with 3B activated」。専門家は256個{{qwen4}}</li>
+            <li>そのほかに約200億の埋め込みなどがあり、Hubの表示は57B{{qwen4}}</li>
+            <li>Llama 4 Scoutは、使うのが170億で、全体は1,090億{{llama4blog}}</li>
+            <li>gpt-oss-20bは全体210億・使うのは36億。名前の数字とは少し違う{{gptoss}}</li>
+            <li>Gemmaの「E」はeffective。E4Bは実効45億、埋め込み込みで80億{{gemma4}}{{gemmait}}</li>
+          </ul>
+        </details>
+      </section>
+
+      <h2 id="sec-2">量子化：大きさと品質</h2>
+
+      <p>量子化は、重みを少ないビット数に詰め直して小さくする方法です。Hugging Faceの説明では、8Bのモデルは16ビット（bf16）で約16GB、8ビットで約8GB、4ビットで約4〜5GBになり、ビットを減らすと精度が少し下がります{{hfquant}}。どのくらい下がるのかは、llama.cppの説明書きにある測定が分かりやすいと思います。</p>
+
+      <figure class="bar-chart">
+        <figcaption class="chart-title">量子化による品質の低下（LLaMA 3 8B） <span class="chart-sub">（16ビットとのperplexityの差。小さいほど元に近い）</span>{{ppl}}</figcaption>
+        <div role="img" aria-label="LLaMA 3 8Bを量子化したときの、16ビットとのperplexityの差（小さいほど元に近い）。Q8_0 0.001（7.96GiB）、Q6_K 0.020（6.14GiB）、Q5_K_M 0.056（5.33GiB）、Q4_K_M 0.174（4.58GiB）、IQ4_XS 0.227（4.14GiB）、Q3_K_M 0.655（3.74GiB）、IQ3_XXS 1.225（3.05GiB）、Q2_K（imatrixあり）2.415（2.96GiB）、Q2_K（imatrixなし）3.519（2.96GiB）">
+          <div class="bar-row"><span class="bar-label">Q8_0（7.96GiB）</span><span class="bar-track"><span class="bar" style="width:1%"></span></span><span class="bar-value">0.001</span></div>
+          <div class="bar-row"><span class="bar-label">Q6_K（6.14GiB）</span><span class="bar-track"><span class="bar" style="width:1%"></span></span><span class="bar-value">0.020</span></div>
+          <div class="bar-row"><span class="bar-label">Q5_K_M（5.33GiB）</span><span class="bar-track"><span class="bar" style="width:2%"></span></span><span class="bar-value">0.056</span></div>
+          <div class="bar-row is-key"><span class="bar-label">Q4_K_M（4.58GiB）</span><span class="bar-track"><span class="bar" style="width:5%"></span></span><span class="bar-value">0.174</span></div>
+          <div class="bar-row"><span class="bar-label">IQ4_XS（4.14GiB）</span><span class="bar-track"><span class="bar" style="width:6%"></span></span><span class="bar-value">0.227</span></div>
+          <div class="bar-row"><span class="bar-label">Q3_K_M（3.74GiB）</span><span class="bar-track"><span class="bar" style="width:18%"></span></span><span class="bar-value">0.655</span></div>
+          <div class="bar-row"><span class="bar-label">IQ3_XXS（3.05GiB）</span><span class="bar-track"><span class="bar" style="width:33%"></span></span><span class="bar-value">1.225</span></div>
+          <div class="bar-row"><span class="bar-label">Q2_K・imatrixあり</span><span class="bar-track"><span class="bar" style="width:64%"></span></span><span class="bar-value">2.415</span></div>
+          <div class="bar-row"><span class="bar-label">Q2_K・imatrixなし</span><span class="bar-track"><span class="bar" style="width:94%"></span></span><span class="bar-value">3.519</span></div>
+        </div>
+      </figure>
+
+      <p>perplexityは、次に来る語をどれだけうまく当てられるかの指標で、値は低いほど良くなります{{ppl}}。16ビット（14.97GiB）の6.233に対し、Q4_K_Mは6.407で、差は<strong>0.174</strong>でした。大きさは約3分の1（4.58÷14.97で約0.31）です。Q8_0はほぼ差がなく、3ビットを下回るあたりから急に悪くなります{{ppl}}。</p>
+
+      <section class="item-card">
+        <h3>Q4_K_Mの読み方</h3>
+        <p class="item-point">「Q4」は4ビット系、「K」は作り方、「M」は配分の段階{{hfgguf}}{{quant}}</p>
+        <p>Hugging FaceのGGUFの説明には、形式ごとのビット数の表があります。Q4_Kの基本の作りは4.5ビットですが、Q4_K_Mのファイル全体では約4.89ビットでした{{hfgguf}}{{quant}}。一部の層を高いビットで持つためと読めます。S・M・Lは、その配分の段階を表す名前です。</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>Q5_Kは5.5ビット、Q6_Kは6.5625ビット、Q3_Kは3.4375ビット{{hfgguf}}</li>
+            <li>IQ4_XSは、重要度の表（imatrix）を使い、4.25ビット{{hfgguf}}</li>
+            <li>Q8_0やQ4_0は、Hugging Faceの表では古い方式（Legacy）{{hfgguf}}</li>
+            <li>llama.cppの一覧では、Q4_K_Mは「4.58G, +0.1754 ppl」{{quantcpp}}</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>imatrix（重要度の表）</h3>
+        <p class="item-point">校正用の文章で重要な重みを調べ、量子化の誤差を減らす{{imatrix}}</p>
+        <p>imatrixは、校正用のテキストをモデルに通して、どの重みが大事かを調べた表です。量子化のときに使うと、品質の低下を小さくできます{{imatrix}}{{quant}}。上のグラフでは、Q2_Kの差が3.519から2.415に縮んでいました{{ppl}}。</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>作るには、校正用のテキストが必ず要る{{imatrix}}</li>
+            <li>IQ4_XSなどの「IQ」の形式は、imatrixを使って作る{{hfgguf}}</li>
+            <li>校正の文章を増やしても、いつも良くなるわけではなかった{{ppl}}</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>Unslothの「UD-」</h3>
+        <p class="item-point">層ごとに量子化の種類を変えた版。メモリ別の目安も出している{{unsdyn2}}{{unsqwen4}}</p>
+        <p>Unslothは、量子化した版を多く配っている会社です{{unsdyn2}}。層ごとに量子化の種類を変える「Dynamic」という作り方をしていて、ファイル名に「UD-」が付きます{{unsdyn2}}{{unsdyn3}}。Qwen4-35B-A3Bでは、メモリの量ごとにどれを選ぶかの目安を出していました{{unsqwen4}}。</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>12GBならUD-IQ2_XXS、16GBならUD-Q3_K_XL{{unsqwen4}}</li>
+            <li>24GBならUD-IQ4_XS、32GBやMacならUD-Q4_K_XL{{unsqwen4}}</li>
+            <li>「_XL」はUnslothの名前で、llama.cppの種類の一覧にはない{{unsqwen4gguf}}{{quantcpp}}</li>
+            <li>1ビットは、道具を呼び出す使い方には向かないと書いている{{unsdyn3}}</li>
+          </ul>
+        </details>
+      </section>
+
+      <figure class="bar-chart">
+        <figcaption class="chart-title">量子化とMMLUの点数（Gemma 3 27B） <span class="chart-sub">（5-shot。かっこ内はファイルの大きさ）</span>{{unsdyn2}}</figcaption>
+        <div role="img" aria-label="UnslothがGemma 3 27Bで測ったMMLU（5-shot）の点数。IQ1_S 41.87（6.06GB）、IQ2_XXS 59.20（7.31GB）、Q4_K_M 71.23（15.41GB）、Q6_K 71.87（20.64GB）、Q8_0 71.60（26.74GB）">
+          <div class="bar-row"><span class="bar-label">IQ1_S（6.06GB）</span><span class="bar-track"><span class="bar" style="width:55%"></span></span><span class="bar-value">41.87</span></div>
+          <div class="bar-row"><span class="bar-label">IQ2_XXS（7.31GB）</span><span class="bar-track"><span class="bar" style="width:78%"></span></span><span class="bar-value">59.20</span></div>
+          <div class="bar-row is-key"><span class="bar-label">Q4_K_M（15.41GB）</span><span class="bar-track"><span class="bar" style="width:93%"></span></span><span class="bar-value">71.23</span></div>
+          <div class="bar-row"><span class="bar-label">Q6_K（20.64GB）</span><span class="bar-track"><span class="bar" style="width:94%"></span></span><span class="bar-value">71.87</span></div>
+          <div class="bar-row"><span class="bar-label">Q8_0（26.74GB）</span><span class="bar-track"><span class="bar" style="width:94%"></span></span><span class="bar-value">71.60</span></div>
+        </div>
+      </figure>
+
+      <p>4ビット以上はほぼ横ばいで、2ビット以下になると急に下がっています{{unsdyn2}}。Q8_0がQ6_Kより少し低いのは、測定のぶれの範囲だと思います。LM Studioの案内も、機械が動かせるなら4ビット以上、というものでした{{lmsdl}}。私なら、メモリが許す範囲でQ4_K_M以上を選び、足りないときだけ3ビット台を試します。llama.cppの今の説明書きには、Q4_K_Mを「推奨」とする書き方は見当たりませんでした。</p>
+
+      <section class="item-card">
+        <h3>FP8・MXFP4・NVFP4</h3>
+        <p class="item-point">GPUの世代によっては、FP8版でもメモリが減らない{{hffp8}}</p>
+        <p>GGUF以外の量子化の名前もよく見かけます。注意がいるのはFP8です。Hugging Faceの説明では、FP8の計算には計算機能の世代（compute capability）<strong>8.9以上</strong>のGPUが要り、古いGPUでは16ビットに戻して読み込みます{{hffp8}}。そうなると、メモリの節約になりません。</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>NVIDIAの一覧では、RTX 4060・4090が8.9、RTX 3060は8.6{{cudagpus}}</li>
+            <li>MXFP4は、32個ごとに1つの倍率を共有する4ビットの形式{{hfmxfp4}}{{ocpmx}}</li>
+            <li>1個あたりでは(32×4＋8)÷32で4.25ビットになる計算{{ocpmx}}</li>
+            <li>gpt-ossは、MoEの専門家の重みだけをMXFP4で配っている{{hfmxfp4}}{{gptoss20}}</li>
+            <li>NVFP4は、NVIDIAのBlackwell世代の形式。16個ごとに倍率を持つ{{nvfp4}}</li>
+            <li>NVIDIAは、NVFP4で16ビットの約3.5分の1になると書いている{{nvfp4}}</li>
+            <li>AWQは4ビット、GPTQは2〜8ビットの量子化の方式{{hfawq}}{{hfgptq}}</li>
+          </ul>
+        </details>
+      </section>
+
+      <h2 id="sec-3">ファイルの形式と安全性</h2>
+
+      <div class="table-wrap">
+        <table>
+          <caption>モデルのファイルの主な形式</caption>
+          <thead>
+            <tr>
+              <th scope="col">形式</th>
+              <th scope="col">中身</th>
+              <th scope="col">主に使うソフト</th>
+              <th scope="col">注意</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">safetensors</th><td>重みだけ。設定やトークナイザーは別のファイル</td><td>Transformersなど</td><td>読み込んでもプログラムが動かない作り{{safetensors}}{{staudit}}</td></tr>
+            <tr><th scope="row">GGUF</th><td>重み・設定・トークナイザー・チャットテンプレートを1つに</td><td>llama.cpp、Ollama、LM Studio</td><td>ライセンスは名前だけ。画像を読むには別ファイル（mmproj）{{ggufspec}}{{mm}}</td></tr>
+            <tr><th scope="row">MLX</th><td>AppleのMac（Apple Silicon）向け</td><td>MLX（mlx-lm）</td><td>変換した版はmlx-communityが多く配っている{{hfmlx}}</td></tr>
+            <tr><th scope="row">pickle（.bin、.ptなど）</th><td>PyTorchの古い保存形式</td><td>PyTorch</td><td>読み込むだけで、仕込まれたプログラムが動くおそれ{{pickle}}{{torchload}}</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="warning">
+        <p class="box-title">pickleのファイルは、出どころの分からないものを開かない</p>
+        <p>Hugging Faceは、pickleのファイルは読み込むときに任意のプログラムを動かす攻撃ができると説明しています。Hubでは中身を調べて表示しますが、完全ではないそうです{{pickle}}。PyTorchの説明書きにも「信頼できない出どころのデータは決して読み込まない」とあります{{torchload}}。safetensorsは2023年に外部の監査を受け、任意のプログラムが動く重大な欠陥は見つからなかったと発表されました{{staudit}}。悪意のあるモデルの実例は、<a href="local-llm-uncensored.html">⑦</a>にも書きました。</p>
+      </div>
+
+      <section class="item-card">
+        <h3>GGUFの中に入っているもの</h3>
+        <p class="item-point">チャットテンプレートは入る。ライセンスの本文は入らない{{ggufspec}}</p>
+        <p>GGUFの仕様では、モデルを読み込むのに要る情報をすべて1つのファイルに入れることを目標にしています{{ggufspec}}。会話の書式（チャットテンプレート）も中に入ります。一方、ライセンスの欄にはライセンスの名前しか書けません{{ggufspec}}。</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>Hugging Faceの画面で、GGUFの中の設定と重みの一覧が見られる{{hfgguf}}</li>
+            <li>大きいファイルは「00001-of-00003」のように分けて配られる{{ggufspec}}</li>
+            <li>画像を読むモデルは、mmprojというファイルも別に要る{{mm}}</li>
+            <li>どの元モデルから作ったかは、カードのbase_modelの欄で分かる{{hfcards}}</li>
+          </ul>
+        </details>
+      </section>
+
+      <div class="table-wrap">
+        <table>
+          <caption>主なツールがモデルを保存する場所（初期設定）</caption>
+          <thead>
+            <tr>
+              <th scope="col">ツール</th>
+              <th scope="col">場所</th>
+              <th scope="col">変え方</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Ollama</th><td>Windowsは C:\Users\%username%\.ollama\models、Macは ~/.ollama/models、Linuxは /usr/share/ollama/.ollama/models</td><td>環境変数OLLAMA_MODELS{{ollfaq}}</td></tr>
+            <tr><th scope="row">LM Studio</th><td>~/.lmstudio/models/（公開元／モデル名／ファイル）</td><td>アプリの「My Models」から{{lmsimport}}{{lmsdl}}</td></tr>
+            <tr><th scope="row">Hugging FaceのCLI</th><td>~/.cache/huggingface/hub/ などのキャッシュ</td><td>環境変数HF_HOME、または--local-dir{{hfcli}}</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>Ollamaのフォルダの中は、ファイル名が「sha256-」で始まる記号の列になっていて、どれがどのモデルか見ただけでは分かりません。この作りは、利用者向けの説明書きではなく、ソースコードで確かめました{{ollsrc}}。</p>
+
+      <h2 id="sec-4">入手と確認のしかた</h2>
+
+      <p>Hugging Faceからまとめて落とすなら、公式のコマンド「hf」が便利です。2025年7月に「huggingface-cli」から名前が変わり、古い名前は警告つきで動きます{{hfcliblog}}。私なら、次の順で入手と確認をします。</p>
+
+      <ol class="timeline">
+        <li><span class="timeline-day">1</span><p class="timeline-title">必要ならログインする</p><p class="timeline-note">条件に同意が要るモデルは、hf auth loginで読み取り用のトークンを使う{{gated}}{{tokens}}</p></li>
+        <li><span class="timeline-day">2</span><p class="timeline-title">大きさを見て、要るファイルだけ選ぶ</p><p class="timeline-note">--dry-runで大きさを見て、--includeで形式を絞る{{hfcli}}</p></li>
+        <li><span class="timeline-day">3</span><p class="timeline-title">版を固定して落とす</p><p class="timeline-note">--revisionに、40桁のコミットハッシュを全部書く{{hfdl}}</p></li>
+        <li><span class="timeline-day">4</span><p class="timeline-title">中身を照合する</p><p class="timeline-note">hf cache verifyで、Hubのチェックサムと比べる{{hfcli}}</p></li>
+        <li><span class="timeline-day">5</span><p class="timeline-title">版の番号とSHA256を控える</p><p class="timeline-note">Hubは大きいファイルごとにSHA256を持っている{{hflfs}}{{apigptoss}}</p></li>
+      </ol>
+
+      <section class="item-card">
+        <h3>版の固定と照合</h3>
+        <p class="item-point">コミットハッシュは7桁でなく、40桁を全部使う{{hfdl}}</p>
+        <p>Hugging Faceのリポジトリは、あとから中身が差し替わることがあります。版を固定するには、ブランチ名ではなくコミットハッシュを指定します。その場合は、短い7桁ではなく、全部の桁が必要です{{hfdl}}。落としたあとは、hf cache verifyで、手元のファイルがHubのチェックサムと合うかを確かめられます。合わなければ一覧が出て、エラーで終わります{{hfcli}}。</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>キャッシュでなく、--local-dirで落としたフォルダも照合できる{{hfcli}}</li>
+            <li>gpt-oss-20bも、公開の約3週間後にリポジトリが更新されていた{{apigptossinfo}}</li>
+            <li>大きいファイルは、SHA256と大きさを書いた目印で管理されている{{hflfs}}</li>
+            <li>Hubの保存の仕組みは、2025年からXetという方式に移った{{hfxet}}</li>
+            <li>古いクライアントも、互換の仕組みでそのまま使える{{hfxet}}{{hflfs}}</li>
+          </ul>
+        </details>
+      </section>
+
+      <div class="note">
+        <p class="box-title">名前が違っても、中身が同じことがある</p>
+        <p>ggml-orgのQwen4-35B-A3B-GGUFでは、「Q4_K」と「Q4_K_M」のファイルのSHA256が完全に同じでした{{apiqwen4}}。同じファイルを2つの名前で置いているということです。SHA256を控えておくと、こうした重複に気づけますし、別の場所から落とし直したときに同じものかも確かめられます。</p>
+      </div>
+
+      <section class="item-card">
+        <h3>条件に同意が要るモデル</h3>
+        <p class="item-point">作者はいつでも、予告なしに利用を止められる{{gated}}</p>
+        <p>一部のモデルは、ブラウザーで条件に同意しないと落とせません。同意するとき、ユーザー名とメールアドレスが作者に共有されます。Hugging Faceの説明には、作者は予告なしにいつでも利用を止められる、と書かれています{{gated}}。</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>承認は、自動のものと、作者が手で行うものがある{{gated}}</li>
+            <li>申し込みはブラウザーからだけ。コマンドからはできない{{gated}}</li>
+            <li>トークンは用途ごとに作り、読むだけなら「read」で足りる{{tokens}}</li>
+            <li>1年使わないトークンは、自動で無効になる{{tokens}}</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>Ollamaで入れたモデル</h3>
+        <p class="item-point">取り出すコマンドは、公式の一覧に見当たらない{{ollcli}}</p>
+        <p>ollama pullで同じタグをもう一度落とすと、足りないファイルだけを取りに行きます{{ollpull}}。逆に、入れたモデルを1つのファイルとして書き出す命令は、公式のコマンドの一覧にありませんでした{{ollcli}}。</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>設定は、ollama show --modelfileで表示できる{{ollmf}}</li>
+            <li>Modelfileに「FROM ファイルのパス」と書けば、GGUFを取り込める{{ollimport}}</li>
+            <li>取り込むとき、Ollamaは量子化をし直さない{{ollimport}}</li>
+            <li>なので、元のGGUFを自分で残しておくのが確実だと思う</li>
+          </ul>
+        </details>
+      </section>
+
+      <h2 id="sec-5">配布が終わるリスク</h2>
+
+      <p>重みが公開されたモデルでも、ずっと同じ場所で落とせるとは限りません。公開元が取り下げる、Hugging Faceが消す、条件が変わる、といった例を調べました。</p>
+
+      <ol class="timeline">
+        <li><span class="timeline-day">2024年4月</span><p class="timeline-title">MicrosoftのWizardLM-2が、公開から1日たたずに取り下げ</p><p class="timeline-note">有害さのテストを忘れたのが理由。ほかの人が落として上げ直した{{tcwizard}}{{m404}}</p></li>
+        <li><span class="timeline-day">2024年12月</span><p class="timeline-title">Hugging Faceが保存容量の方針を変更</p><p class="timeline-note">非公開は無料で100GBまで。公開分も今の説明書きでは「Best-effort」{{julien}}{{hfstorage}}</p></li>
+        <li><span class="timeline-day">2026年4月</span><p class="timeline-title">Gemma 4がApache 2.0で公開</p><p class="timeline-note">条件が緩くなる方向の変更。Gemma 3までは独自の利用規約{{gemma4apache}}{{gemmaterms}}</p></li>
+        <li><span class="timeline-day">2026年10月</span><p class="timeline-title">Hugging Faceが、攻撃向けに改造したGLM-5.3を削除</p><p class="timeline-note">同じ作者のほかのモデルは残っていた{{transformer}}</p></li>
+      </ol>
+
+      <section class="item-card">
+        <h3>取り下げられても、使っていた人は困る</h3>
+        <p class="item-point">WizardLM系は、月に10万回以上落とされていた{{tcwizard}}</p>
+        <p>TechCrunchによると、WizardLM-2を取り下げたとき、同じチームのほかのモデルも消え、多くのプロジェクトが動かなくなったとHugging FaceのCEOが話していました{{tcwizard}}。これらのモデルは、合わせて月に<strong>10万回以上</strong>落とされていたそうです{{tcwizard}}。</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>Microsoftの説明は、公開の手順のうち有害さのテストが抜けていた{{tcwizard}}</li>
+            <li>404 Mediaは、公開の数時間後に消えたと報じた{{m404}}</li>
+            <li>そのあいだに落とした人が、別の場所に上げ直していた{{m404}}</li>
+            <li>画像生成のStable Diffusion 1.5も、元のページは消えている{{sd15}}</li>
+            <li>いまは別の団体が、保存用に上げ直した版を置いている{{sd15}}</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>規約で止められる場合</h3>
+        <p class="item-point">Gemma 3までの規約には、遠隔での利用の制限まで書かれている{{gemmaterms}}</p>
+        <p>Gemma 3までが使う「Gemma Terms of Use」には、Googleが利用を（遠隔でもそれ以外でも）制限する権利を持つ、という一文があります{{gemmaterms}}。Hugging Faceのコンテンツの方針でも、内容によっては公開を止めたり消したりすると書かれています{{hfpolicy}}。</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>Gemma 4は、この規約ではなくApache 2.0{{gemmaterms}}{{gemma4apache}}</li>
+            <li>Hugging Faceの方針は、2025年4月10日から適用{{hfpolicy}}</li>
+            <li>Ollamaのクラウドのモデルは、古いものから引退する{{ollcloud}}</li>
+            <li>クラウドの引退は、手元のモデルには影響しないと書かれている{{ollcloud}}</li>
+          </ul>
+        </details>
+      </section>
+
+      <p>私なら、次のようなモデルは手元に残しておきます。仕事や趣味の道具として使い続けているもの、条件に同意して落としたもの、制限を外すなど改造された版（<a href="local-llm-uncensored.html">⑦</a>）、そして自分で試して答えの質に満足した特定の量子化版です。同じ名前の量子化版でも、作り直されると中身が変わることがあるからです。</p>
+
+      <h2 id="sec-6">バックアップ：何をどう残すか</h2>
+
+      <p>モデルのバックアップは、重みのファイルだけでは足りません。あとで同じように動かせて、どの版かを確かめられて、使ってよい条件が分かる、という3つがそろうように残します。実際のリポジトリのファイルの一覧を見て、残すものを並べました。</p>
+
+      <div class="table-wrap">
+        <table>
+          <caption>モデルと一緒に残すもの（私の整理）</caption>
+          <thead>
+            <tr>
+              <th scope="col">残すもの</th>
+              <th scope="col">理由</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">重みのファイル</th><td>分けて配られたファイルは全部。画像を読むならmmprojも{{ggufspec}}{{mm}}</td></tr>
+            <tr><th scope="row">LICENSE</th><td>GGUFにはライセンスの名前しか入らない{{ggufspec}}</td></tr>
+            <tr><th scope="row">README（モデルカード）</th><td>用途、制限、元のモデルが書いてある{{hfcards}}</td></tr>
+            <tr><th scope="row">設定とトークナイザー</th><td>safetensorsの場合。config.json、tokenizer.json、chat_template.jinjaなど{{apigptoss}}</td></tr>
+            <tr><th scope="row">リポジトリ名とコミットハッシュ</th><td>同じ版を探し直したり、照合したりできる{{hfdl}}</td></tr>
+            <tr><th scope="row">ファイルごとのSHA256</th><td>壊れていないかを、あとで確かめられる{{hflfs}}</td></tr>
+            <tr><th scope="row">Modelfile（Ollama）</th><td>ollama show --modelfileで書き出した設定{{ollmf}}</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <figure class="bar-chart">
+        <figcaption class="chart-title">残すときのファイルの大きさの例 <span class="chart-sub">（GB。Hugging FaceのAPIの値から私が合計）</span>{{apigemma}}{{apigptoss}}{{apiqwen4}}</figcaption>
+        <div role="img" aria-label="残すときのファイルの大きさの例（GB、Hugging FaceのAPIの値から合計）。Gemma 4 E4BのQ4_0 4.6、gpt-oss-20bの重み13.8、Gemma 4 E4BのBF16 15.1、Qwen4-35B-A3BのQ4_K_M 32.9、gpt-oss-20bのリポジトリ全体41.4、Qwen4-35B-A3BのQ8_0 49.0">
+          <div class="bar-row"><span class="bar-label">Gemma 4 E4B（Q4_0）</span><span class="bar-track"><span class="bar" style="width:9%"></span></span><span class="bar-value">4.6</span></div>
+          <div class="bar-row"><span class="bar-label">gpt-oss-20bの重み</span><span class="bar-track"><span class="bar" style="width:27%"></span></span><span class="bar-value">13.8</span></div>
+          <div class="bar-row"><span class="bar-label">Gemma 4 E4B（BF16）</span><span class="bar-track"><span class="bar" style="width:29%"></span></span><span class="bar-value">15.1</span></div>
+          <div class="bar-row"><span class="bar-label">Qwen4-35B-A3B（Q4_K_M）</span><span class="bar-track"><span class="bar" style="width:63%"></span></span><span class="bar-value">32.9</span></div>
+          <div class="bar-row is-key"><span class="bar-label">gpt-oss-20bの全部</span><span class="bar-track"><span class="bar" style="width:80%"></span></span><span class="bar-value">41.4</span></div>
+          <div class="bar-row"><span class="bar-label">Qwen4-35B-A3B（Q8_0）</span><span class="bar-track"><span class="bar" style="width:94%"></span></span><span class="bar-value">49.0</span></div>
+        </div>
+      </figure>
+
+      <p>gpt-oss-20bのリポジトリには、使う重み（約13.8GB）のほかに別の形式のフォルダもあり、全部落とすと約41.4GBと<strong>3倍</strong>になります{{apigptoss}}。残す前に、--includeで要るファイルだけに絞ると、置き場所の節約になります{{hfcli}}。</p>
+
+      <section class="item-card">
+        <h3>3つ・2種類・1つは別の場所</h3>
+        <p class="item-point">IPAの「321ルール」が、バックアップの考え方の基本{{ipa}}</p>
+        <p>IPA（情報処理推進機構）は、大事なデータのバックアップに「321ルール」を勧めています。データを<strong>3つ</strong>持ち、2種類の違う媒体に分け、そのうち1つは別の場所に置く、という方法です{{ipa}}。総務省のサイトも、何が起きてもどれか1つは残るようにする考え方が大事だと書いています{{soumu1}}。</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>IPAのこの説明は、会社などの管理者向けの節にある{{ipa}}</li>
+            <li>総務省は、バックアップ先をネットから切り離せるようにと書いている{{soumu1}}</li>
+            <li>ふだんから、戻す練習をしておくのも勧めている{{soumu1}}</li>
+            <li>外付けHDDは速く、容量を選べるのが良い点だという{{soumu2}}</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>SSDだけに頼らない</h3>
+        <p class="item-point">規格では、電源を切ったSSDの保持は30℃で1年{{seagate}}</p>
+        <p>SSDには、電源を切ったままデータを保つ期間に、規格の最低の基準があります。JEDECの基準をSeagateが載せた資料では、パソコン向けのSSDは30℃で<strong>1年</strong>でした{{seagate}}。これは書き込みの寿命まで使い切った状態での基準で、新しいSSDならふつうはもっと長く持つはずです。ただ、メーカーが保証する値ではありません。</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>サーバー向けのSSDの基準は、40℃で3か月{{seagate}}</li>
+            <li>JEDECの規格書そのものは、登録が要り読めなかった</li>
+            <li>HDDも壊れる。Backblazeの2026年1〜3月の年間の故障率は1.24%{{backblaze}}</li>
+            <li>この値は、データセンターで動かし続けた場合のもの{{backblaze}}</li>
+          </ul>
+        </details>
+      </section>
+
+      <p>私なら、よく使うモデルはパソコンの中のSSDに、残しておきたいモデルは外付けのHDDにコピーし、もう1つ別の媒体か場所にも置きます。モデルは大きいので、全部を3つずつ持つのは大変です。消えたら困るものから順に残すのが現実的だと思います。年に1回くらいは、hf cache verifyやSHA256で中身を確かめると安心です。</p>
+
+      <h2 id="sec-7">ライセンスと自分用のコピー</h2>
+
+      <p>自分で使うためにコピーを残すことと、人に配ることとでは、ライセンスの条件が違います。主なライセンスの本文を読みました。法律の判断ではなく、私が読んだ範囲のまとめです。</p>
+
+      <div class="table-wrap">
+        <table>
+          <caption>主なライセンスの、コピーと配布の条件</caption>
+          <thead>
+            <tr>
+              <th scope="col">ライセンス</th>
+              <th scope="col">コピー</th>
+              <th scope="col">人に配るとき</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Apache 2.0（Gemma 4、Qwen4など）</th><td>複製・改変・配布を認めている{{apache}}</td><td>ライセンスの写しを渡す。変えたファイルに表示。NOTICEを残す{{apache}}</td></tr>
+            <tr><th scope="row">Llama 4 Community License</th><td>使用・複製・配布・改変を認めている{{llama4lic}}</td><td>写しを渡し、「Built with Llama」を表示。派生モデルの名前は「Llama」で始める{{llama4lic}}</td></tr>
+            <tr><th scope="row">Gemma Terms of Use（Gemma 3まで）</th><td>規約に従う範囲で使える{{gemmaterms}}</td><td>規約の写しを渡し、決まった通知文を付ける{{gemmaterms}}</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>読んだ範囲では、自分用にコピーを持つことは、どのライセンスでも「複製」の許可に入るように見えます。条件が付くのは、人に渡すときです。Hugging Faceでは、独自のライセンス（other）のモデルにはLICENSEファイルを置くことになっているので{{hflicenses}}、それも一緒に残しておくと、あとで条件を読み直せます。ライセンスの種類ごとのモデルの一覧は、<a href="local-llm-models-2026.html">⑥</a>にあります。</p>
+
+      <h2 id="sec-8">評価（ベンチマーク）の読み方</h2>
+
+      <p>モデルの紹介には、いろいろなベンチマーク（評価の問題集）の点数が並びます。名前だけでは何を測っているのか分かりにくいので、よく見るものを調べました。</p>
+
+      <div class="table-wrap">
+        <table>
+          <caption>よく見るベンチマーク</caption>
+          <thead>
+            <tr>
+              <th scope="col">名前</th>
+              <th scope="col">測るもの</th>
+              <th scope="col">メモ</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">MMLU-Pro</th><td>14分野の知識と推論。約1万2千問、選択肢は10個</td><td>MMLUより16〜33%点が下がる難しさ{{mmlupro}}</td></tr>
+            <tr><th scope="row">GPQA Diamond</th><td>生物・物理・化学の大学院レベル。198問</td><td>専門家でも正答率65%、検索できる非専門家は34%（元の448問）{{gpqa}}</td></tr>
+            <tr><th scope="row">Humanity's Last Exam</th><td>幅広い分野の最難関の問題。2,500問</td><td>MMLUで90%を超えるモデルが出て作られた{{hle}}</td></tr>
+            <tr><th scope="row">SWE-bench系</th><td>実際のGitHubの課題を直すプログラミング</td><td>Verifiedは500問。OpenAIは2026年2月に使うのをやめた{{swev}}{{swestop}}</td></tr>
+            <tr><th scope="row">Terminal-Bench</th><td>コマンドラインでの作業</td><td>2.0は89問。サイトの最新は4.1{{tbench}}{{tbenchsite}}</td></tr>
+            <tr><th scope="row">IFEval</th><td>「400語以上で書く」のような指示を守れるか</td><td>25種類、約500の問い{{ifeval}}</td></tr>
+            <tr><th scope="row">LiveCodeBench</th><td>競技プログラミングの新しい問題</td><td>新しい問題を足し続け、学習済みの問題を避ける{{lcb}}</td></tr>
+            <tr><th scope="row">Arena</th><td>人が2つの答えを比べて投票</td><td>元はChatbot Arena、LMArena{{arena}}{{arenaabout}}</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <section class="item-card">
+        <h3>点数をそのまま信じにくい理由</h3>
+        <p class="item-point">問題が学習データに混ざると、点数が実力より高く出る{{gsm1k}}{{swestop}}</p>
+        <p>テストの問題や答えが学習データに入ってしまうことを「汚染」といいます。算数の問題集GSM8kとそっくりな新しい問題を作って解かせた研究では、正答率が最大8%下がり、いくつかのモデルの系列で問題集への過学習が見られたそうです{{gsm1k}}。ただ、最先端のモデルの多くには、その兆候はほとんどなかったと書かれています{{gsm1k}}。</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>OpenAIは2026年2月、汚染を理由にSWE-bench Verifiedを外した{{swestop}}</li>
+            <li>代わりに勧めたSWE-bench Proも、7月に約30%の課題が壊れていると撤回{{codeeval}}</li>
+            <li>Metaは、Llama 4の公開前にArenaで27の非公開版を試していた{{illusion}}</li>
+            <li>Arenaで上位だったのは会話向けに調整した実験版で、配布版は下位だった{{tcmaverick}}</li>
+          </ul>
+        </details>
+      </section>
+
+      <p>私なら、点数は「自分の使い方に近い問題集」だけを見て、候補を2〜3個に絞るのに使います。そのあとは、自分が実際に頼みたい質問を10個ほど用意して、同じ量子化の版で比べるのがいちばん確かだと思います。公開元が出す点数は、量子化していない版で測っていることが多いと思うからです。</p>
+
+      <div class="note">
+        <p class="box-title">調べきれなかったこと</p>
+        <ul>
+          <li>「A3B」のAがactive（使う量）を表す、という決まりを書いた公式の文書は見つかりませんでした。カードの書き方から読み取れるだけです。</li>
+          <li>Q4_K_MのK・S・M・Lや、Unslothの「UD」が何の略かを、1文で定義した公式の文書も見つかりませんでした。</li>
+          <li>Ollamaのフォルダの作りは、利用者向けの説明書きではなくソースコードで確かめたもので、新しい版で変わっていないかは確かめていません。</li>
+          <li>Stable Diffusion 1.5の元のページがいつ、なぜ消えたのかは、公式の発表が見つかりませんでした。</li>
+          <li>HDDを電源につながずに長く保管するときの、メーカーの公式の目安は見つかりませんでした。</li>
+          <li>公開元の点数が量子化していない版で測ったものかは、モデルごとに書き方が違い、すべては確かめていません。</li>
+        </ul>
+      </div>

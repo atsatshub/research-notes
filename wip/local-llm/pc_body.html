@@ -5,7 +5,7 @@
           <li>会話の分は別に要る。Qwen3-8Bは32Kトークンで約4.8GB{{nvinf}}{{qwen3cfg}}</li>
           <li>生成の速さはメモリの帯域しだい。GPUはメインメモリの5〜20倍{{databricks}}{{i14900k}}{{nvcompare}}</li>
           <li>MoEは全部をメモリに置くが、1トークンで読むのは一部だけ{{gemma4}}{{rocm}}</li>
-          <li>メモリは値上がりが続き、DDR5は1年3か月で約6.6倍になった{{akiba0925}}{{akiba1210}}</li>
+          <li>DDR5-5600の16GB×2枚は、1年3か月で約6.6倍に値上がりした{{akiba0925}}{{akiba1210}}</li>
         </ul>
       </section>
 
@@ -30,7 +30,7 @@
 
       <p>ローカルLLMのためにパソコンを選ぶとき、最初に迷うのは「メモリはいくつ要るのか」と「どのくらいの速さで動くのか」の2つだと思います。カタログにはVRAMの量やメモリの規格が並んでいますが、それがモデルの大きさとどう結びつくのかまでは書いてありません。</p>
 
-      <p>そこで、モデルの公式の表、ツールの説明書き、部品の仕様を読み、必要なメモリと速さの見積もり方を調べました。出典のない数字は私の計算で、式を添えています。モデルそのものの選び方は<a href="local-llm-models-2026.html">⑥モデル一覧</a>、大きなMoEをGPU・メインメモリ・SSDに分けて置くソフトは<a href="local-llm-strata.html">④Strata</a>にまとめました。</p>
+      <p>そこで、モデルの公式の表、ツールの説明書き、部品の仕様を読み、必要なメモリと速さの見積もり方を調べました。出典のない数字は私の計算で、式を添えています。モデルそのものの選び方は<a href="local-llm-models-2026.html">⑥モデル一覧</a>、大きなMoEをGPU・メインメモリ・SSDに分けて置くソフトは<a href="local-llm-strata.html">④Strata</a>にあります。</p>
 
       <figure class="photo">
         <img src="images/local-llm-pc/ddr5-memory.jpg" width="1200" height="670" loading="lazy" alt="灰色の台の上に、緑色の細長いメモリの基板が上下に2枚並んでいる。上の基板には白いラベルが貼られ、下の基板には黒いチップが8個並ぶ">
@@ -48,7 +48,7 @@
 
       <section class="item-card">
         <h3>「4bit」の量子化も、実際は4ビットより多い</h3>
-        <p class="item-point">よく使われるQ4_K_Mは、1個あたり約4.9ビット{{quant}}</p>
+        <p class="item-point">よく使われるQ4_K_Mは、1個あたり<strong>約4.9ビット</strong>{{quant}}</p>
         <p>量子化は、重みを少ないビット数に詰め直して、ファイルとメモリを小さくする方法です。llama.cppの説明書きには、Llama 3.1 8Bを形式ごとに変換したときの、1個あたりのビット数とファイルの大きさの表があります{{quant}}。形式の見分け方は、シリーズの⑤で扱います。</p>
         <details class="item-more">
           <summary>くわしく</summary>
@@ -99,7 +99,7 @@
         </table>
       </div>
 
-      <p>8Bの4.9GBや70Bの42.8GBは、llama.cppの説明書きの値（4.9GB・43.1GB）とほぼ同じでした{{quant}}。ただ、モデルの作りによっては、名前の数字よりずっと大きくなります。たとえばQwen4-35B-A3Bは、本体のほかに約200億の部分を持ち、重み全体では568億あります。UD-Q4_K_Mのファイルは32.8GiBです{{pcwengines}}。</p>
+      <p>8Bの4.9GBや70Bの42.8GBは、llama.cppの説明書きの値（4.9GB・43.1GB）とほぼ同じでした{{quant}}。ただ、モデルの作りによっては、名前の数字よりずっと大きくなります。たとえばQwen4-35B-A3Bは、本体のほかに約200億のn-gramの表と約20億のMTPの部分を持ち、重み全体では568億あります。UD-Q4_K_Mのファイルは32.8GiBです{{pcwengines}}。</p>
 
       <section class="item-card">
         <h3>公式の表は重みの分だけ</h3>
@@ -134,9 +134,9 @@
 
       <h2 id="sec-2">会話の長さで増える分（KVキャッシュ）</h2>
 
-      <p>モデルは文章をトークン（語を細かく区切った単位）に分けて扱い、それまでのトークンの計算結果をメモリに置いておきます。これをKVキャッシュといい、会話（コンテキスト）が長いほど大きくなります{{nvinf}}{{hfopt}}。Hugging Faceの説明では、入力が1,024トークンより短いうちは、メモリのほとんどを重みが占めます{{hfopt}}。長い資料を読ませたり、プログラムを書かせたりすると、この分が効いてきます。</p>
+      <p>モデルは文章をトークン（語を細かく区切った単位）に分けて扱い、それまでのトークンの計算結果をメモリに置いておきます。これをKVキャッシュといい、会話（コンテキスト）が長いほど大きくなる仕組みです{{nvinf}}{{hfopt}}。Hugging Faceの説明では、入力が1,024トークンより短いうちは、メモリのほとんどを重みが占めます{{hfopt}}。長い資料を読ませたり、プログラムを書かせたりすると、この分が効いてきます。</p>
 
-      <p>NVIDIAの説明にある式は、1トークンあたり「2×層の数×（ヘッドの数×ヘッドの次元）×1個のバイト数」です。Llama 2 7Bを16ビットで4,096トークン使うと約2GBになる、という例も載っています{{nvinf}}。最近のモデルは、KとVを複数のヘッドで共有する作り（GQAなど）で、この量を減らしています{{hfopt}}。そこで、公開されている設定ファイル（config.json）の値を式に入れて、今のモデルで計算してみました。</p>
+      <p>NVIDIAの説明にある式は、1トークンあたり「2×層の数×（ヘッドの数×ヘッドの次元）×1個のバイト数」です。Llama 2 7Bを16ビットで4,096トークン使うと約2GBになる、という例も載っています{{nvinf}}。Qwen3-8Bのように、KとVのヘッドを問いのヘッドより少なくして（GQAなど）、この量を減らしたモデルもあります{{hfopt}}{{qwen3cfg}}。そこで、公開されている設定ファイル（config.json）の値を式に入れて、今のモデルで計算してみました。</p>
 
       <div class="table-wrap">
         <table>
@@ -166,13 +166,13 @@
         </div>
       </figure>
 
-      <p>Qwen3-8Bの設定は、36層、KVのヘッドが8つ、ヘッドの次元が128で、長さの上限は40,960トークンです{{qwen3cfg}}。1トークンあたり2×36×8×128×2バイトで147,456バイトになり、32,768トークンでは約4.8GBです。8BのQ4_K_Mの重み（約4.9GB）とほぼ同じ量で{{quant}}、長い会話ではメモリが倍近く要ることになります。</p>
+      <p>Qwen3-8Bの設定は、36層、KVのヘッドが8つ、ヘッドの次元が128で、長さの上限は40,960トークンです{{qwen3cfg}}。1トークンあたり2×36×8×128×2バイトで147,456バイトになり、32,768トークンでは<strong>約4.8GB</strong>です。8BのQ4_K_Mの重み（約4.9GB）とほぼ同じ量で{{quant}}、長い会話ではメモリが倍近く要ることになります。</p>
 
       <p>gpt-oss-20bは、24層のうち半分が直近の128トークンだけを見る作りです{{gptosscfg}}。長さに比例して増えるのは残りの12層だけなので、1トークンあたり24,576バイト、上限の131,072トークンでも約3.2GBで収まります。同じ「長い会話」でも、モデルの作りで要るメモリはかなり違います。</p>
 
       <section class="item-card">
         <h3>Ollamaの会話の長さの初期値</h3>
-        <p class="item-point">VRAMが24GiB未満なら、初期値は4kトークン{{ollctx}}</p>
+        <p class="item-point">VRAMが24GiB未満なら、初期値は<strong>4k</strong>トークン{{ollctx}}</p>
         <p>Ollamaは、VRAMの量で会話の長さの初期値を変えます。ウェブ検索やエージェント、プログラムを書く道具に使うなら、64,000トークン以上にするよう勧めています{{ollctx}}。</p>
         <details class="item-more">
           <summary>くわしく</summary>
@@ -181,7 +181,7 @@
             <li>長くするほど、要るメモリも増えると書かれている{{ollctx}}</li>
             <li>アプリの設定か、環境変数OLLAMA_CONTEXT_LENGTHで変えられる{{ollctx}}</li>
             <li>ただ、FAQは4096、Modelfileの表は2048と、ページで書き方が違う{{ollfaq}}{{ollmf}}</li>
-            <li>llama.cppのサーバーは、初期値ではモデルが持つ長さを使う{{llserver}}</li>
+            <li>llama.cppは初期値でモデルの長さを使い、入らなければ縮める{{llserver}}</li>
           </ul>
         </details>
       </section>
@@ -195,16 +195,16 @@
           <ul>
             <li>精度の低下は、q8_0が「ごく小さい」、q4_0が「小〜中程度」{{ollfaq}}</li>
             <li>OllamaではOLLAMA_KV_CACHE_TYPEで選ぶ。初期値はf16{{ollfaq}}</li>
-            <li>Flash Attentionは、OLLAMA_FLASH_ATTENTION=1で有効になる{{ollfaq}}</li>
+            <li>Flash Attentionは、使える環境なら自動で有効になる{{ollfaq}}</li>
             <li>llama.cppでは、-ctkと-ctvでKVキャッシュの型を選ぶ{{llserver}}</li>
-            <li>Qwen3-8Bの32Kトークンなら、q8_0で約2.4GBになる計算</li>
+            <li>Qwen3-8Bの32Kトークンなら、q8_0で約2.6GBになる計算</li>
           </ul>
         </details>
       </section>
 
       <h2 id="sec-3">速さはメモリの帯域で決まる</h2>
 
-      <p>答えを1トークンずつ作る段階では、そのたびに重みをメモリから読み出します。NVIDIAはこの段階を「memory-bound（メモリの速さで決まる処理）」と説明しています{{nvinf}}。Databricksも、トークンを作る速さは、計算の性能より、メモリの帯域（1秒に読み書きできる量）のほうがよく言い当てると書いています{{databricks}}。</p>
+      <p>答えを1トークンずつ作る段階では、そのたびに重みをメモリから読み出します。NVIDIAはこの段階を「memory-bound（メモリの速さで決まる処理）」と説明しています{{nvinf}}。Databricksも、トークンを作る速さを言い当てるには、計算の性能よりメモリの帯域（1秒に読み書きできる量）を見るほうがいい、という立場です{{databricks}}。</p>
 
       <p>Databricksの例では、16ビットの7Bのモデルが1トークンを14ミリ秒で作るとき、14GBを14ミリ秒で動かしていて、毎秒1TBの帯域を使っている計算になります{{databricks}}。ここから、速さの上限はおおよそ次の式で見積もれます。この式をそのまま書いた一次の資料は見つからなかったので、NVIDIAとDatabricksの説明からの私の整理です。</p>
 
@@ -229,7 +229,7 @@
         </div>
       </figure>
 
-      <p>メインメモリは、2枚1組（デュアルチャネル）でも100GB/秒に届きません。Intelの仕様では、DDR5-5600の2チャネルで89.6GB/秒でした{{i14900k}}。これは5600×8バイト×2で出る値で、同じ計算をするとDDR4-3200は51.2GB/秒です。GPUのメモリは、RTX 5060 Tiで448GB/秒、RTX 5090で1,792GB/秒あり{{nvcompare}}、メインメモリの5〜20倍になります。</p>
+      <p>メインメモリは、2枚1組（デュアルチャネル）でも100GB/秒前後です。Intelの仕様では、DDR5-5600の2チャネルで89.6GB/秒でした{{i14900k}}。これは5600×8バイト×2で出る値で、同じ計算をするとDDR4-3200は51.2GB/秒、DDR5-6400（Core Ultra 9 285Kが対応）は102.4GB/秒です{{i285k}}。GPUのメモリは、RTX 5060 Tiで448GB/秒、RTX 5090で1,792GB/秒あり{{nvcompare}}、メインメモリの<strong>5〜20倍</strong>になります。</p>
 
       <div class="table-wrap">
         <table>
@@ -247,12 +247,12 @@
             <tr><th scope="row">Apple M6（24GB以上）</th><td>170{{macmini}}</td><td>約35</td></tr>
             <tr><th scope="row">DGX Spark</th><td>273{{dgx}}</td><td>約56</td></tr>
             <tr><th scope="row">RTX 5060 Ti</th><td>448{{nvcompare}}</td><td>約91</td></tr>
-            <tr><th scope="row">RTX 5090</th><td>1,792{{nvcompare}}</td><td>約370</td></tr>
+            <tr><th scope="row">RTX 5090</th><td>1,792{{nvcompare}}</td><td>約366</td></tr>
           </tbody>
         </table>
       </div>
 
-      <p>実際の速さは、この上限より遅くなります。llama.cppの作者が始めたGitHubの議論には、AppleのM1〜M4での測定がまとめてあります。16ビットのLLaMA 7B（約13.5GB）は、帯域800GB/秒のM2 Ultraで41.02トークン/秒でした{{apple4167}}。上限は800÷13.5で約59なので、その7割ほどです。同じM2 Ultraで4ビット（Q4_0）にすると94.27トークン/秒になり{{apple4167}}、読む量を減らすと速くなることがここでも分かります。</p>
+      <p>実際の速さは、この上限より遅くなります。llama.cppの作者が始めたGitHubの議論には、AppleのM1〜M4での測定がまとめてあります。16ビットのLLaMA 7B（12.55GiB、約13.5GB）は、帯域800GB/秒のM2 Ultra（GPU 76コア）で41.02トークン/秒でした{{apple4167}}。上限は800÷13.5で約59なので、その7割ほどです。同じM2 Ultraで4ビット（Q4_0）にすると94.27トークン/秒になり{{apple4167}}、読む量を減らすと速くなることがここでも分かります。</p>
 
       <section class="item-card">
         <h3>容量と帯域は別に見る</h3>
@@ -275,14 +275,14 @@
 
       <div class="table-wrap">
         <table>
-          <caption>主なデスクトップ用GPU（電力はボードの消費電力。推奨の電源はNVIDIAとIntelの値）</caption>
+          <caption>主なデスクトップ用GPU（電力はボードの消費電力。必要な電源はNVIDIAとIntelの値で、Intelは最小の容量）</caption>
           <thead>
             <tr>
               <th scope="col">GPU</th>
               <th scope="col">VRAM</th>
               <th scope="col">帯域（GB/秒）</th>
               <th scope="col">電力（W）</th>
-              <th scope="col">推奨の電源（W）</th>
+              <th scope="col">必要な電源（W）</th>
             </tr>
           </thead>
           <tbody>
@@ -291,7 +291,7 @@
             <tr><th scope="row">RTX 5070 Ti</th><td>16GB</td><td>896</td><td>300</td><td>750{{nv5070}}{{nvcompare}}</td></tr>
             <tr><th scope="row">RTX 5070</th><td>12GB</td><td>672</td><td>250</td><td>650{{nv5070}}{{nvcompare}}</td></tr>
             <tr><th scope="row">RTX 5060 Ti</th><td>16GB／8GB</td><td>448</td><td>180</td><td>600{{nv5060}}{{nvcompare}}</td></tr>
-            <tr><th scope="row">RTX 4090（前の世代）</th><td>24GB</td><td>1,008</td><td>450</td><td>—{{nvwp}}</td></tr>
+            <tr><th scope="row">RTX 4090（前の世代）</th><td>24GB</td><td>1,008</td><td>450</td><td>850{{nvcompare}}{{nvwp}}</td></tr>
             <tr><th scope="row">RTX 3090（前の前の世代）</th><td>24GB</td><td>936</td><td>350</td><td>750{{nv3090}}{{nvwp}}</td></tr>
             <tr><th scope="row">Radeon RX 9070 XT</th><td>16GB</td><td>640</td><td>304</td><td>—{{pcwradeon}}</td></tr>
             <tr><th scope="row">Radeon RX 9060 XT</th><td>16GB／8GB</td><td>320</td><td>160（16GB）</td><td>—{{pcwradeon}}</td></tr>
@@ -306,13 +306,13 @@
       <section class="item-card">
         <h3>前の世代の24GBのカード</h3>
         <p class="item-point">RTX 3090・4090は24GBで、帯域も今の上位並み{{nvwp}}</p>
-        <p>30B級のモデルを4bitで丸ごと置くには、24GB前後が要ります。Ollamaは、Muse Glimmer 1.5（30B）の4bitについて、24GBのGPUか32GBのMacで動くと案内しています{{mg15ollama}}。</p>
+        <p>第1章の早見表では、30BのQ4_K_Mは重みだけで約18GBです。会話の分も入れると、24GB前後あると余裕があると思います。Ollamaは、Muse Glimmer 1.5（30B）の4bitについて、24GBのGPUか32GBのMacで動くと案内しています{{mg15ollama}}。</p>
         <details class="item-more">
           <summary>くわしく</summary>
           <ul>
             <li>RTX 3090は936GB/秒、RTX 4090は1,008GB/秒{{nvwp}}</li>
             <li>どちらも新しい世代ではないので、買うなら中古が中心になると思う</li>
-            <li>RTX 3090の推奨の電源は750W{{nv3090}}</li>
+            <li>RTX 3090の必要な電源は750W{{nv3090}}</li>
             <li>今の世代で24GBを超えるGeForceは、RTX 5090（32GB）だけ{{nvcompare}}</li>
           </ul>
         </details>
@@ -328,7 +328,7 @@
             <li>帯域は608GB/秒、ボードの電力は330W、厚みは2スロット{{pcwb70}}</li>
             <li>補助電源は12V-2x6のコネクターを使う{{pcwb70}}</li>
             <li>CUDA（NVIDIAの仕組み）ではなく、oneAPIなどで動かす{{pcwb70}}</li>
-            <li>Ollamaは0.30から、AMDやIntelのGPUで使うVulkanを初めから有効にした{{ollama030}}</li>
+            <li>Ollama 0.30から、Vulkan（AMDやIntelでも使える）が初めから有効{{ollama030}}</li>
           </ul>
         </details>
       </section>
@@ -336,7 +336,7 @@
       <section class="item-card">
         <h3>Mac（Apple Silicon）</h3>
         <p class="item-point">メモリをCPUとGPUで共有。M5 Ultraは最大512GB{{macstudio}}</p>
-        <p>Macは、メインメモリをGPUも使う作り（ユニファイドメモリ）なので、メモリの量がほぼそのままモデルを置ける量になります。Appleは、M5 Ultraなら数千億パラメータのLLMを丸ごと端末の上で動かせると発表しています{{applem6}}。</p>
+        <p>Macは、メインメモリをGPUも使う作り（ユニファイドメモリ）なので、メモリの多くをモデルを置くのに使えます。Appleは、M5 Ultraなら数千億パラメータのLLMを丸ごと端末の上で動かせると発表しています{{applem6}}。</p>
         <details class="item-more">
           <summary>くわしく</summary>
           <ul>
@@ -344,7 +344,8 @@
             <li>M5 Proは最大64GB・307GB/秒{{macmini}}{{mbp}}</li>
             <li>M5 Maxは最大128GB・614GB/秒（GPUが32コアの版は460GB/秒）{{mbp}}</li>
             <li>M5 Ultraは最大512GB・1.2TB/秒{{macstudio}}</li>
-            <li>米国の価格は、Mac StudioのM5 Maxが2,499ドル、M5 Ultraが5,499ドルから{{macstudionews}}</li>
+            <li>Mac Studioの米国の価格は、M5 Maxが2,499ドルから{{macstudionews}}</li>
+            <li>M5 Ultraの構成は5,499ドルから{{macstudionews}}</li>
           </ul>
         </details>
       </section>
@@ -392,19 +393,19 @@
 
       <p>AMDの測定では、350億のMoE（20.5GB）が42.04トークン/秒で、90億のふつうのモデル（6.2GB）の29.84トークン/秒より速く動きました。1トークンで使うのが30億だけだからです。1,220億のMoE（76GB）は、GPUに61%、CPUに39%を置いて8.59トークン/秒でした{{rocm}}。</p>
 
-      <p>第3章の式に当てはめると、30B-A3BのMoEをQ4_K_Mにしたとき、1トークンで読むのは3×4.89÷8で約1.8GBです。DDR5-5600の2枚（89.6GB/秒）でも、上限は約49トークン/秒になります。ふつうの30Bを同じメモリで動かすと、毎回18.3GBを読むので上限は約5トークン/秒です。MoEがメインメモリでも動かしやすいのは、このためだと思います。</p>
+      <p>第3章の式に当てはめると、30B-A3BのMoEをQ4_K_Mにしたとき、1トークンで読むのは3×4.89÷8で約1.8GBです。DDR5-5600の2枚（89.6GB/秒）でも、上限は<strong>約49トークン/秒</strong>になります。ふつうの30Bを同じメモリで動かすと、毎回18.3GBを読むので上限は約5トークン/秒です。MoEがメインメモリでも動かしやすいのは、このためだと思います。</p>
 
       <section class="item-card">
         <h3>専門家の重みだけをメインメモリに置く</h3>
         <p class="item-point">llama.cppとLM Studioに設定がある{{pr15077}}{{lms0323}}</p>
-        <p>MoEのモデルでは、毎回使う部分をGPUに、専門家の重みをメインメモリに置くと、VRAMが少なくても動かせます。llama.cppは2025年8月に、このための設定を足しました{{pr15077}}。LM Studioも同じ仕組みの設定を入れ、VRAMが少ない機械で試すよう書いています{{lms0323}}。</p>
+        <p>MoEのモデルでは、毎回使う部分をGPUに、専門家の重みをメインメモリに置くと、VRAMが少なくても動かせます。llama.cppは2025年8月に、このための設定を足しました{{pr15077}}。LM Studioも同じ仕組みの設定（Force Model Expert Weights onto CPU）を入れ、VRAMが少ない機械で試すよう書いています{{lms0323}}。</p>
         <details class="item-more">
           <summary>くわしく</summary>
           <ul>
             <li>llama.cppの--cpu-moeは、MoEの重みを全部CPU側に置く{{pr15077}}{{llserver}}</li>
             <li>--n-cpu-moe Nは、最初のN層の分だけをCPU側に置く{{pr15077}}{{llserver}}</li>
             <li>--fit（初期値で有効）は、空いた設定をメモリに収まるよう決める{{llserver}}</li>
-            <li>LM Studioの設定名は「Force Model Expert Weights onto CPU」{{lms0323}}</li>
+            <li>LM Studioの設定は、0.3.23で入った{{lms0323}}</li>
             <li>全部VRAMに入るなら、GPUに置くほうがいいとLM Studioは書いている{{lms0323}}</li>
             <li>Ollamaの公式の文書には、この設定は見当たらなかった{{ollfaq}}{{ollmf}}</li>
           </ul>
@@ -427,8 +428,8 @@
       </section>
 
       <div class="note">
-        <p class="box-title">16GBのGPUで33GBのモデルを動かした測定</p>
-        <p>PC Watchは12月14日、Qwen4-35B-A3Bを、VRAM 16GBのRTX 5060 Tiとメインメモリ128GBのパソコンで、5つのソフトを使って測りました。生成の速さは、動いた4つで13.4〜176.0トークン/秒と、ソフトによって13倍の差がありました。同じファイル（UD-Q4_K_M）を使った2つでも、34.0と75.3で倍以上違います{{pcwengines}}。この測定のGPUはUSB4でつないだ外付けで、PCIeに挿すより不利な条件だと書かれています{{pcwengines}}。パソコンだけでなく、ソフトの選び方でも速さが変わります。ソフトの違いは③で扱う予定です。</p>
+        <p class="box-title">16GBのGPUで約35GBのモデルを動かした測定</p>
+        <p>PC Watchは12月14日、Qwen4-35B-A3B（UD-Q4_K_Mで32.8GiB、約35GB）を、VRAM 16GBのRTX 5060 Tiとメインメモリ128GBのパソコンで、5つのソフトを使って測りました。生成の速さは、動いた4つで13.4〜176.0トークン/秒と、ソフトによって13倍の差がありました。同じファイル（UD-Q4_K_M）を使った2つでも、34.0と75.3で倍以上違います{{pcwengines}}。この測定のGPUはUSB4でつないだ外付けで、PCIeに挿すより不利な条件だったそうです{{pcwengines}}。パソコンだけでなく、ソフトの選び方でも速さが変わります。ソフトの違いは③で扱う予定です。</p>
       </div>
 
       <h2 id="sec-6">ノートパソコンとNPU</h2>
@@ -459,15 +460,16 @@
 
       <section class="item-card">
         <h3>NPUは、主なツールでは使われない</h3>
-        <p class="item-point">Ollama・LM Studio・llama.cppは、GPUとCPUで動かす{{pcworld}}</p>
+        <p class="item-point">主なツールは、GPUとCPUだけで動かす{{pcworld}}</p>
         <p>Copilot+ PCの条件は、40TOPS以上のNPU、16GBのメモリ、256GBの保存領域です{{win11}}。ただ、PCWorldは2025年11月の記事で、LM StudioはNPUをまったく使えず、Ollamaやllama.cppも対応していないと書いています{{pcworld}}。各ツールの対応ハードウェアのページにも、NPUは載っていませんでした{{ollgpu}}{{lmsreq}}。</p>
         <details class="item-more">
           <summary>くわしく</summary>
           <ul>
-            <li>MicrosoftのFoundry Localは、AMDとQualcommのNPUで小さいモデルを動かせる{{foundry}}</li>
-            <li>GPUもNPUも見つからなければ、Foundry LocalはCPUで動く{{foundry}}</li>
+            <li>Foundry Local（Microsoft）は、AMD・QualcommのNPUで動く{{foundry}}</li>
+            <li>対象は小さいモデルで、GPUもNPUもなければCPUで動く{{foundry}}</li>
             <li>デスクトップ用のCore Ultra 9 285Kでも、NPUは13TOPS{{i285k}}</li>
             <li>OllamaはNVIDIAなら、計算機能の世代5.0以上・ドライバー550以降{{ollgpu}}</li>
+            <li>ただし世代5.0〜6.2の古いGPUは、ドライバー570以降が要る{{ollgpu}}</li>
           </ul>
         </details>
       </section>
@@ -478,19 +480,19 @@
 
       <section class="item-card">
         <h3>RTX 5090は電源とケースを選ぶ</h3>
-        <p class="item-point">推奨の電源は1,000W。長さは304mm{{nv5090}}</p>
+        <p class="item-point">必要な電源は<strong>1,000W</strong>。長さは304mm{{nv5090}}</p>
         <details class="item-more">
           <summary>くわしく</summary>
           <ul>
             <li>補助電源は8ピン4本（変換を同梱）か、600Wの専用ケーブル1本{{nv5090}}</li>
             <li>自社設計のカードは2スロットの厚み{{nv5090}}</li>
             <li>ボードの消費電力（TGP）は575W{{nv5090}}</li>
-            <li>他社のカードは、長さや厚み、電源の条件が変わることがある</li>
+            <li>他社のカードは、仕様が変わることがあると書かれている{{nv5090}}</li>
           </ul>
         </details>
       </section>
 
-      <p>メーカー製のパソコンは、電源の容量や補助電源のケーブルに余裕がないことがあるので、取り付ける前に電源のラベルを見ておくと安心だと思います。足りない場合は、電源ごと替えるか、Macや大容量メモリの小型機のように、別の機械を選ぶことになります。</p>
+      <p>メーカー製のパソコンに足す場合は、電源の容量と補助電源のケーブルが足りるかを、取り付ける前にラベルで見ておくと安心だと思います。足りない場合は、電源ごと替えるか、Macや大容量メモリの小型機のように、別の機械を選ぶことになります。</p>
 
       <h2 id="sec-8">メモリとGPUの値上がり</h2>
 
@@ -499,7 +501,7 @@
       <div class="change">
         <p class="change-what">DDR5-5600 16GB×2枚の最安値（秋葉原の店頭、税込）</p>
         <p class="change-values"><span class="sr-only">変更前：</span><span class="change-before">9,980円</span><span class="change-arrow" aria-hidden="true">→</span><span class="sr-only">変更後：</span><span class="change-after">65,980円</span></p>
-        <p class="change-when">2025年9月 → 2026年12月（65,980÷9,980で約6.6倍）{{akiba0925}}{{akiba1210}}</p>
+        <p class="change-when">2025年9月 → 2026年12月（65,980÷9,980で約6.6倍。9月の最安値は特価で、平均は11,802円）{{akiba0925}}{{akiba1210}}</p>
       </div>
 
       <div class="change">
@@ -508,12 +510,12 @@
         <p class="change-when">2025年9月 → 2026年12月（約3.1倍）{{akiba0925}}{{akiba1210}}</p>
       </div>
 
-      <p>DDR5-5600の32GB×2枚は19,896円から119,980円になり、64GB×2枚は12月前半の調査で全部が50万円台でした{{akiba0925}}{{akiba1210}}。大きなメモリを積む構成ほど、値上がりの影響を受けやすくなっています。</p>
+      <p>DDR5-5600の32GB×2枚は19,896円から119,980円に、64GB×2枚は44,980円から517,800円（約11.5倍）になりました{{akiba0925}}{{akiba1210}}。64GB×2枚は、12月前半の調査では全部が<strong>50万円台</strong>でした{{akiba1210}}。</p>
 
-      <p>TrendForceは、メモリのメーカーと大口の買い手の取引の値段（契約価格）が、前の3か月と比べてどれだけ上がるかを予想しています。2025年秋からの予想を並べました。</p>
+      <p>TrendForceは、汎用のDRAMについて、メーカーと大口の買い手の取引の値段（契約価格）が、前の3か月と比べてどれだけ上がるかを予想しています。2025年秋からの予想を並べました。</p>
 
       <ol class="timeline">
-        <li><span class="timeline-day">2025年10〜12月</span><p class="timeline-title">18〜23%上がる見込み</p><p class="timeline-note">9月の時点の8〜13%から引き上げた{{tf1029}}</p></li>
+        <li><span class="timeline-day">2025年10〜12月</span><p class="timeline-title">18〜23%上がる見込み</p><p class="timeline-note">以前の8〜13%の予想から引き上げた{{tf1029}}</p></li>
         <li><span class="timeline-day">2026年1〜3月</span><p class="timeline-title">90〜95%上がる見込み</p><p class="timeline-note">1月の予想は55〜60%。2月に引き上げ、PC向けは100%を超えるとした{{tf0105}}{{tf0202}}</p></li>
         <li><span class="timeline-day">2026年4〜6月</span><p class="timeline-title">58〜63%上がる見込み</p><p class="timeline-note">AIのサーバーの需要が理由{{tf0331}}</p></li>
         <li><span class="timeline-day">2026年7〜9月</span><p class="timeline-title">13〜18%上がる見込み</p><p class="timeline-note">個人向けの需要が弱まり、上げ幅は小さくなった{{tf0703}}</p></li>
@@ -521,15 +523,15 @@
         <li><span class="timeline-day">2027〜2028年</span><p class="timeline-title">2027年後半に横ばい、2028年から下がる見込み</p><p class="timeline-note">基本の見立て。悲観的な場合は2027年10〜12月から下がる{{tf1127}}</p></li>
       </ol>
 
-      <p>12月に入ってからは、取引所での売り値（スポット価格）が下がり始めました。PC Watchによると、DDR4のチップは12月16日に39.8ドルまで下がりましたが、それでも1年前の約2倍です{{pcwspot}}。店頭の値段にいつ届くかは、まだ分かりません。</p>
+      <p>12月には、随時の取引の値段（スポット価格）の値下がりがはっきりしてきました。PC Watchによると、DDR4のチップは12月16日に39.8ドルまで下がりましたが、それでも1年前の約2倍です{{pcwspot}}。店頭の値段にいつ届くかは、まだ分かりません。</p>
 
-      <p>GPUも値上がりしているとPC Watchは書いています{{pcwb70}}。別の記事では、大容量のVRAMが今の値段では高くつくことが、モデルをGPU・メインメモリ・SSDに分けて置くソフトが増えた理由の1つだとしています{{pcwengines}}。GPUの店頭価格を広く調べた信頼できる資料は、見つけられませんでした。</p>
+      <p>GPUも値上がりしているとPC Watchは書いています{{pcwb70}}。別の記事では、大容量のVRAMが今の値段では高くつくことが、モデルをGPU・メインメモリ・SSDに分けて置くソフトが増えた理由の1つに挙げています{{pcwengines}}。GPUの店頭価格を広く調べた信頼できる資料は、見つけられませんでした。</p>
 
-      <p>私なら、いま新しく組むなら、メインメモリは必要な分にとどめて、予算をVRAMの多いGPUに回すと思います。全部がVRAMに入れば速く動きますし、メインメモリはここ1年でいちばん値上がりした部品だからです。ただ、MoEの専門家をメインメモリに置く使い方をするなら、64GB前後が要ることもあります。</p>
+      <p>私なら、いま新しく組むなら、メインメモリは必要な分にとどめて、予算をVRAMの多いGPUに回すと思います。全部がVRAMに入れば速く動きますし、メインメモリは大きく値上がりした部品の1つだからです。ただ、MoEの専門家をメインメモリに置く使い方をするなら、64GB前後が要ることもあります。</p>
 
       <h2 id="sec-9">メモリの量ごとの組み合わせ</h2>
 
-      <p>ここまでの計算と公式の目安から、置けるメモリの量ごとに、入るモデルの大きさをまとめました。重みの目安は第1章の早見表の値で、会話の分は含みません。長い会話をするなら、1段上を見ておくといいと思います。</p>
+      <p>ここまでの計算と公式の目安から、置けるメモリの量ごとに、入るモデルの大きさを並べました。重みの目安は第1章の早見表の値で、会話の分は含みません。長い会話をするなら、1段上を見ておくといいと思います。</p>
 
       <div class="table-wrap">
         <table>
@@ -545,7 +547,7 @@
             <tr><th scope="row">GPUなし、メインメモリ16GB</th><td>4B級のQ4（約2.4GB）。DDR5-5600の2枚なら上限は約37トークン/秒</td><td>LM Studioは16GB以上を推奨{{lmsreq}}</td></tr>
             <tr><th scope="row">VRAM 8GB</th><td>8B級のQ4_K_M（約4.9GB）と短い会話</td><td>Gemma 4 E4Bは4bitで4.5GB{{gemma4}}</td></tr>
             <tr><th scope="row">VRAM 12〜16GB</th><td>14B級のQ4（約8.6GB）や、20B前後</td><td>gpt-oss-20bは16GBで動く{{gptoss}}</td></tr>
-            <tr><th scope="row">VRAM 12〜16GB＋メインメモリ64GB前後</th><td>30B級のMoE（Q4で約18〜33GB）を、専門家をメインメモリに置いて</td><td>PC Watchの測定はVRAM 16GB＋128GB{{pcwengines}}</td></tr>
+            <tr><th scope="row">VRAM 12〜16GB＋メインメモリ64GB前後</th><td>30B級のMoE（Q4で約18〜35GB）を、専門家をメインメモリに置いて</td><td>PC Watchの測定はVRAM 16GB＋128GB{{pcwengines}}</td></tr>
             <tr><th scope="row">VRAM 24〜32GB</th><td>30B級のQ4（約18GB）と長めの会話</td><td>Muse Glimmer 1.5は24GBのGPUか32GBのMac{{mg15ollama}}</td></tr>
             <tr><th scope="row">共有メモリ64〜128GB</th><td>70B級のQ4（約43GB）や、100B級のMoE</td><td>gpt-oss-120bは80GBで動く{{gptoss}}</td></tr>
             <tr><th scope="row">共有メモリ256〜512GB</th><td>数千億パラメータのMoE</td><td>M5 Ultraは数千億パラメータを動かせる{{applem6}}</td></tr>
@@ -553,7 +555,7 @@
         </table>
       </div>
 
-      <p>どの段でも、帯域で速さが変わります。同じ「16GB」でも、GPUのVRAMならQ4_K_Mの8Bで上限90トークン/秒前後、メインメモリなら20トークン/秒前後の計算です（第3章）。ふだんの会話に使うなら、1秒に10トークン以上出れば読む速さに追いつくと私は思っていますが、ここは人によって感じ方が違うところです。</p>
+      <p>どの段でも、帯域で速さが変わります。同じ「16GB」でも、RTX 5060 TiのVRAMならQ4_K_Mの8Bで上限90トークン/秒前後、メインメモリなら20トークン/秒前後の計算です（第3章）。ふだんの会話に使うなら、1秒に10トークン以上出れば読む速さに追いつくと私は思っていますが、ここは人によって感じ方が違うところです。</p>
 
       <h2 id="sec-10">買う前に確かめる順番</h2>
 
@@ -561,7 +563,7 @@
         <li><span class="timeline-day">1</span><p class="timeline-title">動かしたいモデルと会話の長さを決める</p><p class="timeline-note">候補は⑥から。エージェントやプログラムを書く道具に使うなら64,000トークン以上{{ollctx}}</p></li>
         <li><span class="timeline-day">2</span><p class="timeline-title">重みと会話の分を足す</p><p class="timeline-note">第1章の式と、設定ファイルからの計算。公式の表は重みに20%の余裕を足している{{gemma4}}</p></li>
         <li><span class="timeline-day">3</span><p class="timeline-title">VRAMに全部入るかを見る</p><p class="timeline-note">入るなら帯域で速さが決まる。入らないならMoEを選ぶか、専門家をメインメモリに置く</p></li>
-        <li><span class="timeline-day">4</span><p class="timeline-title">電源・ケース・コネクターを見る</p><p class="timeline-note">推奨の電源の容量、補助電源の形、カードの長さと厚み{{nv5090}}</p></li>
+        <li><span class="timeline-day">4</span><p class="timeline-title">電源・ケース・コネクターを見る</p><p class="timeline-note">必要な電源の容量、補助電源の形、カードの長さと厚み{{nv5090}}</p></li>
         <li><span class="timeline-day">5</span><p class="timeline-title">値段を比べる</p><p class="timeline-note">メモリは値上がり中。GPU・Mac・大容量メモリの小型機を、1GBあたりと帯域で比べる</p></li>
       </ol>
 

@@ -8,7 +8,7 @@ ITEMS = [
  ('local-llm-uncensored', '制限を外したモデル（Uncensored）'),
  ('local-llm-katsuyou', '活用と安全'),
 ]
-PUBLISHED = {'local-llm-hajimekata', 'local-llm-strata', 'local-llm-models-2026', 'local-llm-uncensored'}
+PUBLISHED = {'local-llm-hajimekata', 'local-llm-pc', 'local-llm-strata', 'local-llm-model-kihon', 'local-llm-models-2026', 'local-llm-uncensored'}
 def nav(cur):
     lis = []
     for slug, name in ITEMS:
