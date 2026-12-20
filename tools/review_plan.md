@@ -135,3 +135,7 @@
 | shakaijin-otoku-6-points | 2027-03 | ポイント・サブスク・クレカの改定（変わりやすい） |
 | shakaijin-otoku-7-housing-finance | 2027-04 | 購入期間が2027年3月31日までの制度と、住宅ローン減税 |
 | shakaijin-otoku-8-learning | 2027-04 | 受験料の改定と、新年度の講座 |
+| **ローカルLLMノート** | | |
+| local-llm-strata | 2027-01 | 新しい版で変わる対応GPU・パック・メモリの目安・安全面（変わりがとても速い） |
+| local-llm-models-2026 | 2027-02 | 新しいモデルの公開、評価サイトの順位、ライセンスの変更 |
+| local-llm-uncensored | 2027-03 | 改造版の数と削除、もとのモデルの規約、判決・条例の動き |
