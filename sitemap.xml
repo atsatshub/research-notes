@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://atsatshub.github.io/research-notes/</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://atsatshub.github.io/research-notes/</loc><lastmod>2026-12-20</lastmod></url>
+  <url><loc>https://atsatshub.github.io/research-notes/articles/local-llm-pc.html</loc><lastmod>2026-12-20</lastmod></url>
+  <url><loc>https://atsatshub.github.io/research-notes/articles/local-llm-model-kihon.html</loc><lastmod>2026-12-20</lastmod></url>
   <url><loc>https://atsatshub.github.io/research-notes/articles/local-llm-strata.html</loc><lastmod>2026-12-19</lastmod></url>
   <url><loc>https://atsatshub.github.io/research-notes/articles/local-llm-models-2026.html</loc><lastmod>2026-12-19</lastmod></url>
   <url><loc>https://atsatshub.github.io/research-notes/articles/local-llm-uncensored.html</loc><lastmod>2026-12-19</lastmod></url>
