@@ -1,0 +1,282 @@
+      <section class="summary" aria-label="要点まとめ">
+        <p class="summary-title">要点まとめ</p>
+        <ul>
+          <li>手元で動かせば、入力した文はツールの会社に渡らない{{ollfaq}}{{lmsoffline}}</li>
+          <li>文書を読ませると、初期の設定では関係ありそうな部分だけが渡る{{owuikn}}</li>
+          <li>読ませた文書やウェブに、隠れた命令が入っていることがある{{o26pi}}</li>
+          <li>GGUFを読む部分の不具合は、2026年だけで20件登録された{{nvdgguf}}</li>
+          <li>出力を公開するときの著作権は、ふつうの作品と同じ考え方{{bunkagaiyo}}</li>
+        </ul>
+      </section>
+
+      <nav class="toc" aria-label="この記事の目次">
+        <p class="toc-title">目次</p>
+        <ol>
+          <li><a href="#sec-1">手元で動かすと何が違うか</a></li>
+          <li><a href="#sec-2">使いみち</a></li>
+          <li><a href="#sec-3">読ませた文に混ざる命令</a></li>
+          <li><a href="#sec-4">モデルのファイルと道具の危なさ</a></li>
+          <li><a href="#sec-5">個人情報・著作権・電気代</a></li>
+          <li><a href="#sec-6">私ならこう始める</a></li>
+          <li><a href="#sources">出典</a></li>
+        </ol>
+      </nav>
+
+      <button type="button" class="expand-all" hidden>くわしくをすべて開く</button>
+
+      <p>ローカルLLMを動かせるようになったあと、「で、何に使えばいいのか」で止まる人は多いと思います。逆に、エージェントや道具を次々につなぐと、今度は何が危ないのかが見えにくくなります。</p>
+
+      <p>ここでは、手元のモデルが向いている使い方と、そのときに気をつけることを、ツールの説明書き、OWASP（ウェブの安全を扱う国際的な団体）の資料、国の機関の資料で調べました。ツールの選び方と、窓口を外に開かない設定は<a href="local-llm-tools.html">③ツールの選び方と設定</a>に書いています。</p>
+
+      <figure class="photo">
+        <img src="images/local-llm-katsuyou/laptop-lock.jpg" width="1200" height="900" loading="lazy" alt="れんがの地面に置いた閉じたノートパソコンに、さびた太い鎖が十字に巻かれ、真ん中を南京錠で留めてある">
+        <figcaption>鎖と南京錠で留めたノートパソコン。手元で動かしても、守ることは残る</figcaption>
+      </figure>
+
+      <h2 id="sec-1">手元で動かすと何が違うか</h2>
+
+      <section class="item-card">
+        <h3>入力した文が外に出ない</h3>
+        <p class="item-point">社外に出せない文書や、人に見せたくないメモにも使いやすい{{ollfaq}}{{lmsoffline}}</p>
+        <p>Ollamaは、手元で動かすときは入力もデータも見ないと書いています{{ollfaq}}。LM Studioも、モデルとの会話で入力したものは機械の外に出ないと説明しています{{lmsoffline}}。クラウドのAIに貼りつけるのをためらう文書でも、手元のモデルなら扱いやすいはずです。</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>Ollamaの「:cloud」のモデルは、Ollamaのサーバーで動く{{ollfaq}}</li>
+            <li>なので「手元だけ」にしたいなら、クラウドの機能を切っておく{{ollfaq}}</li>
+            <li>モデルの検索やダウンロード、更新の確認はネットを使う{{lmsoffline}}</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>答えをそのまま信じない</h3>
+        <p class="item-point">もっともらしい誤りは、クラウドのAIと同じように出る{{o26mis}}</p>
+        <p>OWASPの2026年版の資料は、誤った答え（Misinformation）を大きな危険の1つに挙げています。原因は、もっともらしい作り話（ハルシネーション）、足りない・古い情報、あいまいな質問などです{{o26mis}}。手元で動く小さめのモデルは、大きなクラウドのモデルより知識が少ないことが多いので、私は数字や固有名詞は必ず元の資料で見直すようにしたいと考えています。</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>整った文や自信のある言い方を、人はそのまま信じやすいという{{o26mis}}</li>
+            <li>勧めとして、答えの生成と実行を分け、実行の前に確かめるよう書いている{{o26mis}}</li>
+            <li>モデルの性能の比べ方は、<a href="local-llm-models-2026.html">⑥モデル一覧</a>に書いた</li>
+          </ul>
+        </details>
+      </section>
+
+      <h2 id="sec-2">使いみち</h2>
+
+      <section class="item-card">
+        <h3>要約・翻訳・下書き</h3>
+        <p class="item-point">いちばん手軽。長い文書は、会話の長さを先に広げる{{ollctx}}</p>
+        <p>メールの下書き、議事メモの要約、英文の資料の翻訳は、チャットの画面に貼るだけでできます。ただ、Ollamaの会話の長さの初期値は、VRAMが24GiB未満だと<strong>4Kトークン</strong>しかありません{{ollctx}}。長い文書を貼ると前の方が切れてしまうので、③に書いた方法で先に広げておくと安心です。</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>Open WebUIの説明も、長い文書の前に会話の長さを上げるよう書いている{{owuikn}}</li>
+            <li>会話の長さを広げると、そのぶんメモリを使う（<a href="local-llm-pc.html">②</a>）</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>手元の文書に質問する（RAG）</h3>
+        <p class="item-point">長い文書は、質問に近い部分だけを探して渡す仕組みになる{{lmsrag}}{{owuikn}}</p>
+        <p>LM Studioは、Word・PDF・テキストのファイルを会話に添付できます。短い文書は全文を入れ、長い文書はRAG（検索で関係する部分を取り出して渡す仕組み）に切り替えます{{lmsrag}}。Open WebUIも初期の設定は「関係する部分だけ」で、モデルは検索で見つかった部分しか見ていません{{owuikn}}。文書全体を読ませたいときは「全文」に切り替えられます{{owuikn}}。</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>LM Studioは、資料にありそうな言葉を質問に入れると当たりやすいという{{lmsrag}}</li>
+            <li>Open WebUIは、5万字までのファイルなら初期の設定で全文を入れる{{owuikn}}</li>
+            <li>CSVの件数を聞くと、取り出した行だけで数えてしまう{{owuikn}}</li>
+            <li>文字の層のないスキャンのPDFは、OCRを入れないと読めない{{owuikn}}</li>
+            <li>画像の中の文字は、画像を読めるモデルでないと読めない{{owuikn}}</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>画像を読ませる</h3>
+        <p class="item-point">画像に対応したモデルなら、写真や図の説明ができる{{ollvis}}</p>
+        <p>Ollamaの説明では、画像に対応したモデルは、画像の説明、分類、画像についての質問に答えられます。例として、Gemma 4に画像ファイルを渡すコマンドが載っています{{ollvis}}。手書きのメモや画面の写真を文字にしたいときに使えそうです。</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>APIでは、画像をBase64という形の文字にして送る{{ollvis}}</li>
+            <li>画像に対応していないモデルは、画像を受け付けない{{owuikn}}</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>プログラムを書く</h3>
+        <p class="item-point">エディターやコーディングのエージェントから、手元のモデルを呼べる{{ollint}}</p>
+        <p>Ollamaは、VS Codeの拡張機能や、ターミナルで動くコーディングのエージェントとつなぐ方法をまとめています{{ollint}}。VS Codeの拡張機能は、初期の設定で手元の127.0.0.1:11434のOllamaを探します{{ollvsc}}。ただ、コードを読ませる用途は会話が長くなり、Clineには<strong>32Kトークン以上</strong>を勧めていました{{ollcline}}。Claude Codeの説明では、手元のモデルなら64K以上です{{ollcc}}。</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>ollama launchで、つなぐエージェントを選べる{{ollint}}</li>
+            <li>手元のモデルは、ログインなしで使える{{ollvsc}}</li>
+            <li>存在しないパッケージを勧められることがある（第3章）{{o26mis}}</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>道具をつなぐ（MCP）</h3>
+        <p class="item-point">便利だが、道具はパソコンの中のものに手が届く{{lmsmcp}}</p>
+        <p>MCPは、モデルにファイルの操作やウェブの検索などの道具を使わせるための仕組みです。LM Studioの説明書きは、MCPのサーバーの中には任意のコードを動かせるもの、手元のファイルやネットワークを使えるものがあるとして、出どころの分からないものは入れないよう書いています{{lmsmcp}}。</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>OWASPは、道具の数・機能・権限をできるだけ減らすよう勧めている{{o26ag}}</li>
+            <li>影響の大きい操作は、人が承認してから動かすよう書いている{{o26ag}}</li>
+            <li>LM StudioのAPIから道具を呼ばせる設定は、③に書いた</li>
+          </ul>
+        </details>
+      </section>
+
+      <h2 id="sec-3">読ませた文に混ざる命令</h2>
+
+      <p>OWASPは2026年10月に、LLMを使うアプリの危険のトップ10を新しくしました。1位は前の版と同じ「プロンプトインジェクション」です{{o26}}。モデルへの入力によって、モデルの動きが意図しない形に変わってしまうことを指します{{o26pi}}。</p>
+
+      <section class="item-card">
+        <h3>間接プロンプトインジェクション</h3>
+        <p class="item-point">ウェブ、文書、メール、道具の答えに、命令が隠れている{{o26pi}}</p>
+        <p>危ないのは、自分で打った文ではなく、読ませた外の文に命令が入っている場合です。OWASPは、ウェブページ、文書、メール、道具の答え、RAGで取り出した文、画像、MCPのサーバーの出力などを入り口に挙げています{{o26pi}}。例として、隠れた指示のあるウェブページを要約させると、モデルが画像のリンクを出力し、そのURLに会話の中身を載せて外へ送ってしまう筋書きが載っていました{{o26pi}}。</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>手元のモデルでも、外の文を読ませるなら同じことが起こりうる</li>
+            <li>人の目に見えにくい形で、画像に命令を埋める例も挙げている{{o26pi}}</li>
+            <li>勧めの1つは、取り返しのつかない操作の前に人が確かめること{{o26pi}}</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>「3つのうち2つまで」という目安</h3>
+        <p class="item-point">怪しい入力・大事なデータ・外への送信の3つを同時に持たせない{{o26pi}}</p>
+        <p>OWASPの資料は、Metaが2025年に出した「Rule of Two」を最低限の目安として紹介しています。（A）信頼できない入力、（B）機密のデータ、（C）外への送信や状態の変更、の3つを同時に持つエージェントは危険が大きく、<strong>操作のたびに人の承認</strong>を求めるべきだという考え方です{{o26pi}}。</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>たとえば、ウェブを読む（A）と、手元のファイルを読む（B）</li>
+            <li>そこにメール送信（C）まで持たせると、3つがそろう</li>
+            <li>2つだけの組み合わせでも、残る危険を見積もるよう書いている{{o26pi}}</li>
+          </ul>
+        </details>
+      </section>
+
+      <h2 id="sec-4">モデルのファイルと道具の危なさ</h2>
+
+      <p>⑤では、pickleという形式のファイルは開くだけでプログラムが動くおそれがあり、GGUFやsafetensorsはその心配が小さいと書きました（<a href="local-llm-model-kihon.html">⑤モデルの基本と保存</a>）。ただ、GGUFでも、読み込む側のソフトに不具合があれば話は別です。</p>
+
+      <figure class="bar-chart">
+        <figcaption class="chart-title">NVDに登録された「llama.cpp」「GGUF」の脆弱性 <span class="chart-sub">（件。公開された年ごと。2026年12月20日にNVDのAPIで「llama.cpp gguf」と検索した結果）</span>{{nvdgguf}}</figcaption>
+        <div role="img" aria-label="NVDでllama.cppとGGUFの語を含む脆弱性の件数。2024年7件、2025年2件、2026年20件">
+          <div class="bar-row"><span class="bar-label">2024年</span><span class="bar-track"><span class="bar" style="width:35%"></span></span><span class="bar-value">7</span></div>
+          <div class="bar-row"><span class="bar-label">2025年</span><span class="bar-track"><span class="bar" style="width:10%"></span></span><span class="bar-value">2</span></div>
+          <div class="bar-row is-key"><span class="bar-label">2026年</span><span class="bar-track"><span class="bar" style="width:100%"></span></span><span class="bar-value">20</span></div>
+        </div>
+      </figure>
+
+      <section class="item-card">
+        <h3>GGUFを読む部分の不具合</h3>
+        <p class="item-point">細工したGGUFを開くと、プログラムを動かされるおそれ{{nvd126974}}</p>
+        <p>たとえば2026年11月に公開されたCVE-2026-126974は、llama.cppがGGUFを読むときの整数のあふれで、任意のコードを動かされるおそれがあるというものです。悪意のあるファイルを開くことが条件で、深刻度は10点中7.8でした{{nvd126974}}。12月にも、Gemma 4の音声の部分を読むときの不具合などがまとめて公開されています{{nvd131832}}。</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>件数は検索の語に合ったものだけで、ほかのツールの分は入っていない</li>
+            <li>OllamaやLM Studioなど、llama.cppを使うツールにも関わりうる</li>
+            <li>Ollama自身の重い不具合（CVE-2026-7482）は、③に書いた</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>会話の型（チャットテンプレート）から動く例</h3>
+        <p class="item-point">GGUFの中の会話の型から、プログラムを動かされた例がある{{nvd34359}}</p>
+        <p>GGUFには、会話の型（チャットテンプレート）が書き込まれています。PythonからGGUFを使うllama-cpp-pythonでは、この型を安全な囲いなしで処理していたため、細工した型でプログラムを動かせました。CVE-2024-34359で、深刻度は<strong>9.6</strong>です{{nvd34359}}。対象は0.2.30以上0.2.72未満の版でした{{ghsa34359}}。</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>形式が安全でも、読む側の作りしだいで危なくなる例だと思う</li>
+            <li>OWASPは、モデルの説明書き（モデルカード）は出どころの証明にならないという{{o26sc}}</li>
+            <li>本物に似せた名前のアカウントから配られる例も挙げている{{o26sc}}</li>
+          </ul>
+        </details>
+      </section>
+
+      <div class="warning">
+        <p class="box-title">モデルとツールで、私が気をつけたいこと</p>
+        <ul>
+          <li>モデルは、作った会社や、よく知られた量子化の配布元から落とす（<a href="local-llm-model-kihon.html">⑤</a>）。</li>
+          <li>ツールは、新しい版が出たら早めに更新する。上の不具合の多くは、新しい版で直っています{{nvdgguf}}。</li>
+          <li>MCPのサーバーや拡張機能は、出どころの分かるものだけを入れる{{lmsmcp}}。</li>
+          <li>窓口（API）は、自分のパソコンの外に開かない（<a href="local-llm-tools.html">③</a>）。</li>
+        </ul>
+      </div>
+
+      <h2 id="sec-5">個人情報・著作権・電気代</h2>
+
+      <section class="item-card">
+        <h3>個人情報を入れるとき</h3>
+        <p class="item-point">仕事で使うなら、利用目的の範囲かどうかは手元でも同じ{{ppcpdf}}</p>
+        <p>個人情報保護委員会は2023年6月、生成AIのサービスについて注意喚起を出しています。事業者が個人情報を含む文を入力するなら、利用目的に必要な範囲か十分に確かめること。本人の同意なく入力した個人データが、答えを出す以外の目的で扱われると、法律に違反するおそれがあること、などです{{ppcpdf}}。</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>サービスの会社が、入力を学習に使わないかを確かめるよう求めている{{ppcpdf}}</li>
+            <li>手元のモデルなら入力が会社に渡らないので、この点は考えやすいと思う</li>
+            <li>ただ、職場の規則で決まっていることがあれば、そちらに従う</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>出力を公開・販売するとき</h3>
+        <p class="item-point">既存の作品に似ていて、それをもとにしていれば侵害になりうる{{bunkagaiyo}}</p>
+        <p>文化庁の資料によると、AIで作ったものをSNSに載せたり売ったりする場合も、ふつうの著作権の侵害と同じ基準で判断されます。既存の作品との「類似性」と「依拠性」（それをもとに作ったこと）があり、例外の規定にも当たらなければ侵害になります{{bunkagaiyo}}。個人で作って楽しむだけの場合は、私的使用として認められることがあるそうです{{bunkagaiyo}}。</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>もとの「考え方」は2024年3月に文化審議会の小委員会がまとめた{{bunka}}</li>
+            <li>資料自体に、法的な拘束力はないと書いてある{{bunkagaiyo}}</li>
+            <li>作品の表現を出力させる目的のRAGには、学習の例外が使えないという{{bunkagaiyo}}</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>電気代の目安</h3>
+        <p class="item-point">300Wで1日2時間、30日使うと約558円（31円/kWhで計算）{{kaden}}</p>
+        <p>家電の広告に使われる電気代の目安単価は、1kWhあたり31円（税込）です{{kaden}}。たとえばGPUを含めたパソコン全体が300Wで動くとして、1日2時間を30日続けると、0.3kW×2時間×30日で18kWh。18×31で<strong>約558円</strong>です。実際の消費電力は、GPUや動かし方でかなり変わります。</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>目安単価は2022年7月22日に改定されたもの{{kaden}}</li>
+            <li>実際の単価は、契約している電力会社とプランで違う{{kaden}}</li>
+            <li>答えを出していない間は、GPUの消費電力は下がる</li>
+          </ul>
+        </details>
+      </section>
+
+      <h2 id="sec-6">私ならこう始める</h2>
+
+      <ol class="timeline">
+        <li><span class="timeline-day">1</span><p class="timeline-title">外に出したくない文書の要約から</p><p class="timeline-note">会話の長さを広げてから、全文を貼る{{ollctx}}</p></li>
+        <li><span class="timeline-day">2</span><p class="timeline-title">文書が増えたらRAGを試す</p><p class="timeline-note">答えの元の部分を、引用で見直せる設定にする{{owuikn}}</p></li>
+        <li><span class="timeline-day">3</span><p class="timeline-title">プログラムは小さく頼む</p><p class="timeline-note">勧められたパッケージが本当にあるか見てから入れる{{o26mis}}</p></li>
+        <li><span class="timeline-day">4</span><p class="timeline-title">道具は1つずつ足す</p><p class="timeline-note">外の文を読む道具と、送る道具を同時に持たせない{{o26pi}}</p></li>
+      </ol>
+
+      <div class="note">
+        <p class="box-title">調べきれなかったこと</p>
+        <ul>
+          <li>脆弱性の件数は、NVDで「llama.cpp gguf」と検索した結果を数えたもので、言葉が合わない分や、ほかのツールの分は入っていません。</li>
+          <li>「Rule of Two」は、OWASPの資料の紹介で読みました。Metaのもとの文章は読めていません。</li>
+          <li>ローカルLLMで使ったときの電気代を、実際に測った公的な資料は見つかりませんでした。上の金額は、目安単価と仮の消費電力からの計算です。</li>
+          <li>RAGの答えの正しさを、ツールどうしで比べた資料は見つかりませんでした。</li>
+        </ul>
+      </div>

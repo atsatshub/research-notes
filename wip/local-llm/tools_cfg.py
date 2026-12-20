@@ -47,9 +47,12 @@ SRC = {
  'janlic': (GH + 'janhq/jan/blob/main/LICENSE', 'LICENSE', 'Menlo Research（GitHub）'),
  'janrel': (GH + 'janhq/jan/releases/tag/v0.8.8', 'Release v0.8.8（2026年10月28日）', 'Menlo Research（GitHub）'),
  'kcpp': (GH + 'LostRuins/koboldcpp', 'KoboldCpp（README・LICENSE）', 'LostRuins（GitHub）'),
+ 'kcpphost': (GH + 'LostRuins/koboldcpp/blob/concedo/koboldcpp.py', 'koboldcpp.py（--host の説明）', 'LostRuins（GitHub）'),
  'kcpprel': (GH + 'LostRuins/koboldcpp/releases/tag/v1.126.2', 'Release koboldcpp-1.126.2（2026年12月4日）', 'LostRuins（GitHub）'),
  'owui': (GH + 'open-webui/open-webui', 'Open WebUI（README）', 'Open WebUI（GitHub）'),
  'owuilic': ('https://docs.openwebui.com/license/', 'License', 'Open WebUI'),
+ 'owuiserve': (GH + 'open-webui/open-webui/blob/main/backend/open_webui/__init__.py', 'backend/open_webui/__init__.py（serve の初期値）', 'Open WebUI（GitHub）'),
+ 'dockerport': ('https://docs.docker.com/engine/network/port-publishing/', 'Port publishing and mapping', 'Docker Docs'),
  'owuirel': (GH + 'open-webui/open-webui/releases/tag/v0.14.3', 'Release v0.14.3（2026年12月18日）', 'Open WebUI（GitHub）'),
  'vllmgpu': ('https://docs.vllm.ai/en/latest/getting_started/installation/gpu/', 'GPU（Installation）', 'vLLM'),
  'vllmpypi': ('https://pypi.org/project/vllm/', 'vllm', 'PyPI'),
@@ -66,7 +69,7 @@ SRC = {
  'nvd7482': ('https://nvd.nist.gov/vuln/detail/CVE-2026-7482', 'CVE-2026-7482 Detail', 'NVD（米国国立標準技術研究所）'),
 }
 PHOTOS = [
- '【写真の出典】',
+ 'ネットワーク機器のLANの差し込み口<br>画像: Ben Franske／<a href="https://commons.wikimedia.org/wiki/File:RJ45_Switch_Ports.jpg" target="_blank" rel="noopener">Wikimedia Commons</a>（<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>）。縮小して掲載',
 ]
 import sys as _s; _s.path.insert(0, L)
 from series import nav as _nav

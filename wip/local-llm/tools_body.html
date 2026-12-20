@@ -3,7 +3,7 @@
         <ul>
           <li>多くのツールは中身がllama.cpp。違うのは画面と設定のしかた{{lmshome}}{{kcpp}}{{inferssd}}</li>
           <li>Ollamaの会話の長さは、VRAM 24GB未満だと初期値が4K{{ollctx}}</li>
-          <li>同じモデルでも、エンジンで生成の速さが約13倍違った{{pcwengines}}</li>
+          <li>同じモデルでも、エンジンと重みで生成の速さが約13倍違った{{pcwengines}}</li>
           <li>外から届く設定は避ける。Ollamaには認証の機能がない{{rapid7}}</li>
           <li>Ollamaの0.17.1より前には、重いぜい弱性がある{{nvd7482}}</li>
         </ul>
@@ -32,8 +32,8 @@
       <p>ここでは、主なツールの違い、速さと答えに効く設定、安全に使うための設定を、公式の説明書きと実測の記事で調べました。必要なメモリの計算は<a href="local-llm-pc.html">②パソコンの選び方</a>、モデルのファイルの形式は<a href="local-llm-model-kihon.html">⑤モデルの基本と保存</a>に書いています。</p>
 
       <figure class="photo">
-        <img src="images/local-llm-tools/【ファイル】" width="【幅】" height="【高さ】" loading="lazy" alt="【代替テキスト】">
-        <figcaption>【写真の説明】</figcaption>
+        <img src="images/local-llm-tools/network-switch.jpg" width="1200" height="800" loading="lazy" alt="黒いネットワーク機器の前面に、LANケーブルを差す四角い口が何段にも並んでいる。口の下には小さな表示灯の穴が並ぶ">
+        <figcaption>ネットワーク機器のLANの差し込み口。手元の窓口を外に開くと、こうした機器の先から届くようになる</figcaption>
       </figure>
 
       <h2 id="sec-1">ツールの種類と、つながり方</h2>
@@ -53,24 +53,24 @@
             <tr><th scope="row">LM Studio</th><td>画面つきのアプリ</td><td>Windows（x64・ARM）、Apple シリコンのMac、Linux{{lmsreq}}</td><td>localhost:1234{{lmsoai}}</td><td>無料。2025年7月から仕事でも無料{{lmswork}}</td></tr>
             <tr><th scope="row">llama.cpp（Llamaアプリ）</th><td>エンジン本体と、小さなアプリ</td><td>Windows、Mac、Linux{{llinstall}}{{llapp}}</td><td>127.0.0.1:9931{{llserver}}</td><td>MIT{{lllic}}</td></tr>
             <tr><th scope="row">Jan</th><td>画面つきのアプリ</td><td>Windows、Mac、Linux{{jan}}</td><td>localhost:1337{{jan}}</td><td>Apache 2.0{{janlic}}</td></tr>
-            <tr><th scope="row">KoboldCpp</th><td>1つの実行ファイルのアプリ</td><td>Windows、Linux、Mac{{kcpp}}</td><td>localhost:5001{{kcpp}}</td><td>AGPL v3{{kcpp}}</td></tr>
-            <tr><th scope="row">Open WebUI</th><td>ブラウザーで使う画面だけ</td><td>Python 3.12かDocker{{owui}}</td><td>Dockerの例では3000番{{owui}}</td><td>独自（名前とロゴの変更に条件）{{owuilic}}</td></tr>
+            <tr><th scope="row">KoboldCpp</th><td>1つの実行ファイルのアプリ</td><td>Windows、Linux、Mac{{kcpp}}</td><td>localhost:5001（開く住所。初期値はほかの機械からも届く）{{kcpp}}{{kcpphost}}</td><td>AGPL v3{{kcpp}}</td></tr>
+            <tr><th scope="row">Open WebUI</th><td>ブラウザーで使う画面だけ</td><td>Python 3.12かDocker{{owui}}</td><td>Dockerの例では3000番（初期値はほかの機械からも届く）{{owui}}{{owuiserve}}</td><td>独自（名前とロゴの変更に条件）{{owuilic}}</td></tr>
             <tr><th scope="row">vLLM</th><td>サーバー向けのエンジン</td><td>Linux（WindowsはWSLで）{{vllmgpu}}</td><td>—</td><td>Apache 2.0{{vllmpypi}}</td></tr>
             <tr><th scope="row">MLX-LM</th><td>Mac向けのエンジン</td><td>Apple シリコンのMac{{mlxlm}}</td><td>—</td><td>MIT{{mlxlm}}</td></tr>
           </tbody>
         </table>
       </div>
 
-      <p>窓口の「127.0.0.1」や「localhost」は、そのパソコンの中からしか届かない住所です。ほかの機械から使うには設定を変える必要があり、そこが安全のうえでいちばん気をつけるところです（第8章）。</p>
+      <p>窓口の「127.0.0.1」は、そのパソコンの中からしか届かない住所です。Ollama・LM Studio・llama.cppは、初期の設定ではここで待ち受けます。一方、KoboldCppとOpen WebUIは、初期の設定でほかの機械からも届く作りでした。ここが安全のうえでいちばん気をつけるところです（第8章）。</p>
 
       <h2 id="sec-2">Ollama：常駐して、ほかのアプリとつなぐ</h2>
 
-      <p>Ollamaは、裏で常に動いていて、コマンドやほかのアプリから呼ばれるとモデルを読み込むソフトです。12月19日に出たv0.40.25では、中のllama.cppを新しい版に替えています{{ollrel}}。WindowsとmacOSにはアプリがあり、macOSとLinuxは1行のコマンドでも入れられます{{olldl}}。</p>
+      <p>Ollamaは、裏で常に動いていて、コマンドやほかのアプリから呼ばれるとモデルを読み込むソフトです。12月19日に出たv0.40.25では、中のllama.cppを新しい版に替えています{{ollrel}}。WindowsとmacOSにはアプリがあり、どのOSも1行のコマンドで入れられます（WindowsはPowerShell）{{olldl}}。</p>
 
       <section class="item-card">
         <h3>会話の長さの初期値が短い</h3>
         <p class="item-point">VRAM 24GB未満は4K。長い文書や道具を使うなら上げる{{ollctx}}</p>
-        <p>Ollamaの説明書きでは、会話の長さ（コンテキスト長）の初期値はVRAMの量で変わります。24GiB未満は4K、24〜48GiBは32K、48GiB以上は256Kです{{ollctx}}。ウェブ検索やエージェント、コーディングの道具には、<strong>6万4000トークン以上</strong>を勧めています{{ollctx}}。長くするとメモリを多く使うので、②で書いた会話の分の計算と合わせて決めると思います。</p>
+        <p>Ollamaの説明書きでは、会話の長さ（コンテキスト長）の初期値はVRAMの量で変わります。24GiB未満は<strong>4K</strong>、24〜48GiBは32K、48GiB以上は256Kです{{ollctx}}。ウェブ検索やエージェント、コーディングの道具には、<strong>6万4000トークン以上</strong>を勧めています{{ollctx}}。長くするとメモリを多く使うので、②で書いた会話の分の計算と合わせて決めるといいと思います。</p>
         <details class="item-more">
           <summary>くわしく</summary>
           <ul>
@@ -118,7 +118,7 @@
       <section class="item-card">
         <h3>動かせる機械</h3>
         <p class="item-point">MacはMシリーズならGPUも使う。IntelはCPUだけ{{ollmac}}</p>
-        <p>Windowsは10の22H2以降で、NVIDIAのGPUならドライバー551.61以降が要ります{{ollwin}}。AMDのGPUはROCm v7かVulkanで動き、Vulkanが初期の設定です{{ollwin}}。MacはSonoma（14）以降です{{ollmac}}。</p>
+        <p>Windowsは10の22H2以降で、NVIDIAのGPUならドライバー551.61以降が要ります{{ollwin}}。AMDのGPUはROCm v7かVulkanで動き、Vulkanは初期状態で有効になっています{{ollwin}}。MacはSonoma（14）以降です{{ollmac}}。</p>
         <details class="item-more">
           <summary>くわしく</summary>
           <ul>
@@ -180,7 +180,7 @@
 
       <h2 id="sec-4">llama.cpp：本体を直接使う</h2>
 
-      <p>llama.cppは、多くのツールの中で動いているエンジンそのものです。11月13日にv1.0.0が出て、150以上のモデルの作りに対応していると書いています{{llv1}}。12月19日の時点で、番号の付いた版（ビルド）はb13526まで進んでいました{{llrel}}。</p>
+      <p>llama.cppは、多くのツールの中で動いているエンジンそのものです。11月13日にv1.0.0が出て、150を超えるモデルの作りに対応していると書いています{{llv1}}。12月19日の時点で、番号の付いた版（ビルド）はb13526まで進んでいました{{llrel}}。</p>
 
       <section class="item-card">
         <h3>入れ方と、最初のコマンド</h3>
@@ -191,7 +191,8 @@
           <ul>
             <li>-hfで、Hugging Faceのモデルを直接落として動かす{{llreadme}}</li>
             <li>Docker、組み立て済みのファイル、ソースからの組み立てもある{{llreadme}}</li>
-            <li>wingetとHomebrewの版は、新しい版が出ると自動で更新される{{llinstall}}</li>
+            <li>wingetとHomebrewのパッケージは、新しい版が出ると差し替えられる{{llinstall}}</li>
+            <li>手元の分は、winget upgradeやbrew upgradeで更新する</li>
           </ul>
         </details>
       </section>
@@ -250,7 +251,8 @@
         <details class="item-more">
           <summary>くわしく</summary>
           <ul>
-            <li>ブラウザーの画面は、初期値でlocalhost:5001{{kcpp}}</li>
+            <li>ブラウザーで開く住所は、初期値でlocalhost:5001{{kcpp}}</li>
+            <li>--hostを付けないと、ほかの機械からも届く{{kcpphost}}</li>
             <li>OpenAIやOllamaと同じ形の窓口も持っている{{kcpp}}</li>
             <li>1.126.2で、MCPの設定をhttpの住所から読まない変更が入った{{kcpprel}}</li>
           </ul>
@@ -259,7 +261,7 @@
 
       <div class="warning">
         <p class="box-title">KoboldCppには、名前をまねた偽のサイトがある</p>
-        <p>KoboldCppの説明書きでは、「koboldcpp.com」と「koboldcpp.cc」は偽のサイトで、プロジェクトとは関係がないと注意しています{{kcpp}}。入手は、GitHubの公式のリリースからだけにするよう書かれていました。ほかのツールでも、検索で出てきたダウンロードのページが公式かどうかは、一度見ておくと安心だと思います。</p>
+        <p>KoboldCppの説明書きでは、「koboldcpp.com」と「koboldcpp.cc」は偽のサイトで、プロジェクトとは関係がないと注意しています{{kcpp}}。入手は、GitHubの公式のリリースか公式サイト（koboldcpp.net）からだけにするよう書かれていました。ほかのツールでも、検索で出てきたダウンロードのページが公式かどうかは、一度見ておくと安心だと思います。</p>
       </div>
 
       <section class="item-card">
@@ -271,6 +273,8 @@
           <ul>
             <li>pip install open-webuiか、Dockerで入れる{{owui}}</li>
             <li>v0.6.5までの部分は、BSD-3のライセンスのまま{{owuilic}}</li>
+            <li>起動の初期値は0.0.0.0で、ほかの機械からも届く{{owuiserve}}</li>
+            <li>Dockerのポートの公開も、初期値では外から届く{{dockerport}}</li>
             <li>12月18日のv0.14.3は、セキュリティの修正を含むと書いている{{owuirel}}</li>
           </ul>
         </details>
@@ -283,7 +287,7 @@
         <details class="item-more">
           <summary>くわしく</summary>
           <ul>
-            <li>vLLMのGPUは、計算機能の世代7.5以上が要る{{vllmgpu}}</li>
+            <li>NVIDIAのGPUなら、計算機能の世代7.5以上が要る{{vllmgpu}}</li>
             <li>MLX-LMは、pip install mlx-lmで入る{{mlxlm}}</li>
             <li>mlx_lm.chatで会話、mlx_lm.serverで窓口を開ける{{mlxlm}}</li>
           </ul>
@@ -330,7 +334,7 @@
         <details class="item-more">
           <summary>くわしく</summary>
           <ul>
-            <li>LinuxとWindows 10 1903以降のx64で動く{{basalt}}</li>
+            <li>LinuxとWindows 10 1903以降のx64で動く（Arm64の機械も一部）{{basalt}}</li>
             <li>NVIDIAのドライバーはR580以降、CUDA 13が要る{{basalt}}</li>
             <li>ライセンスはMIT{{basaltlic}}</li>
             <li>RTX 4080 SUPERなど、前の世代のGPUでは動かない{{pcwengines}}</li>
@@ -341,7 +345,7 @@
       <section class="item-card">
         <h3>InferSSD</h3>
         <p class="item-point">モデルをSSDから読みながら動かす。llama.cppがもと{{inferssd}}</p>
-        <p>InferSSDは、メインメモリやVRAMより大きいMoEのモデルを、SSDから読みながら動かすエンジンです。ふつうのGGUFをそのまま使い、ブラウザーの画面とOpenAI互換の窓口があります{{inferssd}}。PC Watchの測定では、読み込む速さは速いものの、USB4の細い経路では生成が34.0まで落ちました。32GBのGPUを差した機械では171.6で、正しさも10点でした{{pcwengines}}。</p>
+        <p>InferSSDは、メインメモリやVRAMより大きいMoEのモデルを、SSDから読みながら動かすエンジンです。ふつうのGGUFをそのまま使い、ブラウザーの画面とOpenAI互換の窓口があります{{inferssd}}。PC Watchの測定では、プロンプトを読む速さ（プリフィル）は速いものの、USB4の細い経路では生成が34.0まで落ちました。PCIe x8でつないだ32GBのGPUでは171.6で、正しさも10点でした{{pcwengines}}。</p>
         <details class="item-more">
           <summary>くわしく</summary>
           <ul>
@@ -369,7 +373,7 @@
 
       <div class="note">
         <p class="box-title">日本語に英語や中国語が混ざる</p>
-        <p>PC Watchは、日本語の長い文章を16本ずつ書かせて、英単語や中国語の混ざり方も調べています。UD-Q4_K_MとNVFP4では16本中14本に混ざり、q4_liteでは本文が出た14本すべてに混ざりました{{pcwengines}}。NVFP4でtemperature（答えのばらつき）を0にすると、中国語が混ざった本数は11本から3本に減ったそうです{{pcwengines}}。これはモデルと重みの問題で、エンジンを替えても消えるわけではありません。</p>
+        <p>PC Watchは、日本語の長い文章を16本ずつ書かせて、英単語や中国語の混ざり方も調べています。UD-Q4_K_MとNVFP4では16本中14本に混ざり、q4_liteでは本文が出た14本すべてに混ざりました{{pcwengines}}。NVFP4でtemperature（答えのばらつき）を0にすると、中国語が混ざった本数は11本から3本に減ったそうです{{pcwengines}}。記事は、混ざり方は重みとサンプリングで変わると書いていて、エンジンを替えるだけでは消えないと私は思います。</p>
       </div>
 
       <p>PC Watchの記事は、16GBのGPUなら、Blackwell世代はBasalt、それ以外は入れやすさと正しさでRustingStrataを挙げ、32GBならInferSSDが総合でいちばんという結論でした{{pcwengines}}。ただ、どれも新しいソフトです。私なら最初の1本にはせず、OllamaやLM Studioで動くのを確かめたあと、速さが足りないときに試すと思います。</p>
@@ -420,10 +424,10 @@
 
       <h2 id="sec-8">外に開かない使い方</h2>
 
-      <p>ローカルLLMのツールは、初期の設定では自分のパソコンの中からしか届きません。Ollamaもllama.cppも、初期値は127.0.0.1です{{ollfaq}}{{llserver}}。ところが、ほかの機械から使うために住所を0.0.0.0などに変え、そのままインターネットから届く状態になっている例が、たくさん見つかっています。</p>
+      <p>OllamaとLM Studioとllama.cppは、初期の設定では自分のパソコンの中からしか届きません。Ollamaもllama.cppも、初期値は127.0.0.1です{{ollfaq}}{{llserver}}{{lmsnet}}。ところが、ほかの機械から使うために住所を0.0.0.0などに変え、そのままインターネットから届く状態になっている例が、たくさん見つかっています。</p>
 
       <ol class="timeline">
-        <li><span class="timeline-day">2025年9月</span><p class="timeline-title">Ciscoが、外から届くOllamaを1,139件見つける</p><p class="timeline-note">うち214件（約18.8%）は、モデルを認証なしで使えた{{cisco}}</p></li>
+        <li><span class="timeline-day">2025年9月</span><p class="timeline-title">Ciscoが、外から届くOllamaを1,139件見つける</p><p class="timeline-note">どれも認証なしで届き、214件（約18.8%）はモデルが答えを返した{{cisco}}</p></li>
         <li><span class="timeline-day">2026年5月</span><p class="timeline-title">Ollamaの重いぜい弱性が公開される</p><p class="timeline-note">0.17.1より前が対象。深刻度は10点中9.1{{nvd7482}}</p></li>
         <li><span class="timeline-day">2026年11月</span><p class="timeline-title">Rapid7が、7,675件の外から届くOllamaを調べる</p><p class="timeline-note">54.8%に、持ち主以外が使った跡と見られるモデル名{{rapid7}}</p></li>
       </ol>
@@ -431,7 +435,7 @@
       <section class="item-card">
         <h3>Ollamaには、利用者を確かめる仕組みがない</h3>
         <p class="item-point">外から届くと、だれでもモデルを動かせてしまう{{rapid7}}{{cisco}}</p>
-        <p>Rapid7は、Ollamaには組み込みの認証がないと書いています{{rapid7}}。外から届くOllamaの多くでは、持ち主以外がモデルを入れたり使ったりした跡と見られる名前が見つかりました。ただ、これはモデル名から推し量った数で、乗っ取りを1件ずつ確かめたものではありません{{rapid7}}。勧められているのは、手元か内部のネットワークだけに開き、外から使うなら認証つきの中継をはさむことです{{rapid7}}{{cisco}}。</p>
+        <p>Rapid7は、Ollamaには組み込みの認証がないと書いています{{rapid7}}。外から届くOllamaの半分を超える数で、持ち主以外がモデルを入れたり使ったりした跡と見られる名前が見つかりました。ただ、これはモデル名から推し量った数で、乗っ取りを1件ずつ確かめたものではありません{{rapid7}}。勧められているのは、手元か内部のネットワークだけに開き、外から使うなら認証つきの中継をはさむことです{{rapid7}}{{cisco}}。</p>
         <details class="item-more">
           <summary>くわしく</summary>
           <ul>
@@ -444,11 +448,11 @@
       <section class="item-card">
         <h3>CVE-2026-7482（Ollamaのメモリの読み出し）</h3>
         <p class="item-point">0.17.1より前は、会話やAPIキーが漏れるおそれ{{nvd7482}}</p>
-        <p>NVD（米国の脆弱性の一覧）によると、0.17.1より前のOllamaでは、細工したGGUFを読ませると、メモリの中身を読み出されるおそれがありました。漏れうるのは、環境変数、APIキー、システムプロンプト、ほかの利用者の会話です{{nvd7482}}。使われる窓口には認証がなく、初期の127.0.0.1のままなら外からは届きませんが、0.0.0.0に開く使い方が広く見られると書いています{{nvd7482}}。</p>
+        <p>NVD（米国の脆弱性の一覧）によると、<strong>0.17.1より前</strong>のOllamaでは、/api/createで細工したGGUFからモデルを作らせると、メモリの中身を読み出されるおそれがありました。漏れうるのは、環境変数、APIキー、システムプロンプト、ほかの利用者の会話です{{nvd7482}}。使われる窓口には認証がなく、初期の127.0.0.1のままなら外からは届きませんが、0.0.0.0に開く使い方が広く見られると書いています{{nvd7482}}。</p>
         <details class="item-more">
           <summary>くわしく</summary>
           <ul>
-            <li>深刻度（CVSS 3.1）は9.1で、「緊急」の段階{{nvd7482}}</li>
+            <li>NVDに載った評価（CVSS 3.1）は9.1で、「緊急」の段階{{nvd7482}}</li>
             <li>読み出した中身は、別の窓口で外に送られるおそれがある{{nvd7482}}</li>
             <li>12月の時点の版はv0.40.25で、古い版なら更新する{{ollrel}}</li>
           </ul>
@@ -464,7 +468,7 @@
           <ul>
             <li>llama-serverのCORSの初期値は「*」（どこからでも）{{llserver}}</li>
             <li>--cors-originsで、呼び出しを許す出どころを絞れる{{llserver}}</li>
-            <li>Ollamaは初期値で、127.0.0.1と0.0.0.0からの呼び出しだけを許す{{ollfaq}}</li>
+            <li>Ollamaは、ブラウザーからの呼び出しの出どころを初期値で絞っている{{ollfaq}}</li>
           </ul>
         </details>
       </section>
@@ -478,7 +482,7 @@
         <li><span class="timeline-day">2</span><p class="timeline-title">ほかのアプリからも使うならOllama</p><p class="timeline-note">常駐して窓口を開く。会話の長さの初期値は先に見直す{{ollctx}}</p></li>
         <li><span class="timeline-day">3</span><p class="timeline-title">細かく調整したいならllama.cpp</p><p class="timeline-note">置き分けや長さを自分で決められる。小さなLlamaアプリもある{{llserver}}{{llapp}}</p></li>
         <li><span class="timeline-day">4</span><p class="timeline-title">速さが足りなければ新しいエンジン</p><p class="timeline-note">GPUの世代とVRAMの量で、合うものが変わる{{pcwengines}}</p></li>
-        <li><span class="timeline-day">5</span><p class="timeline-title">どれでも、窓口は外に開かない</p><p class="timeline-note">ほかの機械から使うなら、認証かVPNをはさむ{{rapid7}}{{lmsnet}}</p></li>
+        <li><span class="timeline-day">5</span><p class="timeline-title">どれでも、窓口は外に開かない</p><p class="timeline-note">ほかの機械から使うなら、認証つきの中継かVPNをはさむ{{rapid7}}{{lmsnet}}{{cisco}}</p></li>
       </ol>
 
       <div class="note">
