@@ -1,0 +1,650 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#2f55c9">
+  <title>ローカルLLMノート⑥ モデル一覧（2026年12月）：最上位から家庭のパソコン向けまで、大きさ・必要なメモリ・ライセンス・日本語の評価｜雑学アーカイブ</title>
+  <meta name="description" content="2026年12月時点で重みが公開されている主なLLMを、最上位・中型・小型・日本の公開元に分け、パラメータの数、4bitのファイルの大きさ、必要なメモリの目安、ライセンス、評価サイトの順位をモデルカードで調べた。Kimi K3.1 Pro・DeepSeek V4.1・Muse Glimmer 1.5・Qwen4・Gemma 4・LLM-jp-4.1など">
+  <link rel="canonical" href="https://atsatshub.github.io/research-notes/articles/local-llm-models-2026.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="雑学アーカイブ">
+  <meta property="og:title" content="ローカルLLMノート⑥ モデル一覧（2026年12月）：最上位から家庭のパソコン向けまで、大きさ・必要なメモリ・ライセンス・日本語の評価">
+  <meta property="og:description" content="2026年12月時点で重みが公開されている主なLLMを、最上位・中型・小型・日本の公開元に分け、パラメータの数、4bitのファイルの大きさ、必要なメモリの目安、ライセンス、評価サイトの順位をモデルカードで調べた。Kimi K3.1 Pro・DeepSeek V4.1・Muse Glimmer 1.5・Qwen4・Gemma 4・LLM-jp-4.1など">
+  <meta property="og:url" content="https://atsatshub.github.io/research-notes/articles/local-llm-models-2026.html">
+  <meta property="og:image" content="https://atsatshub.github.io/research-notes/articles/images/local-llm-models-2026/server-racks.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" type="application/rss+xml" title="雑学アーカイブ 新着記事" href="../feed.xml">
+  <link rel="stylesheet" href="../assets/style.css">
+  <script src="../assets/site.js"></script>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../assets/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"ローカルLLMノート⑥ モデル一覧（2026年12月）：最上位から家庭のパソコン向けまで、大きさ・必要なメモリ・ライセンス・日本語の評価","description":"2026年12月時点で重みが公開されている主なLLMを、最上位・中型・小型・日本の公開元に分け、パラメータの数、4bitのファイルの大きさ、必要なメモリの目安、ライセンス、評価サイトの順位をモデルカードで調べた。Kimi K3.1 Pro・DeepSeek V4.1・Muse Glimmer 1.5・Qwen4・Gemma 4・LLM-jp-4.1など","inLanguage":"ja","datePublished":"2026-12-19","dateModified":"2026-12-19","mainEntityOfPage":"https://atsatshub.github.io/research-notes/articles/local-llm-models-2026.html","image":["https://atsatshub.github.io/research-notes/assets/ogp.png","https://atsatshub.github.io/research-notes/articles/images/local-llm-models-2026/server-racks.jpg"],"author":{"@type":"Organization","name":"雑学アーカイブ","url":"https://atsatshub.github.io/research-notes/about.html"},"publisher":{"@type":"Organization","name":"雑学アーカイブ","url":"https://atsatshub.github.io/research-notes/about.html","logo":{"@type":"ImageObject","url":"https://atsatshub.github.io/research-notes/assets/apple-touch-icon.png"}}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://atsatshub.github.io/research-notes/"},{"@type":"ListItem","position":2,"name":"ローカルLLMノート","item":"https://atsatshub.github.io/research-notes/?cat=%E3%83%AD%E3%83%BC%E3%82%AB%E3%83%ABLLM%E3%83%8E%E3%83%BC%E3%83%88"},{"@type":"ListItem","position":3,"name":"ローカルLLMノート⑥ モデル一覧（2026年12月）：最上位から家庭のパソコン向けまで、大きさ・必要なメモリ・ライセンス・日本語の評価"}]}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">本文へ移動</a>
+  <header class="site-header">
+    <div class="container">
+      <a class="site-title" href="../index.html"><svg class="logo-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" style="fill:var(--accent)"/><rect x="13" y="15" width="38" height="11" rx="3.5" style="fill:var(--accent-ink)"/><path d="M17 30h30v14.5A4.5 4.5 0 0 1 42.5 49h-21A4.5 4.5 0 0 1 17 44.5z" style="fill:var(--accent-ink)"/><rect x="26" y="35" width="12" height="4.5" rx="2.25" style="fill:var(--accent)"/></svg>雑学アーカイブ</a>
+      <nav class="site-nav" aria-label="サイト内"><a class="nav-link" href="../index.html">記事一覧</a><a class="nav-link" href="../about.html">このサイトについて</a></nav>
+    </div>
+  </header>
+
+  <main class="container" id="main">
+    <article>
+      <p class="breadcrumb"><a href="../index.html">トップ</a> › <a href="../index.html?cat=%E3%83%AD%E3%83%BC%E3%82%AB%E3%83%ABLLM%E3%83%8E%E3%83%BC%E3%83%88">ローカルLLMノート</a></p>
+
+      <h1>ローカルLLMノート⑥ モデル一覧（2026年12月）：最上位から家庭のパソコン向けまで、大きさ・必要なメモリ・ライセンス・日本語の評価</h1>
+
+      <ul class="article-meta">
+        <li>調査日: <time datetime="2026-12-19">2026年12月19日</time></li>
+        <li><span class="tag">ローカルLLMノート 6/8</span></li>
+      </ul>
+
+      <section class="summary" aria-label="要点まとめ">
+        <p class="summary-title">要点まとめ</p>
+        <ul>
+          <li>公開モデルの評価の最上位はKimi K3.1 Pro。ただし2.8兆パラメータ<a class="ref" href="#src-1">[1]</a><a class="ref" href="#src-2">[2]</a></li>
+          <li>家庭向けの中心は、Muse Glimmer 1.5・Qwen4など30B前後<a class="ref" href="#src-3">[3]</a></li>
+          <li>30B前後は、4bitで<strong>17〜33GB</strong>のファイル。メモリはそれ以上が要る<a class="ref" href="#src-4">[4]</a><a class="ref" href="#src-5">[5]</a></li>
+          <li>日本語の評価表では、公開モデルでGemma 4 31Bが一番上<a class="ref" href="#src-6">[6]</a></li>
+          <li>中型はApache 2.0が多い。最上位は条件付きの独自のものが多い<a class="ref" href="#src-7">[7]</a><a class="ref" href="#src-8">[8]</a></li>
+        </ul>
+      </section>
+
+      <nav class="toc" aria-label="この記事の目次">
+        <p class="toc-title">目次</p>
+        <ol>
+          <li><a href="#sec-1">モデルを3つの大きさに分けて見る</a></li>
+          <li><a href="#sec-2">評価サイトの順位（2026年12月）</a></li>
+          <li><a href="#sec-3">最上位のモデル（データセンター向け）</a></li>
+          <li><a href="#sec-4">家庭のパソコンで動く中型のモデル</a></li>
+          <li><a href="#sec-5">8〜16GBで動く小さいモデル</a></li>
+          <li><a href="#sec-6">日本の公開元のモデル</a></li>
+          <li><a href="#sec-7">ライセンスの違い</a></li>
+          <li><a href="#sec-8">メモリの量ごとの候補</a></li>
+          <li><a href="#sec-9">2026年後半の動き</a></li>
+          <li><a href="#sources">出典</a></li>
+        </ol>
+      </nav>
+
+      <button type="button" class="expand-all" hidden>くわしくをすべて開く</button>
+
+      <p>ローカルLLMのモデルを探すと、毎週のように新しい名前が出てきます。12月だけでも、Amazon Ergo（1日）、Qwen4-35B-A3B（4日）、Mistral 5（17日）が公開されました<a class="ref" href="#src-9">[9]</a><a class="ref" href="#src-10">[10]</a><a class="ref" href="#src-11">[11]</a>。評価サイトで上位のモデルを見つけても、数兆パラメータあって家では動かない、ということもよくあります。</p>
+
+      <p>そこで、2026年12月19日の時点で公開されている主なモデルを、大きさごとに分けて並べました。数字は、各社がHugging Face（モデルの共有サイト）に載せたモデルカード（説明書き）と、評価サイトの値です。性能の数字は公開元の主張で、私が自分で測ったものではありません。シリーズの<a href="local-llm-hajimekata.html">①入門</a>もあわせてどうぞ。</p>
+
+      <figure class="photo">
+        <img src="images/local-llm-models-2026/server-racks.jpg" width="1200" height="800" loading="lazy" alt="白い天井の部屋に、黒い金属の棚が何列も並び、青や灰色のケーブルが通っている">
+        <figcaption>データセンターのサーバーの棚。最上位のモデルは、こうした所で動かす大きさ</figcaption>
+      </figure>
+
+      <h2 id="sec-1">モデルを3つの大きさに分けて見る</h2>
+
+      <p>モデルの大きさは、パラメータ（重みなどの数値）の数で表します。最近の大きなモデルの多くは「MoE（専門家の混合）」という作りです。たとえばQwen4-35B-A3Bは、全部で350億あるうち、1語（トークン）を作るごとに使うのは約30億だけです<a class="ref" href="#src-7">[7]</a>。ただ、使わない部分もメモリに載せておく必要があります<a class="ref" href="#src-12">[12]</a>。なので、家で動くかどうかは、主に「全体の大きさ」で決まります。</p>
+
+      <div class="table-wrap">
+        <table>
+          <caption>モデルの大きさと、動かす場所の目安（分け方は私によるもの）</caption>
+          <thead>
+            <tr>
+              <th scope="col">分け方</th>
+              <th scope="col">全体のパラメータ</th>
+              <th scope="col">動かす場所</th>
+              <th scope="col">例</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">最上位</th><td>数千億〜数兆</td><td>データセンターのGPUを何枚も使う</td><td>Kimi K3.1 Pro、DeepSeek V4.1 Flash、Amazon Ergo</td></tr>
+            <tr><th scope="row">中型</th><td>約200億〜600億</td><td>VRAM 24〜32GBのGPUか、メモリの多いMac</td><td>Muse Glimmer 1.5、Qwen4-35B-A3B、Inkling 2 Mini</td></tr>
+            <tr><th scope="row">小型</th><td>数億〜200億</td><td>8〜16GBのふつうのパソコン</td><td>Gemma 4 E4B・12B、gpt-oss-20b</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>中型と最上位の間には、全体は大きくても1語ごとに使う部分が小さいモデルもあります。Strataのようなソフトは、そうしたモデルをGPUとメインメモリに分けて置き、12GB以上のGPUでも動くようにするものです<a class="ref" href="#src-13">[13]</a>（シリーズの<a href="local-llm-strata.html">④Strata</a>で取り上げています）。</p>
+
+      <h2 id="sec-2">評価サイトの順位（2026年12月）</h2>
+
+      <p>英語圏でよく引かれる評価サイトの一つが、Artificial Analysisです。いくつかの試験の結果をまとめた「Intelligence Index」という点数で、モデルを並べています。重みが公開されたモデルだけの表は、次のとおりでした<a class="ref" href="#src-1">[1]</a>。</p>
+
+      <figure class="bar-chart">
+        <figcaption class="chart-title">重みが公開されたモデルの点数 <span class="chart-sub">（Artificial Analysis Intelligence Index v5.1、上位8つ）</span><a class="ref" href="#src-1">[1]</a></figcaption>
+        <div role="img" aria-label="Artificial Analysisの重みが公開されたモデルの点数。Kimi K3.1 Pro 43、DeepSeek V4.1 Flash 1214（Max）38、Mistral 5 Flash（Max）37、Amazon Ergo 35、Tencent Hy4 32、Muse Glimmer 1.5（Xhigh）31、Inkling 2 Small 28、Qwen4 35B A3B（Xhigh）24">
+          <div class="bar-row"><span class="bar-label">Kimi K3.1 Pro</span><span class="bar-track"><span class="bar" style="width:96%"></span></span><span class="bar-value">43</span></div>
+          <div class="bar-row"><span class="bar-label">DeepSeek V4.1 Flash</span><span class="bar-track"><span class="bar" style="width:84%"></span></span><span class="bar-value">38</span></div>
+          <div class="bar-row"><span class="bar-label">Mistral 5 Flash</span><span class="bar-track"><span class="bar" style="width:82%"></span></span><span class="bar-value">37</span></div>
+          <div class="bar-row"><span class="bar-label">Amazon Ergo</span><span class="bar-track"><span class="bar" style="width:78%"></span></span><span class="bar-value">35</span></div>
+          <div class="bar-row"><span class="bar-label">Tencent Hy4</span><span class="bar-track"><span class="bar" style="width:71%"></span></span><span class="bar-value">32</span></div>
+          <div class="bar-row is-key"><span class="bar-label">Muse Glimmer 1.5</span><span class="bar-track"><span class="bar" style="width:69%"></span></span><span class="bar-value">31</span></div>
+          <div class="bar-row"><span class="bar-label">Inkling 2 Small</span><span class="bar-track"><span class="bar" style="width:62%"></span></span><span class="bar-value">28</span></div>
+          <div class="bar-row"><span class="bar-label">Qwen4-35B-A3B</span><span class="bar-track"><span class="bar" style="width:53%"></span></span><span class="bar-value">24</span></div>
+        </div>
+      </figure>
+
+      <p>上位5つは、どれも全体で数千億〜数兆パラメータあります。家庭のパソコンで動く大きさで一番上だったのは、30BのMuse Glimmer 1.5でした。同じサイトの全体の表では、重みを公開していないモデルの最上位（Claude Fable 5.2 Max）が62で、公開モデルの最上位とは<strong>20点ほど</strong>の差があります<a class="ref" href="#src-14">[14]</a>。</p>
+
+      <section class="item-card">
+        <h3>家庭向けの大きさだけの順位</h3>
+        <p class="item-point">4B〜40Bの中では、Muse Glimmer 1.5が1位<a class="ref" href="#src-3">[3]</a></p>
+        <p>Artificial Analysisは、4B〜40Bのモデルだけの表も出しています。こちらは「Progress Index v1」という別の点数で、上の表とは比べられません<a class="ref" href="#src-3">[3]</a>。</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>1位Muse Glimmer 1.5（324）、2位Qwen4-35B-A3B（305）<a class="ref" href="#src-3">[3]</a></li>
+            <li>3位Inkling 2 Mini（300）、4位Nanbeige4.3-33B（299）<a class="ref" href="#src-3">[3]</a></li>
+            <li>順位は、同じモデルの設定違いを1つに数えたもの<a class="ref" href="#src-3">[3]</a></li>
+            <li>Metaはカードで、Intelligence Indexを34と書いている<a class="ref" href="#src-15">[15]</a></li>
+            <li>カードの値は指標の古い版（v5.0.2）で、上の表（v5.1）とは版が違う<a class="ref" href="#src-15">[15]</a><a class="ref" href="#src-1">[1]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>日本語の評価</h3>
+        <p class="item-point">Swallowの表では、公開モデルでGemma 4 31Bが1位<a class="ref" href="#src-6">[6]</a></p>
+        <p>東京科学大学などのSwallowのチームは、日本語の試験の平均点でモデルを並べた表を公開しています<a class="ref" href="#src-6">[6]</a>。会話向けに仕上げたモデルの表で、重みが公開されたモデルのうち日本語の平均が高かったのは次の5つでした。表全体では、GPT-5.4 Thinking（0.717）など、重みを公開していないモデルが上にいます<a class="ref" href="#src-6">[6]</a>。</p>
+        <div class="table-wrap">
+          <table>
+            <caption>日本語の平均点の上位（重みが公開されたモデル。Swallow LLM Leaderboard v2、事後学習モデル）</caption>
+            <thead>
+              <tr><th scope="col">順</th><th scope="col">モデル</th><th scope="col">日本語の平均</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>1</td><td>Gemma 4 31B IT</td><td>0.675</td></tr>
+              <tr><td>2</td><td>Gemma 4 26B-A4B IT</td><td>0.646</td></tr>
+              <tr><td>3</td><td>Qwen3.5-122B-A10B</td><td>0.640</td></tr>
+              <tr><td>4</td><td>Qwen3-235B-A22B-Thinking-2507</td><td>0.626</td></tr>
+              <tr><td>5</td><td>Qwen3.5-27B</td><td>0.621</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>表に更新日はなく、12月に出たQwen4などは載っていなかった<a class="ref" href="#src-6">[6]</a></li>
+            <li>国内のチームのモデルでは、GPT-OSS Swallow 120Bが最上位（0.600）<a class="ref" href="#src-6">[6]</a></li>
+            <li>W&amp;B JapanのNejumiの表は、最終更新が2026年7月28日だった<a class="ref" href="#src-16">[16]</a></li>
+            <li>Qwen4やMuse Glimmer 1.5のカードには、日本語の評価が書かれていない<a class="ref" href="#src-7">[7]</a><a class="ref" href="#src-15">[15]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <h2 id="sec-3">最上位のモデル（データセンター向け）</h2>
+
+      <p>評価サイトの上位に並ぶモデルです。重みは無料で取得できますが、どれも数百GB以上あり、家庭のパソコンでは動きません。自分で動かすより、各社のサービスや、APIを提供する会社を通して使うのが現実的だと思います。</p>
+
+      <div class="table-wrap">
+        <table>
+          <caption>最上位の公開モデル（2026年12月19日閲覧）</caption>
+          <thead>
+            <tr>
+              <th scope="col">モデル</th>
+              <th scope="col">公開元</th>
+              <th scope="col">全体／1語ごと</th>
+              <th scope="col">文脈の長さ</th>
+              <th scope="col">ライセンス</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Kimi K3.1 Pro</th><td>Moonshot AI</td><td>2.8兆／1,040億</td><td>約100万</td><td>独自（MITに近く、条件付き）<a class="ref" href="#src-2">[2]</a></td></tr>
+            <tr><th scope="row">DeepSeek V4.1 Flash 1214</th><td>DeepSeek</td><td>5,520億／160億<a class="ref" href="#src-1">[1]</a></td><td>約100万</td><td>MIT<a class="ref" href="#src-17">[17]</a></td></tr>
+            <tr><th scope="row">Mistral 5 Flash</th><td>Mistral AI</td><td>4,221億／241億</td><td>約100万</td><td>独自（MITを改変）<a class="ref" href="#src-18">[18]</a></td></tr>
+            <tr><th scope="row">Amazon Ergo</th><td>Amazon</td><td>1.1兆／550億</td><td>約100万</td><td>独自（利用方針を守れば商用可）<a class="ref" href="#src-19">[19]</a></td></tr>
+            <tr><th scope="row">Tencent Hy4</th><td>Tencent</td><td>7,700億／490億</td><td>約100万</td><td>Tencent Hy License<a class="ref" href="#src-20">[20]</a></td></tr>
+            <tr><th scope="row">GLM-5.3</th><td>Z.ai</td><td>7,530億／記載なし<a class="ref" href="#src-21">[21]</a></td><td>約100万<a class="ref" href="#src-21">[21]</a></td><td>独自（MITに近く、条件付き）<a class="ref" href="#src-22">[22]</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <section class="item-card">
+        <h3>Kimi K3.1 Pro（Moonshot AI）</h3>
+        <p class="item-point">公開モデルの評価で1位。重みは11月に公開<a class="ref" href="#src-1">[1]</a><a class="ref" href="#src-23">[23]</a><a class="ref" href="#src-2">[2]</a></p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>896の専門家から1語ごとに16個を選ぶMoE。画像も読める<a class="ref" href="#src-2">[2]</a></li>
+            <li>量子化を考えた学習をして、4bit（MXFP4）の形で配られている<a class="ref" href="#src-2">[2]</a></li>
+            <li>Terminal-Bench 4.0は65.7%（Claude Opus 5.5は66.4%）<a class="ref" href="#src-23">[23]</a></li>
+            <li>商用で月の利用者が1億人を超えるなどの場合、画面に名前を出す決まり<a class="ref" href="#src-8">[8]</a></li>
+            <li>モデルを貸す事業をしていて、会社の売上が年2,000万ドル超なら別の契約が要る<a class="ref" href="#src-8">[8]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>DeepSeek V4.1 Flash（DeepSeek）</h3>
+        <p class="item-point">MITで、条件の少ない最上位。12月半ばに新しい版<a class="ref" href="#src-17">[17]</a></p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>名前の末尾の「1214」が最新で、ほかに「1017」などの版がある<a class="ref" href="#src-17">[17]</a></li>
+            <li>全体は5,520億パラメータで、1語を書くごとに使うのは160億<a class="ref" href="#src-1">[1]</a></li>
+            <li>文脈の長さは約100万トークン<a class="ref" href="#src-17">[17]</a></li>
+            <li>Terminal-Bench 4.1は61.1（公開元の表）<a class="ref" href="#src-17">[17]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>Mistral 5 Flash・Nano（Mistral AI）</h3>
+        <p class="item-point">12月17日に試験版を公開。NanoはGPU 1枚で動く大きさ<a class="ref" href="#src-11">[11]</a></p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>Flashは4,221億、Nanoは952億パラメータ（1語ごとに約67億）<a class="ref" href="#src-18">[18]</a><a class="ref" href="#src-24">[24]</a></li>
+            <li>Nanoの必要な機材は「H100かH200を1枚」。家庭用のGPUではない<a class="ref" href="#src-24">[24]</a></li>
+            <li>NanoはNVIDIAと共同で事前学習したと書かれている<a class="ref" href="#src-24">[24]</a></li>
+            <li>モデルを貸すサービスや、年の売上が10億ドルを超える組織は別の契約が要る<a class="ref" href="#src-24">[24]</a></li>
+            <li>公開元は「試験版で、まだ改良が続く」と書いている<a class="ref" href="#src-11">[11]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>Amazon Ergo・Tencent Hy4・GLM-5.3</h3>
+        <p class="item-point">ほかにも、大手が数千億〜1兆超のモデルを公開している</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>Amazon Ergoは12月1日公開。ソフト開発やエージェントの仕事向けだという<a class="ref" href="#src-9">[9]</a></li>
+            <li>Ergoは常に考えてから答える型で、4bit版でも626GBある<a class="ref" href="#src-19">[19]</a></li>
+            <li>Tencent Hy4は画像も読め、考える・考えないを切り替えられる<a class="ref" href="#src-20">[20]</a></li>
+            <li>GLM-5.3は文章だけのモデル。小さめのGLM-5.3-Flash（3,200億）もある<a class="ref" href="#src-22">[22]</a><a class="ref" href="#src-25">[25]</a></li>
+            <li>GLM-5.3は、モデルを貸す事業で売上が年100億ドル超なら、Z.aiの審査が要る<a class="ref" href="#src-26">[26]</a></li>
+            <li>GLM-5.3の重みは、8月28日にHugging Faceで公開された<a class="ref" href="#src-21">[21]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>MiniMax-M4は、重みを見つけられなかった</h3>
+        <p class="item-point">12月7日に論文が出たが、配布の場所は確認できず<a class="ref" href="#src-27">[27]</a></p>
+        <p>論文では、2.74兆パラメータ（1語ごとに660億）の「重みを公開するモデル」と書かれています<a class="ref" href="#src-27">[27]</a>。ただ、MiniMaxのHugging Faceのページにある最新の言語モデルはMiniMax-M3系で、M4は見当たりませんでした<a class="ref" href="#src-28">[28]</a>。</p>
+      </section>
+
+      <h2 id="sec-4">家庭のパソコンで動く中型のモデル</h2>
+
+      <p>全体で300億前後のモデルは、4bitに量子化（数値の精度を下げて小さくすること）すると、VRAM 24〜32GBのGPUか、メモリの多いMacで動く大きさになります。主なモデルの、4bit前後のファイルの大きさを並べました。</p>
+
+      <figure class="bar-chart">
+        <figcaption class="chart-title">4bit前後のファイルの大きさ <span class="chart-sub">（GB。ファイルの種類は出典ごとに違う）</span><a class="ref" href="#src-29">[29]</a><a class="ref" href="#src-30">[30]</a><a class="ref" href="#src-4">[4]</a><a class="ref" href="#src-31">[31]</a><a class="ref" href="#src-32">[32]</a><a class="ref" href="#src-5">[5]</a></figcaption>
+        <div role="img" aria-label="4bit前後のファイルの大きさ。gpt-oss-20b 14GB（Ollama）、Qwen3.8-27B 16.6GB（Unsloth UD-Q4_K_M）、Inkling 2 Mini 17.6GB（ggml-org IQ4_NL）、Muse Glimmer 1.5 19GB（Ollama）、Gemma 4 31B 19〜20GB（Ollama）、Qwen4-35B-A3B 32.9GB（ggml-org Q4_K_M）">
+          <div class="bar-row"><span class="bar-label">gpt-oss-20b</span><span class="bar-track"><span class="bar" style="width:40%"></span></span><span class="bar-value">14</span></div>
+          <div class="bar-row"><span class="bar-label">Qwen3.8-27B</span><span class="bar-track"><span class="bar" style="width:47%"></span></span><span class="bar-value">16.6</span></div>
+          <div class="bar-row"><span class="bar-label">Inkling 2 Mini</span><span class="bar-track"><span class="bar" style="width:50%"></span></span><span class="bar-value">17.6</span></div>
+          <div class="bar-row"><span class="bar-label">Muse Glimmer 1.5</span><span class="bar-track"><span class="bar" style="width:54%"></span></span><span class="bar-value">19</span></div>
+          <div class="bar-row"><span class="bar-label">Gemma 4 31B</span><span class="bar-track"><span class="bar" style="width:57%"></span></span><span class="bar-value">19〜20</span></div>
+          <div class="bar-row is-key"><span class="bar-label">Qwen4-35B-A3B</span><span class="bar-track"><span class="bar" style="width:94%"></span></span><span class="bar-value">32.9</span></div>
+        </div>
+      </figure>
+
+      <p>Qwen4-35B-A3Bは「35B」という名前なのに、ファイルはほかの<strong>倍近く</strong>あります。本体の350億に加えて、約200億の「n-gram埋め込み」という部分を持ち、全体では約560億あるためです<a class="ref" href="#src-7">[7]</a><a class="ref" href="#src-10">[10]</a>。名前の数字だけで大きさを決めず、ファイルの大きさを見るのがいいと思います。どれも、ファイルとは別に、会話の長さに応じたメモリが要ります。</p>
+
+      <section class="item-card">
+        <h3>Muse Glimmer 1.5（Meta）</h3>
+        <p class="item-point"><strong>24GB</strong>のGPUか32GBのMacで動く30B。12月に公開<a class="ref" href="#src-15">[15]</a><a class="ref" href="#src-31">[31]</a></p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>約296億パラメータ（画像を読む部分を含む）。画像と動画も読める<a class="ref" href="#src-15">[15]</a></li>
+            <li>文脈は100万トークン超。学習データは2026年2月末まで<a class="ref" href="#src-15">[15]</a></li>
+            <li>Apache 2.0。Ollamaでは約19GB。4bitなら24GBのGPUで動く<a class="ref" href="#src-31">[31]</a></li>
+            <li>考える強さを4段階で選べ、既定は一番強い「xhigh」<a class="ref" href="#src-15">[15]</a></li>
+            <li>カードには、まだ一部のソフトが正式に対応していないという注意がある<a class="ref" href="#src-15">[15]</a></li>
+            <li>8月の1.0版は、100以上の言語のデータで学習したと書いている<a class="ref" href="#src-33">[33]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>Qwen4-35B-A3B（Qwen）</h3>
+        <p class="item-point">Qwen4の最初の公開モデル。軽く動くMoEで、画像と動画も読む<a class="ref" href="#src-10">[10]</a></p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>12月4日公開。Apache 2.0で、文脈は約100万トークン<a class="ref" href="#src-10">[10]</a><a class="ref" href="#src-7">[7]</a></li>
+            <li>1語ごとに使うのは、カードでは30億、ブログでは約38億と書かれている<a class="ref" href="#src-7">[7]</a><a class="ref" href="#src-10">[10]</a></li>
+            <li>考える強さを4段階から選べ、「off」にもできる<a class="ref" href="#src-7">[7]</a></li>
+            <li>Ollamaのqwen4は37GB<a class="ref" href="#src-34">[34]</a></li>
+            <li>UnslothのGGUF版は月に約3,760万回ダウンロードされ、公式の約42万回より多い<a class="ref" href="#src-35">[35]</a><a class="ref" href="#src-7">[7]</a></li>
+            <li>カードには「Qwen4の公開モデルのシリーズは、これから出していく」とある<a class="ref" href="#src-7">[7]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>Inkling 2 Mini（Thinking Machines Lab）</h3>
+        <p class="item-point">11月20日公開の264億パラメータ。32GB以上のMacかGPU向け<a class="ref" href="#src-36">[36]</a></p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>同じ層を繰り返し使う作りのMoEで、1語ごとに約54億分の計算をする<a class="ref" href="#src-36">[36]</a></li>
+            <li>Apple製のMacはメモリ32GB以上、ほかのGPUはVRAM 32GB以上を勧める<a class="ref" href="#src-36">[36]</a></li>
+            <li>Apache 2.0に加え、改変版にも及ぶ利用方針がある（⑦で取り上げる予定）<a class="ref" href="#src-36">[36]</a><a class="ref" href="#src-37">[37]</a></li>
+            <li>考える強さを最低にしても、考える処理は完全には止まらないとある<a class="ref" href="#src-36">[36]</a></li>
+            <li>兄弟のInkling 2 Small（5,940億）は、VRAM 500GB以上が要る<a class="ref" href="#src-38">[38]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>Qwen3.8-27B（Qwen）</h3>
+        <p class="item-point">8月公開の27B。MoEでない分、4bitで約17GBに収まる<a class="ref" href="#src-39">[39]</a><a class="ref" href="#src-30">[30]</a></p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>画像と動画も読め、文脈は約26万トークン（100万まで延ばせる）<a class="ref" href="#src-39">[39]</a></li>
+            <li>Apache 2.0。Hugging Faceでの月のダウンロードは約350万<a class="ref" href="#src-39">[39]</a></li>
+            <li>SWE-bench Proは61.7、GPQA Diamondは89.2（公開元の表）<a class="ref" href="#src-39">[39]</a></li>
+            <li>より大きいQwen3.8-Flash-Next（1,250億）は、別のライセンスの試験版<a class="ref" href="#src-40">[40]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>Gemma 4 31B・26B A4B（Google）</h3>
+        <p class="item-point">3月公開。日本語の表で、公開モデルの1位と2位<a class="ref" href="#src-41">[41]</a><a class="ref" href="#src-6">[6]</a></p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>4bitの重みは31Bで17.5GB、26B A4Bで14.4GB（余裕20%込み）<a class="ref" href="#src-12">[12]</a></li>
+            <li>Apache 2.0。12月までに、新しい世代の汎用のGemmaは出ていない<a class="ref" href="#src-12">[12]</a><a class="ref" href="#src-41">[41]</a></li>
+            <li>12月3日には、医療向けのMedGemma 2（E4B・26B A4B）が出た<a class="ref" href="#src-41">[41]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <h2 id="sec-5">8〜16GBで動く小さいモデル</h2>
+
+      <p>ノートパソコンや、GPUのないパソコンで試すなら、このくらいの大きさからになります。Googleは、Gemma 4の大きさごとに要るメモリを表にしています<a class="ref" href="#src-12">[12]</a>。</p>
+
+      <figure class="bar-chart">
+        <figcaption class="chart-title">Gemma 4の大きさごとに要るメモリ <span class="chart-sub">（GB。4bit＝Q4_0、重みだけで余裕20%込み）</span><a class="ref" href="#src-12">[12]</a></figcaption>
+        <div role="img" aria-label="Gemma 4の大きさごとに要るメモリ。E2B 2.9GB、E4B 4.5GB、12B 6.7GB、26B A4B 14.4GB、31B 17.5GB">
+          <div class="bar-row"><span class="bar-label">E2B</span><span class="bar-track"><span class="bar" style="width:16%"></span></span><span class="bar-value">2.9</span></div>
+          <div class="bar-row is-key"><span class="bar-label">E4B</span><span class="bar-track"><span class="bar" style="width:25%"></span></span><span class="bar-value">4.5</span></div>
+          <div class="bar-row"><span class="bar-label">12B</span><span class="bar-track"><span class="bar" style="width:37%"></span></span><span class="bar-value">6.7</span></div>
+          <div class="bar-row"><span class="bar-label">26B A4B</span><span class="bar-track"><span class="bar" style="width:80%"></span></span><span class="bar-value">14.4</span></div>
+          <div class="bar-row"><span class="bar-label">31B</span><span class="bar-track"><span class="bar" style="width:97%"></span></span><span class="bar-value">17.5</span></div>
+        </div>
+      </figure>
+
+      <section class="item-card">
+        <h3>Gemma 4 E2B・E4B・12B（Google）</h3>
+        <p class="item-point">小さい版も画像・動画・音声を読める。E4Bは4bitで<strong>4.5GB</strong><a class="ref" href="#src-12">[12]</a></p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>音声を読めるのはE2B・E4B・12Bの3つ<a class="ref" href="#src-12">[12]</a></li>
+            <li>12Bは6月3日に追加された<a class="ref" href="#src-41">[41]</a></li>
+            <li>表の値は重みだけで、会話の分のメモリは別に要る<a class="ref" href="#src-12">[12]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>gpt-oss-20b（OpenAI）</h3>
+        <p class="item-point"><strong>16GB</strong>で動く。OpenAIの汎用の公開モデルは今もこれ<a class="ref" href="#src-42">[42]</a><a class="ref" href="#src-43">[43]</a></p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>2025年8月5日公開で、Apache 2.0<a class="ref" href="#src-42">[42]</a></li>
+            <li>Ollamaでは14GB<a class="ref" href="#src-29">[29]</a></li>
+            <li>Hugging Faceでの月のダウンロードは500万を超える<a class="ref" href="#src-43">[43]</a></li>
+            <li>gpt-ossの派生で後に出たのは、安全判定用のgpt-oss-safeguardだけ<a class="ref" href="#src-43">[43]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>Qwen3.5の小さい版・Ministral 3</h3>
+        <p class="item-point">数億〜140億の小さいモデル。軽いが、できることは限られる</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>Qwen3.5には0.8B・2B・4B・9Bなどの小さい版がある（3月公開）<a class="ref" href="#src-44">[44]</a></li>
+            <li>小さいQwenは、調べた範囲ではQwen3.5が一番新しかった<a class="ref" href="#src-45">[45]</a></li>
+            <li>Mistral AIのMinistral 3は、3B・8B・14Bの3つ<a class="ref" href="#src-46">[46]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <h2 id="sec-6">日本の公開元のモデル</h2>
+
+      <p>国内の大学や研究所、企業も、日本語に力を入れたモデルを公開しています。評価表の点では、海外の大きなモデルに届いていないものが多いです<a class="ref" href="#src-6">[6]</a>。それでも、日本語のデータで学習した中身が公開されている点や、国内の会社が作っている点で、選ぶ理由はあると思います。</p>
+
+      <div class="table-wrap">
+        <table>
+          <caption>日本の公開元の主なモデル（2026年12月19日閲覧）</caption>
+          <thead>
+            <tr>
+              <th scope="col">モデル</th>
+              <th scope="col">公開元</th>
+              <th scope="col">大きさ</th>
+              <th scope="col">ライセンス</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">LLM-jp-4.1（9月28日）</th><td>国立情報学研究所</td><td>8B・32B-A3B・33B</td><td>Apache 2.0<a class="ref" href="#src-47">[47]</a></td></tr>
+            <tr><th scope="row">GPT-OSS Swallow（2月20日）</th><td>東京科学大学・産業技術総合研究所</td><td>20B・120B</td><td>Apache 2.0<a class="ref" href="#src-48">[48]</a></td></tr>
+            <tr><th scope="row">Qwen3 Swallow（2月20日）</th><td>同上</td><td>8B・30B-A3B・32B</td><td>Apache 2.0<a class="ref" href="#src-49">[49]</a></td></tr>
+            <tr><th scope="row">ELYZA-Thinking-1.0</th><td>ELYZA</td><td>33B（LLM-jp-4がもと）</td><td>Apache 2.0<a class="ref" href="#src-50">[50]</a></td></tr>
+            <tr><th scope="row">PLaMo 3 Translate</th><td>Preferred Networks</td><td>0.8B〜31B（翻訳専用）</td><td>PLaMo Community License<a class="ref" href="#src-51">[51]</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <section class="item-card">
+        <h3>LLM-jp-4.1（国立情報学研究所）</h3>
+        <p class="item-point">国産のモデル。調整用のデータとGGUF版も公開<a class="ref" href="#src-52">[52]</a></p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>8Bは約86億パラメータ。ほかにMoEの32B-A3Bと、33Bがある<a class="ref" href="#src-47">[47]</a></li>
+            <li>3つとも考えてから答える型で、それぞれGGUF版がある<a class="ref" href="#src-52">[52]</a></li>
+            <li>12月4日には、答えを最大で約2倍速くする下書き用のモデルも出た<a class="ref" href="#src-53">[53]</a></li>
+            <li>ELYZAは、LLM-jp-4の33Bをもとに、考える型のモデルを作って公開した<a class="ref" href="#src-50">[50]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>PLaMo 3 Translate（Preferred Networks）</h3>
+        <p class="item-point">翻訳専用。31Bは4bitのGGUFで19.53GB<a class="ref" href="#src-51">[51]</a></p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>会話向けではなく、翻訳のために作られたモデル<a class="ref" href="#src-51">[51]</a></li>
+            <li>非商用は無料。売上10億円以下なら、登録すれば商用でも無料<a class="ref" href="#src-51">[51]</a></li>
+            <li>売上がそれを超えると、別の契約が要る<a class="ref" href="#src-51">[51]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <h2 id="sec-7">ライセンスの違い</h2>
+
+      <p>重みが公開されていても、使い方の条件はモデルごとに違います。個人で試すだけなら、ほとんどのモデルで困ることはないはずです。ただ、仕事で使う、作ったものを人に配る、サービスにする、といった場合は、条件を読んでおく必要があります。</p>
+
+      <div class="table-wrap">
+        <table>
+          <caption>主なモデルのライセンスの種類</caption>
+          <thead>
+            <tr>
+              <th scope="col">種類</th>
+              <th scope="col">モデル</th>
+              <th scope="col">主な条件</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Apache 2.0</th><td>Qwen4-35B-A3B、Qwen3.8-27B、Muse Glimmer 1.5、Gemma 4、Inkling 2 Mini、gpt-oss、LLM-jp-4.1</td><td>商用も改変も可。著作権の表示などを残す。Muse Glimmer 1.5とInkling 2 Miniには、別に利用方針もある<a class="ref" href="#src-54">[54]</a><a class="ref" href="#src-37">[37]</a></td></tr>
+            <tr><th scope="row">MIT</th><td>DeepSeek V4.1 Flash</td><td>商用も改変も可。著作権の表示を残す<a class="ref" href="#src-17">[17]</a></td></tr>
+            <tr><th scope="row">MITを元にした独自のもの</th><td>Kimi K3.1 Pro、GLM-5.3、Mistral 5、Qwen3.8-Flash-Next</td><td>大きな事業者に、名前の表示や別の契約、審査を求める<a class="ref" href="#src-8">[8]</a><a class="ref" href="#src-26">[26]</a><a class="ref" href="#src-24">[24]</a><a class="ref" href="#src-40">[40]</a></td></tr>
+            <tr><th scope="row">その他の独自のもの</th><td>Amazon Ergo、Tencent Hy4、PLaMo 3</td><td>利用方針や、売上による区分がある<a class="ref" href="#src-19">[19]</a><a class="ref" href="#src-20">[20]</a><a class="ref" href="#src-51">[51]</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="note">
+        <p class="box-title">同じQwenでもライセンスが違う</p>
+        <p>Qwen4-35B-A3BとQwen3.8-27BはApache 2.0ですが、Qwen3.8-Flash-Nextは「qwen-community-1.0」という別のライセンスです<a class="ref" href="#src-7">[7]</a><a class="ref" href="#src-39">[39]</a><a class="ref" href="#src-40">[40]</a>。シリーズの名前ではなく、モデルごとのカードで確かめる必要があります。</p>
+      </div>
+
+      <h2 id="sec-8">メモリの量ごとの候補</h2>
+
+      <p>公開元が示すメモリの目安をもとに、手持ちのメモリで試せる候補を並べました。表の左の列は、GPUのVRAMか、Macのメモリの量です。目安は重みの分が中心なので、長い会話をするなら1段上を見ておくといいと思います。</p>
+
+      <div class="table-wrap">
+        <table>
+          <caption>メモリの量ごとの候補（公式の目安から私が分けたもの）</caption>
+          <thead>
+            <tr>
+              <th scope="col">VRAMやMacのメモリ</th>
+              <th scope="col">候補</th>
+              <th scope="col">根拠</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">8GB</th><td>Gemma 4 E2B・E4B、Qwen3.5の小さい版</td><td>E4Bの4bitは重みで4.5GB<a class="ref" href="#src-12">[12]</a></td></tr>
+            <tr><th scope="row">16GB</th><td>gpt-oss-20b、Gemma 4 12B、LLM-jp-4.1 8B</td><td>gpt-oss-20bは16GBで動く<a class="ref" href="#src-42">[42]</a></td></tr>
+            <tr><th scope="row">24GB（GPU）、32GB（Mac）</th><td>Muse Glimmer 1.5、Qwen3.8-27B、Gemma 4 31B</td><td>Muse Glimmer 1.5は24GBのGPUか32GBのMac<a class="ref" href="#src-31">[31]</a></td></tr>
+            <tr><th scope="row">32〜48GB</th><td>Inkling 2 Mini、Qwen4-35B-A3B</td><td>Inkling 2 MiniはVRAM 32GB以上を推奨<a class="ref" href="#src-36">[36]</a>。Qwen4は4bitで32.9GBあり、32GBでは少し足りない<a class="ref" href="#src-5">[5]</a></td></tr>
+            <tr><th scope="row">GPU 12〜16GB＋メインメモリ48GB以上</th><td>Qwen3.8-Flash-Next（2bit）など大きなMoE</td><td>Strataのような、分けて置くソフトを使う。Flash-Nextは2bitならメインメモリ48GBから<a class="ref" href="#src-55">[55]</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>私なら、まず手持ちのメモリで動く一番上の段から1つ選び、速さと答えの質に満足できるかを見ます。物足りなければ、量子化のビット数を上げるか、1段大きいモデルに替えます。量子化の種類やファイルの選び方は、シリーズの⑤でまとめる予定です。</p>
+
+      <h2 id="sec-9">2026年後半の動き</h2>
+
+      <ol class="timeline">
+        <li><span class="timeline-day">8月</span><p class="timeline-title">Qwen3.8、Muse Glimmer、GLM-5.3を公開</p><p class="timeline-note">Muse Glimmerは家庭のパソコン向けの30B。GLM-5.3の重みは28日<a class="ref" href="#src-39">[39]</a><a class="ref" href="#src-56">[56]</a><a class="ref" href="#src-21">[21]</a></p></li>
+        <li><span class="timeline-day">9月28日</span><p class="timeline-title">LLM-jp-4.1を公開</p><p class="timeline-note">国立情報学研究所。8B・32B-A3B・33B<a class="ref" href="#src-47">[47]</a></p></li>
+        <li><span class="timeline-day">11月</span><p class="timeline-title">Kimi K3.1 Proの重み、Inkling 2 Mini</p><p class="timeline-note">Kimiは「11月4日までに」と予告して重みを公開。Inkling 2 Miniは20日<a class="ref" href="#src-23">[23]</a><a class="ref" href="#src-2">[2]</a><a class="ref" href="#src-36">[36]</a></p></li>
+        <li><span class="timeline-day">12月1〜7日</span><p class="timeline-title">Amazon Ergo、Qwen4-35B-A3B、MiniMax-M4の論文</p><p class="timeline-note">1日・4日・7日<a class="ref" href="#src-9">[9]</a><a class="ref" href="#src-10">[10]</a><a class="ref" href="#src-27">[27]</a></p></li>
+        <li><span class="timeline-day">12月中旬</span><p class="timeline-title">DeepSeek V4.1 Flash 1214、Mistral 5、Muse Glimmer 1.5</p><p class="timeline-note">Mistral 5は17日に試験版を公開<a class="ref" href="#src-17">[17]</a><a class="ref" href="#src-11">[11]</a><a class="ref" href="#src-15">[15]</a></p></li>
+      </ol>
+
+      <div class="note">
+        <p class="box-title">調べきれなかったこと</p>
+        <ul>
+          <li>Qwen4・Muse Glimmer 1.5・Inkling 2 Miniの日本語の評価は、公開元のカードにも評価表にも見つかりませんでした。</li>
+          <li>Nejumiの評価表は文字として読み取れず、点数を確かめられませんでした。</li>
+          <li>DeepSeek V4.1 Flash 1214の正確な公開日は、公式の発表のページが読めず、Hugging Faceの日付で書いています。</li>
+          <li>MiniMax-M4の重みが、どこかで配られているかは分かりませんでした。</li>
+          <li>LMArena（人の投票による評価）は、こちらの環境から読めませんでした。</li>
+        </ul>
+      </div>
+
+      <details class="sources-box" id="sources">
+        <summary>出典（56件）</summary>
+        <p class="sources-note">閲覧日はいずれも2026年12月19日</p>
+        <ol class="sources">
+          <li id="src-1"><a href="https://artificialanalysis.ai/models/open-source" target="_blank" rel="noopener">Comparison of Open Source AI Models across Intelligence, Performance, Price, Context Window, and more</a>（Artificial Analysis）</li>
+          <li id="src-2"><a href="https://huggingface.co/moonshotai/Kimi-K3.1-Pro" target="_blank" rel="noopener">Kimi-K3.1-Pro（モデルカード）</a>（Moonshot AI（Hugging Face））</li>
+          <li id="src-3"><a href="https://artificialanalysis.ai/models/open-source/small" target="_blank" rel="noopener">Small Open Source Models</a>（Artificial Analysis）</li>
+          <li id="src-4"><a href="https://huggingface.co/ggml-org/Inkling-2-Mini-GGUF" target="_blank" rel="noopener">Inkling-2-Mini-GGUF</a>（ggml-org（Hugging Face））</li>
+          <li id="src-5"><a href="https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF" target="_blank" rel="noopener">Qwen4-35B-A3B-GGUF</a>（ggml-org（Hugging Face））</li>
+          <li id="src-6"><a href="https://swallow-llm.github.io/leaderboard/index-post.ja.html" target="_blank" rel="noopener">Swallow LLM Leaderboard v2（事後学習モデル）</a>（Swallow LLM（東京科学大学・産業技術総合研究所））</li>
+          <li id="src-7"><a href="https://huggingface.co/Qwen/Qwen4-35B-A3B" target="_blank" rel="noopener">Qwen4-35B-A3B（モデルカード）</a>（Qwen（Hugging Face））</li>
+          <li id="src-8"><a href="https://huggingface.co/moonshotai/Kimi-K3.1-Pro/blob/main/LICENSE" target="_blank" rel="noopener">LICENSE（Kimi K3.1-Pro License）</a>（Moonshot AI（Hugging Face））</li>
+          <li id="src-9"><a href="https://www.aboutamazon.com/amazon-ergo" target="_blank" rel="noopener">Introducing Amazon Ergo: A fast, cost-effective open-weights model（2026年12月1日）</a>（Amazon）</li>
+          <li id="src-10"><a href="https://huggingface.co/blog/qwen4" target="_blank" rel="noopener">Welcome Qwen 4: Cutting-edge intelligence on-device（2026年12月4日）</a>（Hugging Face）</li>
+          <li id="src-11"><a href="https://mistral.ai/news/mistral-5/" target="_blank" rel="noopener">Mistral 5. Nano and Flash（2026年12月17日）</a>（Mistral AI）</li>
+          <li id="src-12"><a href="https://gemma.ai/models/gemma-4/" target="_blank" rel="noopener">Gemma 4 model overview</a>（Google）</li>
+          <li id="src-13"><a href="https://github.com/Niko1221/Strata/blob/main/docs/OLDER_GPUS.md" target="_blank" rel="noopener">Older GPUs (experimental)（OLDER_GPUS.md）</a>（Strata（GitHub））</li>
+          <li id="src-14"><a href="https://artificialanalysis.ai/leaderboards/models" target="_blank" rel="noopener">LLM Leaderboard</a>（Artificial Analysis）</li>
+          <li id="src-15"><a href="https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B" target="_blank" rel="noopener">Muse-Glimmer-1.5-30B（モデルカード）</a>（Meta（Hugging Face））</li>
+          <li id="src-16"><a href="https://nejumi.ai/" target="_blank" rel="noopener">Nejumi LLMリーダーボード4</a>（Weights &amp; Biases Japan）</li>
+          <li id="src-17"><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214" target="_blank" rel="noopener">DeepSeek-V4.1-Flash-1214（モデルカード）</a>（DeepSeek（Hugging Face））</li>
+          <li id="src-18"><a href="https://huggingface.co/mistralai/NemoChonk-Flash-422B-A24B-Preview" target="_blank" rel="noopener">Mistral 5 Flash Preview（モデルカード）</a>（Mistral AI（Hugging Face））</li>
+          <li id="src-19"><a href="https://huggingface.co/Amazon-FMR/Ergo" target="_blank" rel="noopener">Ergo（モデルカード）</a>（Amazon Frontier Model Research（Hugging Face））</li>
+          <li id="src-20"><a href="https://huggingface.co/tencent/Hy4" target="_blank" rel="noopener">Hy4（モデルカード）</a>（Tencent（Hugging Face））</li>
+          <li id="src-21"><a href="https://pc.watch.impress.co.jp/docs/news/2136902.html" target="_blank" rel="noopener">Fable 5に迫る頭脳が無償。「GLM-5.3」オープンウェイト公開（2026年8月31日）</a>（PC Watch（インプレス））</li>
+          <li id="src-22"><a href="https://huggingface.co/zai-org/GLM-5.3" target="_blank" rel="noopener">GLM-5.3（モデルカード）</a>（Z.ai（Hugging Face））</li>
+          <li id="src-23"><a href="https://www.kimi.com/blog/kimi-k3-1-pro" target="_blank" rel="noopener">Kimi K3.1 Pro Tech Blog: Advancing Open Intelligence</a>（Moonshot AI）</li>
+          <li id="src-24"><a href="https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview" target="_blank" rel="noopener">Mistral 5 Nano Preview（モデルカード）</a>（Mistral AI（Hugging Face））</li>
+          <li id="src-25"><a href="https://huggingface.co/zai-org/GLM-5.3-Flash" target="_blank" rel="noopener">GLM-5.3-Flash（モデルカード）</a>（Z.ai（Hugging Face））</li>
+          <li id="src-26"><a href="https://huggingface.co/zai-org/GLM-5.3/blob/main/LICENSE" target="_blank" rel="noopener">LICENSE（GLM-5.3 License）</a>（Z.ai（Hugging Face））</li>
+          <li id="src-27"><a href="https://arxiv.org/abs/2612.11484" target="_blank" rel="noopener">MiniMax-M4: Scaling Model Intelligence Under Compute Constraints（2026年12月7日）</a>（MiniMax（arXiv））</li>
+          <li id="src-28"><a href="https://huggingface.co/MiniMaxAI" target="_blank" rel="noopener">MiniMax（組織のページ）</a>（MiniMax（Hugging Face））</li>
+          <li id="src-29"><a href="https://ollama.com/library/gpt-oss" target="_blank" rel="noopener">gpt-oss（モデルの一覧）</a>（Ollama）</li>
+          <li id="src-30"><a href="https://huggingface.co/unsloth/Qwen3.8-27B-GGUF" target="_blank" rel="noopener">Qwen3.8-27B-GGUF</a>（Unsloth（Hugging Face））</li>
+          <li id="src-31"><a href="https://ollama.com/library/muse-glimmer-1.5" target="_blank" rel="noopener">muse-glimmer-1.5（モデルの一覧）</a>（Ollama）</li>
+          <li id="src-32"><a href="https://ollama.com/library/gemma4" target="_blank" rel="noopener">gemma4（モデルの一覧）</a>（Ollama）</li>
+          <li id="src-33"><a href="https://huggingface.co/meta-models/Muse-Glimmer-30B" target="_blank" rel="noopener">Muse-Glimmer-30B（モデルカード）</a>（Meta（Hugging Face））</li>
+          <li id="src-34"><a href="https://ollama.com/library/qwen4" target="_blank" rel="noopener">qwen4（モデルの一覧）</a>（Ollama）</li>
+          <li id="src-35"><a href="https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF" target="_blank" rel="noopener">Qwen4-35B-A3B-GGUF</a>（Unsloth（Hugging Face））</li>
+          <li id="src-36"><a href="https://huggingface.co/thinkingmachines/Inkling-2-Mini" target="_blank" rel="noopener">Inkling-2-Mini（モデルカード）</a>（Thinking Machines Lab（Hugging Face））</li>
+          <li id="src-37"><a href="https://thinkingmachines.ai/model-acceptable-use-policy/" target="_blank" rel="noopener">Model Acceptable Use Policy（2026年7月15日更新）</a>（Thinking Machines Lab）</li>
+          <li id="src-38"><a href="https://huggingface.co/thinkingmachines/Inkling-2-Small" target="_blank" rel="noopener">Inkling-2-Small（モデルカード）</a>（Thinking Machines Lab（Hugging Face））</li>
+          <li id="src-39"><a href="https://huggingface.co/Qwen/Qwen3.8-27B" target="_blank" rel="noopener">Qwen3.8-27B（モデルカード）</a>（Qwen（Hugging Face））</li>
+          <li id="src-40"><a href="https://huggingface.co/Qwen/Qwen3.8-Flash-Next" target="_blank" rel="noopener">Qwen3.8-Flash-Next（モデルカード）</a>（Qwen（Hugging Face））</li>
+          <li id="src-41"><a href="https://gemma.ai/models/releases/" target="_blank" rel="noopener">Gemma model releases</a>（Google）</li>
+          <li id="src-42"><a href="https://openai.com/index/introducing-gpt-oss/" target="_blank" rel="noopener">Introducing gpt-oss（2025年8月5日）</a>（OpenAI）</li>
+          <li id="src-43"><a href="https://huggingface.co/openai" target="_blank" rel="noopener">OpenAI（組織のページ）</a>（OpenAI（Hugging Face））</li>
+          <li id="src-44"><a href="https://github.com/QwenLM/Qwen3.5" target="_blank" rel="noopener">Qwen3.5（README）</a>（Qwen（GitHub））</li>
+          <li id="src-45"><a href="https://huggingface.co/Qwen" target="_blank" rel="noopener">Qwen（組織のページ）</a>（Qwen（Hugging Face））</li>
+          <li id="src-46"><a href="https://docs.mistral.ai/getting-started/models/" target="_blank" rel="noopener">Models</a>（Mistral AI（公式ドキュメント））</li>
+          <li id="src-47"><a href="https://llmc.nii.ac.jp/topics/llm-jp-4-1/" target="_blank" rel="noopener">大規模言語モデル「LLM-jp-4.1」シリーズを公開（2026年9月28日）</a>（国立情報学研究所 大規模言語モデル研究開発センター）</li>
+          <li id="src-48"><a href="https://swallow-llm.github.io/gptoss-swallow.ja.html" target="_blank" rel="noopener">GPT-OSS Swallow</a>（Swallow LLM（東京科学大学・産業技術総合研究所））</li>
+          <li id="src-49"><a href="https://swallow-llm.github.io/qwen3-swallow.ja.html" target="_blank" rel="noopener">Qwen3 Swallow</a>（Swallow LLM（東京科学大学・産業技術総合研究所））</li>
+          <li id="src-50"><a href="https://huggingface.co/elyza/ELYZA-Thinking-1.0-llm-jp-4-33b" target="_blank" rel="noopener">ELYZA-Thinking-1.0-llm-jp-4-33b（モデルカード）</a>（ELYZA（Hugging Face））</li>
+          <li id="src-51"><a href="https://huggingface.co/pfnet/plamo-3-translate-31b" target="_blank" rel="noopener">plamo-3-translate-31b（モデルカード）</a>（Preferred Networks（Hugging Face））</li>
+          <li id="src-52"><a href="https://llmc.nii.ac.jp/llm-jp/blog/llm-jp-4-1/" target="_blank" rel="noopener">LLM-jp-4.1 モデルの公開（2026年9月28日）</a>（国立情報学研究所 大規模言語モデル研究開発センター）</li>
+          <li id="src-53"><a href="https://llmc.nii.ac.jp/llm-jp/blog/llm-jp-4-1-draft-model/" target="_blank" rel="noopener">LLM-jp-4.1 ドラフトモデルの公開（2026年12月4日）</a>（国立情報学研究所 大規模言語モデル研究開発センター）</li>
+          <li id="src-54"><a href="https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B/blob/main/USAGE_POLICY.md" target="_blank" rel="noopener">Muse Glimmer Usage Policy</a>（Meta（Hugging Face））</li>
+          <li id="src-55"><a href="https://github.com/Niko1221/Strata/blob/main/docs/MODELS.md" target="_blank" rel="noopener">Which model? Sizes, versions and what fits（MODELS.md）</a>（Strata（GitHub））</li>
+          <li id="src-56"><a href="https://dev.meta.ai/resources/blog/build-with-muse-glimmer/" target="_blank" rel="noopener">Muse Glimmer: an open-weight model built for local agents（2026年8月12日）</a>（Meta（AI Developers ブログ））</li>
+        </ol>
+      </details>
+
+      <details class="sources-box" id="photo-credits">
+        <summary>写真・画像の出典（1件）</summary>
+        <ol class="sources">
+          <li>データセンターのサーバーの棚<br>画像: Carl Lender／<a href="https://commons.wikimedia.org/wiki/File:Datacenter_Server_Racks_(22370909788).jpg" target="_blank" rel="noopener">Wikimedia Commons</a>（<a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener">CC BY 2.0</a>）。縮小して掲載</li>
+        </ol>
+      </details>
+
+      <nav class="series-nav" aria-label="ローカルLLMノート シリーズ">
+        <p class="series-nav-title">ローカルLLMノート（全8回）</p>
+        <ol>
+          <li><a href="local-llm-hajimekata.html">ローカルLLMの始め方（入門）</a></li>
+          <li>パソコンの選び方：メモリ・VRAMの計算（準備中）</li>
+          <li>ツールの選び方と設定（準備中）</li>
+          <li><a href="local-llm-strata.html">Strata：大きなMoEを家庭のGPUで</a></li>
+          <li>モデルの基本と保存・バックアップ（準備中）</li>
+          <li><span aria-current="page">モデル一覧（2026年12月）</span></li>
+          <li><a href="local-llm-uncensored.html">制限を外したモデル（Uncensored）</a></li>
+          <li>活用と安全（準備中）</li>
+        </ol>
+      </nav>
+
+      <aside class="disclaimer">
+        <p>
+          調査日の時点の情報です。モデルの公開や評価の順位、ライセンス、ファイルの大きさは、そのあと変わったり取り下げられたりすることがあります。
+        </p>
+      </aside>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <a class="footer-brand" href="../index.html"><svg class="logo-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" style="fill:var(--accent)"/><rect x="13" y="15" width="38" height="11" rx="3.5" style="fill:var(--accent-ink)"/><path d="M17 30h30v14.5A4.5 4.5 0 0 1 42.5 49h-21A4.5 4.5 0 0 1 17 44.5z" style="fill:var(--accent-ink)"/><rect x="26" y="35" width="12" height="4.5" rx="2.25" style="fill:var(--accent)"/></svg>雑学アーカイブ</a>
+      <p class="footer-tagline">調べたことを、書きためているノートです。</p>
+      <ul class="footer-nav">
+        <li><a href="../index.html">記事一覧</a></li>
+        <li><a href="../about.html">このサイトについて</a></li>
+        <li><a href="../privacy.html">プライバシーポリシー</a></li>
+        <li><a href="../feed.xml">RSS（新着記事）</a></li>
+        <li><a href="https://github.com/atsatshub/research-notes/issues" target="_blank" rel="noopener">お問い合わせ（GitHub）</a></li>
+      </ul>
+      <p>掲載情報は各記事の調査日時点のものです。正確性には注意していますが、内容を保証するものではありません。</p>
+      <p class="copyright">© 2026 雑学アーカイブ</p>
+    </div>
+  </footer>
+  <script src="../assets/article.js" defer></script>
+</body>
+</html>

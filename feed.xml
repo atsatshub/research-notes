@@ -6,7 +6,31 @@
   <description>税や年金の手続き、買い物の値段、出かける先、仕事で使う言葉など、気になって調べたことを1本ずつ記事にしている個人のノートです。数字や決まりごとには出典を付けています。</description>
   <language>ja</language>
   <atom:link href="https://atsatshub.github.io/research-notes/feed.xml" rel="self" type="application/rss+xml"/>
-  <lastBuildDate>Thu, 10 Dec 2026 00:00:00 +0900</lastBuildDate>
+  <lastBuildDate>Sat, 19 Dec 2026 00:00:00 +0900</lastBuildDate>
+  <item>
+    <title>ローカルLLMノート④ Strata：大きなMoEのモデルを家庭のGPUで動かすソフトの仕組み、必要なメモリ、対応するGPU、速さ、安全性</title>
+    <link>https://atsatshub.github.io/research-notes/articles/local-llm-strata.html</link>
+    <guid isPermaLink="true">https://atsatshub.github.io/research-notes/articles/local-llm-strata.html</guid>
+    <pubDate>Sat, 19 Dec 2026 00:00:00 +0900</pubDate>
+    <category>ローカルLLMノート</category>
+    <description>Strataの仕組み、対応するGPU、モデルごとのメモリ、速さの報告、安全面</description>
+  </item>
+  <item>
+    <title>ローカルLLMノート⑥ モデル一覧（2026年12月）：最上位から家庭のパソコン向けまで、大きさ・必要なメモリ・ライセンス・日本語の評価</title>
+    <link>https://atsatshub.github.io/research-notes/articles/local-llm-models-2026.html</link>
+    <guid isPermaLink="true">https://atsatshub.github.io/research-notes/articles/local-llm-models-2026.html</guid>
+    <pubDate>Sat, 19 Dec 2026 00:00:00 +0900</pubDate>
+    <category>ローカルLLMノート</category>
+    <description>最上位から家庭向けまでの主なモデルの大きさ・メモリ・ライセンス・評価</description>
+  </item>
+  <item>
+    <title>ローカルLLMノート⑦ 制限を外したモデル（Uncensored）：abliteratedなどの作り方の違い、答えの質、選ぶ前に見るところ、危険、規約と日本の法律</title>
+    <link>https://atsatshub.github.io/research-notes/articles/local-llm-uncensored.html</link>
+    <guid isPermaLink="true">https://atsatshub.github.io/research-notes/articles/local-llm-uncensored.html</guid>
+    <pubDate>Sat, 19 Dec 2026 00:00:00 +0900</pubDate>
+    <category>ローカルLLMノート</category>
+    <description>改造の種類、答えの質、選ぶ前に見るところ、危険、規約と日本の法律</description>
+  </item>
   <item>
     <title>インフラツーリズムの楽しみ方：ダムの観光放流、地下放水路、橋の塔頂、疏水の船、工事現場の見学会（2026〜2027年）</title>
     <link>https://atsatshub.github.io/research-notes/articles/infra-tourism-2026.html</link>
@@ -222,30 +246,6 @@
     <pubDate>Wed, 18 Nov 2026 00:00:00 +0900</pubDate>
     <category>パソコン・ネット・AI</category>
     <description>国・公的機関のウェブツール23件の用途別一覧（防災・地図・住まい・税・年金・医療・仕事・統計・法令・論文・翻訳）、使う前に確かめる3つの点、2026年5月からの新しい防災気象情報、確定申告のe-Tax利用率、偽メール・偽サイトの見分け方とフィッシングの件数、2024〜2026年に始まった・変わったこと</description>
-  </item>
-  <item>
-    <title>基本情報技術者試験の基本：科目A・Bの中身、合格率、2026年12月からの休止と新制度の案</title>
-    <link>https://atsatshub.github.io/research-notes/articles/kihon-joho-gijutsusha-2026.html</link>
-    <guid isPermaLink="true">https://atsatshub.github.io/research-notes/articles/kihon-joho-gijutsusha-2026.html</guid>
-    <pubDate>Tue, 17 Nov 2026 00:00:00 +0900</pubDate>
-    <category>資格・語学・学び直し</category>
-    <description>試験の位置づけ（レベル2）、科目A・科目Bの時間・問題数・合格基準、2023年4月の変更、2026年12月28日からの一時休止と2027年1月下旬の再開予定、新制度の案、年度別の合格率、申込みと受験手数料、科目A免除、合格後の使い道</description>
-  </item>
-  <item>
-    <title>オープンソースの便利なソフト：無料との違い、ライセンスの要点、用途別の代表例と安全な入れ方</title>
-    <link>https://atsatshub.github.io/research-notes/articles/opensource-soft-erabikata.html</link>
-    <guid isPermaLink="true">https://atsatshub.github.io/research-notes/articles/opensource-soft-erabikata.html</guid>
-    <pubDate>Tue, 17 Nov 2026 00:00:00 +0900</pubDate>
-    <category>パソコン・ネット・AI</category>
-    <description>オープンソースの定義と「無料」との違い、使うだけの人に関係するライセンスの要点、フランス政府のリスト（SILL）などで確かめる選び方、用途別の代表的なソフト12本の運営・ライセンス・最新版、行政での採用例、安全な入れ方と更新、2025〜2026年の動き</description>
-  </item>
-  <item>
-    <title>ビワイチの始め方：距離と日程、自転車の借り方・運び方、滋賀県の決まり（2026年版）</title>
-    <link>https://atsatshub.github.io/research-notes/articles/biwaichi-hajimekata.html</link>
-    <guid isPermaLink="true">https://atsatshub.github.io/research-notes/articles/biwaichi-hajimekata.html</guid>
-    <pubDate>Tue, 17 Nov 2026 00:00:00 +0900</pubDate>
-    <category>趣味・アウトドア</category>
-    <description>国のルートの193kmと北湖一周の約150km、反時計回りと路面の青線、日程の例、米原駅・大津港のレンタサイクルと近江鉄道・船での運び方、滋賀県の自転車保険の義務とビワイチ推進条例、サポートステーションと認定証、季節と天気、体験者数</description>
   </item>
 </channel>
 </rss>

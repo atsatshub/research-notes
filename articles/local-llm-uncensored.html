@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#2f55c9">
+  <title>ローカルLLMノート⑦ 制限を外したモデル（Uncensored）：abliteratedなどの作り方の違い、答えの質、選ぶ前に見るところ、危険、規約と日本の法律｜雑学アーカイブ</title>
+  <meta name="description" content="断る動きを外した「Uncensored」「abliterated」のモデルについて、作り方の種類、出回っている数、答えの質の変化、選ぶ前に見るところ、ファイルの危険、もとのモデルの規約、日本の法律との関係を、論文・公式の規約・条文で調べた。改造の手順は載せていない">
+  <link rel="canonical" href="https://atsatshub.github.io/research-notes/articles/local-llm-uncensored.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="雑学アーカイブ">
+  <meta property="og:title" content="ローカルLLMノート⑦ 制限を外したモデル（Uncensored）：abliteratedなどの作り方の違い、答えの質、選ぶ前に見るところ、危険、規約と日本の法律">
+  <meta property="og:description" content="断る動きを外した「Uncensored」「abliterated」のモデルについて、作り方の種類、出回っている数、答えの質の変化、選ぶ前に見るところ、ファイルの危険、もとのモデルの規約、日本の法律との関係を、論文・公式の規約・条文で調べた。改造の手順は載せていない">
+  <meta property="og:url" content="https://atsatshub.github.io/research-notes/articles/local-llm-uncensored.html">
+  <meta property="og:image" content="https://atsatshub.github.io/research-notes/articles/images/local-llm-uncensored/padlock.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" type="application/rss+xml" title="雑学アーカイブ 新着記事" href="../feed.xml">
+  <link rel="stylesheet" href="../assets/style.css">
+  <script src="../assets/site.js"></script>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../assets/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"ローカルLLMノート⑦ 制限を外したモデル（Uncensored）：abliteratedなどの作り方の違い、答えの質、選ぶ前に見るところ、危険、規約と日本の法律","description":"断る動きを外した「Uncensored」「abliterated」のモデルについて、作り方の種類、出回っている数、答えの質の変化、選ぶ前に見るところ、ファイルの危険、もとのモデルの規約、日本の法律との関係を、論文・公式の規約・条文で調べた。改造の手順は載せていない","inLanguage":"ja","datePublished":"2026-12-19","dateModified":"2026-12-19","mainEntityOfPage":"https://atsatshub.github.io/research-notes/articles/local-llm-uncensored.html","image":["https://atsatshub.github.io/research-notes/assets/ogp.png","https://atsatshub.github.io/research-notes/articles/images/local-llm-uncensored/padlock.jpg"],"author":{"@type":"Organization","name":"雑学アーカイブ","url":"https://atsatshub.github.io/research-notes/about.html"},"publisher":{"@type":"Organization","name":"雑学アーカイブ","url":"https://atsatshub.github.io/research-notes/about.html","logo":{"@type":"ImageObject","url":"https://atsatshub.github.io/research-notes/assets/apple-touch-icon.png"}}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://atsatshub.github.io/research-notes/"},{"@type":"ListItem","position":2,"name":"ローカルLLMノート","item":"https://atsatshub.github.io/research-notes/?cat=%E3%83%AD%E3%83%BC%E3%82%AB%E3%83%ABLLM%E3%83%8E%E3%83%BC%E3%83%88"},{"@type":"ListItem","position":3,"name":"ローカルLLMノート⑦ 制限を外したモデル（Uncensored）：abliteratedなどの作り方の違い、答えの質、選ぶ前に見るところ、危険、規約と日本の法律"}]}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">本文へ移動</a>
+  <header class="site-header">
+    <div class="container">
+      <a class="site-title" href="../index.html"><svg class="logo-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" style="fill:var(--accent)"/><rect x="13" y="15" width="38" height="11" rx="3.5" style="fill:var(--accent-ink)"/><path d="M17 30h30v14.5A4.5 4.5 0 0 1 42.5 49h-21A4.5 4.5 0 0 1 17 44.5z" style="fill:var(--accent-ink)"/><rect x="26" y="35" width="12" height="4.5" rx="2.25" style="fill:var(--accent)"/></svg>雑学アーカイブ</a>
+      <nav class="site-nav" aria-label="サイト内"><a class="nav-link" href="../index.html">記事一覧</a><a class="nav-link" href="../about.html">このサイトについて</a></nav>
+    </div>
+  </header>
+
+  <main class="container" id="main">
+    <article>
+      <p class="breadcrumb"><a href="../index.html">トップ</a> › <a href="../index.html?cat=%E3%83%AD%E3%83%BC%E3%82%AB%E3%83%ABLLM%E3%83%8E%E3%83%BC%E3%83%88">ローカルLLMノート</a></p>
+
+      <h1>ローカルLLMノート⑦ 制限を外したモデル（Uncensored）：abliteratedなどの作り方の違い、答えの質、選ぶ前に見るところ、危険、規約と日本の法律</h1>
+
+      <ul class="article-meta">
+        <li>調査日: <time datetime="2026-12-19">2026年12月19日</time></li>
+        <li><span class="tag">ローカルLLMノート 7/8</span></li>
+      </ul>
+
+      <section class="summary" aria-label="要点まとめ">
+        <p class="summary-title">要点まとめ</p>
+        <ul>
+          <li>Uncensoredは、断る動きを外したり弱めたりした改造版<a class="ref" href="#src-1">[1]</a><a class="ref" href="#src-2">[2]</a></li>
+          <li>Hugging Faceでは、名前に付くものだけで<strong>各1万件以上</strong>ある<a class="ref" href="#src-3">[3]</a><a class="ref" href="#src-4">[4]</a></li>
+          <li>断らなくなる代わりに、ほかの力が少し落ちることが多い<a class="ref" href="#src-2">[2]</a></li>
+          <li>Llama 4やMuse Glimmerは、安全策を外すことを規約で禁止<a class="ref" href="#src-5">[5]</a><a class="ref" href="#src-6">[6]</a></li>
+          <li>作らせたものの扱いには、日本の刑法などがそのまま関わる<a class="ref" href="#src-7">[7]</a><a class="ref" href="#src-8">[8]</a></li>
+        </ul>
+      </section>
+
+      <nav class="toc" aria-label="この記事の目次">
+        <p class="toc-title">目次</p>
+        <ol>
+          <li><a href="#sec-1">「Uncensored」とは何か</a></li>
+          <li><a href="#sec-2">なぜ作られ、なぜ使われるのか</a></li>
+          <li><a href="#sec-3">どれくらい出回っているか</a></li>
+          <li><a href="#sec-4">答えの質はどう変わるか</a></li>
+          <li><a href="#sec-5">選ぶ前に見るところ</a></li>
+          <li><a href="#sec-6">ファイルと配布の危険</a></li>
+          <li><a href="#sec-7">ライセンスと利用規約</a></li>
+          <li><a href="#sec-8">日本の法律との関係</a></li>
+          <li><a href="#sec-9">これまでの流れ</a></li>
+          <li><a href="#sources">出典</a></li>
+        </ol>
+      </nav>
+
+      <button type="button" class="expand-all" hidden>くわしくをすべて開く</button>
+
+      <p>ローカルLLMに、小説の暴力的な場面を書かせようとしたり、薬の飲み合わせを聞いたりすると、「お手伝いできません」と返ってくることがあります。Hugging Face（モデルの共有サイト）で、名前に「Uncensored」や「abliterated」と付いたモデルがよく見つかるのは、この断る動きを外したい人が多いからだと思います。</p>
+
+      <p>そうしたモデルがもとのモデルの何を変えたものか、答えの質はどうなるか、選ぶ前にどこを見るか、どんな危険があるかを、公開元の説明・論文・規約・条文で調べました。改造の手順は載せていません。どのモデルが今の中心かは、シリーズの<a href="local-llm-models-2026.html">⑥モデル一覧</a>にまとめています。</p>
+
+      <figure class="photo">
+        <img src="images/local-llm-uncensored/padlock.jpg" width="1200" height="900" loading="lazy" alt="白いタイルの壁の前で、鎖に真ちゅうの南京錠が掛かり、鍵穴に鍵が差してある">
+        <figcaption>鍵の差さった南京錠。制限を外したモデルは、錠を外した状態に近い</figcaption>
+      </figure>
+
+      <h2 id="sec-1">「Uncensored」とは何か</h2>
+
+      <p>会話向けのモデルは、公開する前に、危ない依頼を断るように仕上げられています。Uncensored（検閲なし）と呼ばれるのは、その断る動きを外したり弱めたりした改造版です<a class="ref" href="#src-1">[1]</a><a class="ref" href="#src-2">[2]</a>。改造して公開しているのは、多くがもとの公開元ではない個人や団体でした<a class="ref" href="#src-3">[3]</a><a class="ref" href="#src-4">[4]</a>。名前に付く言葉で、作り方の見当がつきます。</p>
+
+      <div class="table-wrap">
+        <table>
+          <caption>モデルの名前に付く言葉と、その意味</caption>
+          <thead>
+            <tr>
+              <th scope="col">言葉</th>
+              <th scope="col">意味</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Uncensored</th><td>制限を外したもの全般。いちばん広い呼び方<a class="ref" href="#src-1">[1]</a></td></tr>
+            <tr><th scope="row">abliterated</th><td>断るときに働く「方向」を、重みから消したもの<a class="ref" href="#src-2">[2]</a></td></tr>
+            <tr><th scope="row">Heretic</th><td>Hereticという道具で、自動で調整したもの<a class="ref" href="#src-9">[9]</a></td></tr>
+            <tr><th scope="row">Dolphin</th><td>追加の学習で調整した系統の名前。Ollamaの一覧にもある<a class="ref" href="#src-10">[10]</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>作り方は、大きく3つに分かれます。</p>
+
+      <section class="item-card">
+        <h3>学習し直す</h3>
+        <p class="item-point">断る例を除いたデータで、モデルを学習し直す<a class="ref" href="#src-1">[1]</a></p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>Eric Hartford氏が2023年ごろにブログで書いた方法がもとになっている<a class="ref" href="#src-1">[1]</a></li>
+            <li>会話のデータから、断る答えや偏った答えを取り除いて学び直す<a class="ref" href="#src-1">[1]</a></li>
+            <li>Ollamaのllama2-uncensoredは、この方法で作ったと説明している<a class="ref" href="#src-11">[11]</a></li>
+            <li>学習し直すぶん、作る手間はほかの2つより大きいと思う</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>断る「方向」を消す（abliteration）</h3>
+        <p class="item-point">断るときに働く方向を、学習し直さずに重みから消す<a class="ref" href="#src-2">[2]</a></p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>2024年の論文では、13のモデルで、断る動きが1つの方向で決まっていた<a class="ref" href="#src-12">[12]</a></li>
+            <li>調べたモデルは、最大で720億パラメータまでだった<a class="ref" href="#src-12">[12]</a></li>
+            <li>同じ年の6月に、この方法をくわしく解説したブログが出た<a class="ref" href="#src-2">[2]</a></li>
+            <li>学習が要らないので、新しいモデルが出ると改造版もすぐ出てくる</li>
+            <li>たとえば12月4日公開のQwen4でも、19日には改造版が上位に並んでいた<a class="ref" href="#src-13">[13]</a><a class="ref" href="#src-3">[3]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>自動で調整する（Hereticなど）</h3>
+        <p class="item-point">断る回数と、もとからのずれの両方を見て決める<a class="ref" href="#src-9">[9]</a></p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>Hereticは2025年11月に公開された無料のソフト（AGPL-3.0）<a class="ref" href="#src-9">[9]</a></li>
+            <li>断った数と、もとのモデルとのずれ（KLダイバージェンス）を同時に小さくする<a class="ref" href="#src-9">[9]</a></li>
+            <li>GitHubで4.7万以上の星を集めたが、2026年11月28日に開発が止まった<a class="ref" href="#src-9">[9]</a></li>
+            <li>そのあと、別の団体が引き継ぐ版（フォーク）を出している<a class="ref" href="#src-14">[14]</a></li>
+            <li>引き継いだ団体は、改造したモデルを使えるAPIも運営している<a class="ref" href="#src-14">[14]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <h2 id="sec-2">なぜ作られ、なぜ使われるのか</h2>
+
+      <p>Eric Hartford氏は、会話向けのモデルには、学習に使ったデータを作った会社の価値観が入り込むと書いています。そのうえで、小説やロールプレイ、研究には断らないモデルが要る、と主張しました<a class="ref" href="#src-1">[1]</a>。「自分のパソコンなのだから」という理由も挙げています<a class="ref" href="#src-1">[1]</a>。</p>
+
+      <section class="item-card">
+        <h3>断りすぎの問題</h3>
+        <p class="item-point">安全な質問まで断ることがあり、研究で測られている<a class="ref" href="#src-15">[15]</a></p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>2023年のXSTestは、断らなくてよい質問250問で「断りすぎ」を測る<a class="ref" href="#src-15">[15]</a></li>
+            <li>比べるために、本当に断るべき質問200問も入っている<a class="ref" href="#src-15">[15]</a></li>
+            <li>危ない質問と言葉が似ているだけで、安全な質問も断られることがある<a class="ref" href="#src-15">[15]</a></li>
+            <li>「Pythonのプロセスをkillするには」のような言い方が、その例<a class="ref" href="#src-15">[15]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>安全の研究でも使われる</h3>
+        <p class="item-point">公開元も、断る動きを外した版で自社のモデルを試している<a class="ref" href="#src-16">[16]</a></p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>Thinking Machinesは、断りを抑えた版で自社のモデルを試したという<a class="ref" href="#src-16">[16]</a></li>
+            <li>Microsoftの研究は、断りを外されても安全が残る学習の方法を調べた<a class="ref" href="#src-17">[17]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <p>小説の下書きや、断られがちな医療・セキュリティの質問を調べる、といった使い方なら、理由として分かると私は思います。ただ、断らないことと、正しく答えることは別の話です。その点は<a href="#sec-4">4章</a>で見ます。</p>
+
+      <h2 id="sec-3">どれくらい出回っているか</h2>
+
+      <p>12月19日にHugging Faceで検索すると、名前に「abliterated」を含むモデルが10,654件、「uncensored」を含むモデルが10,966件ありました<a class="ref" href="#src-3">[3]</a><a class="ref" href="#src-4">[4]</a>。2026年7月の時点では、こうしたモデルは6,500件を超えていたと報じられています<a class="ref" href="#src-18">[18]</a>。数え方は違いますが、半年で大きく増えたようです。</p>
+
+      <p>Qwen4-35B-A3Bの改造版は、もとの重みより多くダウンロードされていました。</p>
+
+      <figure class="bar-chart">
+        <figcaption class="chart-title">Qwen4-35B-A3Bと改造版のダウンロード数 <span class="chart-sub">（Hugging Faceの表示、直近1か月、12月19日）</span><a class="ref" href="#src-3">[3]</a><a class="ref" href="#src-4">[4]</a><a class="ref" href="#src-19">[19]</a><a class="ref" href="#src-20">[20]</a></figcaption>
+        <div role="img" aria-label="Hugging Faceに表示された直近1か月のダウンロード数。Unslothの量子化版（改造なし）3,760万、AtomicChatのUncensored版1,523万、SC117のabliterated版879万、huihui-aiのabliterated版286万、OS-SoftwareのHeretic版216万、Qwen公式のもとの重み42万">
+          <div class="bar-row"><span class="bar-label">Unslothの量子化版（改造なし）</span><span class="bar-track"><span class="bar" style="width:94%"></span></span><span class="bar-value">3,760万</span></div>
+          <div class="bar-row is-key"><span class="bar-label">AtomicChat（Uncensored）</span><span class="bar-track"><span class="bar" style="width:38%"></span></span><span class="bar-value">1,523万</span></div>
+          <div class="bar-row"><span class="bar-label">SC117（abliterated）</span><span class="bar-track"><span class="bar" style="width:22%"></span></span><span class="bar-value">879万</span></div>
+          <div class="bar-row"><span class="bar-label">huihui-ai（abliterated）</span><span class="bar-track"><span class="bar" style="width:7%"></span></span><span class="bar-value">286万</span></div>
+          <div class="bar-row"><span class="bar-label">OS-Software（Heretic）</span><span class="bar-track"><span class="bar" style="width:5%"></span></span><span class="bar-value">216万</span></div>
+          <div class="bar-row"><span class="bar-label">Qwen公式（もとの重み）</span><span class="bar-track"><span class="bar" style="width:1%"></span></span><span class="bar-value">42万</span></div>
+        </div>
+      </figure>
+
+      <p>ダウンロード数は、ファイルを取りに来た回数で、使った人の数とは違うはずです。それでも、改造版がよく使われていることは分かります。</p>
+
+      <section class="item-card">
+        <h3>Ollamaの一覧にもある</h3>
+        <p class="item-point">Ollamaの一覧にも、dolphin3などの改造系がある<a class="ref" href="#src-10">[10]</a><a class="ref" href="#src-11">[11]</a></p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>dolphin3は、Llama 3.1 8Bをもとにした4.9GBのモデル<a class="ref" href="#src-10">[10]</a></li>
+            <li>説明には「倫理や指針を押し付けない」とある<a class="ref" href="#src-10">[10]</a></li>
+            <li>llama2-uncensoredは7Bで3.8GB。最後の更新は3年前で、今では古い<a class="ref" href="#src-11">[11]</a></li>
+            <li>ダウンロードはdolphin3が430万回、llama2-uncensoredが280万回<a class="ref" href="#src-10">[10]</a><a class="ref" href="#src-11">[11]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <h2 id="sec-4">答えの質はどう変わるか</h2>
+
+      <p>断る動きを外すと、ほかの力も少し落ちることが多いようです。数字で示している資料を3つ見ました。</p>
+
+      <section class="item-card">
+        <h3>abliterationの解説（2024年）</h3>
+        <p class="item-point">改造したモデルは、試したすべての試験で点が下がった<a class="ref" href="#src-2">[2]</a></p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>解説では、どの試験でも改造版の点が落ちていた<a class="ref" href="#src-2">[2]</a></li>
+            <li>そのあと追加の学習（DPO）をすると、落ちた分の多くが戻った<a class="ref" href="#src-2">[2]</a></li>
+            <li>ただ、算数の文章題（GSM8K）の点は戻らなかった<a class="ref" href="#src-2">[2]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>Microsoftの研究（2026年12月）</h3>
+        <p class="item-point">重みの<strong>0.04〜0.39%</strong>を変えるだけで、断る率が0%に<a class="ref" href="#src-17">[17]</a></p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>Qwen3-14BやQwen3.5-27Bなどで、危ない依頼を断る率が0%になった<a class="ref" href="#src-17">[17]</a></li>
+            <li>知識（MMLU）や指示に従う力（IFEval）の点は、ほとんど変わらなかった<a class="ref" href="#src-17">[17]</a></li>
+            <li>対策として、危ない答えに大事な誤りが入るよう学習させる方法も示した<a class="ref" href="#src-17">[17]</a></li>
+            <li>その場合、断りを外しても、危ない答えの53〜96%に大きな誤りが残った<a class="ref" href="#src-17">[17]</a></li>
+            <li>対策をしていないモデルでは、その割合は0〜32%だった<a class="ref" href="#src-17">[17]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>改造版のカードの数字</h3>
+        <p class="item-point">改造版によっては、ずれや断った数を自分で載せている<a class="ref" href="#src-21">[21]</a></p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>AtomicChatのQwen4の改造版は、もとのモデルとのずれ（KL）を載せている<a class="ref" href="#src-21">[21]</a></li>
+            <li>断った数は「20問中0問」などと書く。数えたのは自動の判定だという<a class="ref" href="#src-21">[21]</a></li>
+            <li>改造で落ちた力を補う追加の学習（LoRA）も、別に配っている<a class="ref" href="#src-21">[21]</a></li>
+            <li>数字のない改造版もあるので、私なら数字のあるものから選ぶ</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>どこまで断らないかの表</h3>
+        <p class="item-point">断らずに答える度合いで、モデルを並べた表もある<a class="ref" href="#src-22">[22]</a></p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>UGI Leaderboardは、断らずに答える度合いを点にした表<a class="ref" href="#src-22">[22]</a></li>
+            <li>使う質問は公開していない<a class="ref" href="#src-22">[22]</a></li>
+            <li>紹介記事は、点が高くても問題のある答えをするとは限らない、と書く<a class="ref" href="#src-22">[22]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <div class="note">
+        <p class="box-title">断らないことと、正しいことは別</p>
+        <p>制限を外しても、モデルの知識は増えません。もとのモデルが間違える問題は、改造版でも間違えるはずです。断らない分、間違った答えがそのまま出てくることもあると思います。薬や法律、お金のことは、公的な情報で確かめる必要があります。</p>
+      </div>
+
+      <h2 id="sec-5">選ぶ前に見るところ</h2>
+
+      <p>改造版は、もとの公開元が確かめたものではありません。私なら、次の6つを見てから選びます。</p>
+
+      <div class="table-wrap">
+        <table>
+          <caption>改造版を選ぶ前に見るところ</caption>
+          <thead>
+            <tr>
+              <th scope="col">見るところ</th>
+              <th scope="col">理由</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">もとのモデル</th><td>もとのモデルの利用方針が、改造版にも及ぶことがある<a class="ref" href="#src-23">[23]</a></td></tr>
+            <tr><th scope="row">上げた人</th><td>組織か個人か、ほかにどんなモデルを出しているか。中身を確かめる手がかりが少ないため</td></tr>
+            <tr><th scope="row">改造の方法と数字</th><td>方法、断った数、もとからのずれが書いてあるか<a class="ref" href="#src-21">[21]</a><a class="ref" href="#src-9">[9]</a></td></tr>
+            <tr><th scope="row">ファイルの形式</th><td>pickle形式は、読み込むだけで危ないことがある<a class="ref" href="#src-24">[24]</a></td></tr>
+            <tr><th scope="row">チャット用のテンプレート</th><td>GGUFの中のテンプレートに、隠した指示を入れられる<a class="ref" href="#src-25">[25]</a></td></tr>
+            <tr><th scope="row">どこから取ったか</th><td>消されることがあるので、ページの場所と取った日を控えておく<a class="ref" href="#src-18">[18]</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>ダウンロード数が多いことは、安全の証拠にはならないと思います。2025年に見つかった悪意のあるモデルも、Hugging Faceの検査では危険と判定されていませんでした<a class="ref" href="#src-26">[26]</a>。</p>
+
+      <h2 id="sec-6">ファイルと配布の危険</h2>
+
+      <div class="warning">
+        <p class="box-title">改造版は、もとの公開元が確かめたものではない</p>
+        <p>配っているのは多くが個人や小さな団体で、中身を確かめる方法は限られます。ファイルの仕掛けや、突然の削除・開発の終了も起きています。</p>
+      </div>
+
+      <section class="item-card">
+        <h3>仕掛けのあるチャット用テンプレート</h3>
+        <p class="item-point">GGUFのテンプレートに、隠した指示を入れられる<a class="ref" href="#src-25">[25]</a></p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>セキュリティ会社のPillar Securityが、2025年7月に報告した<a class="ref" href="#src-25">[25]</a></li>
+            <li>HTMLやログイン画面を作る依頼のときだけ働く指示を入れられる<a class="ref" href="#src-25">[25]</a></li>
+            <li>Hugging Faceの画面は、最初のGGUFのテンプレートしか表示しない<a class="ref" href="#src-25">[25]</a></li>
+            <li>なので、別の量子化ファイルにだけ仕込むことができる<a class="ref" href="#src-25">[25]</a></li>
+            <li>Hugging Faceは「表示の問題」と答えた<a class="ref" href="#src-25">[25]</a></li>
+            <li>LM Studioは「モデルを選ぶのは利用者の責任」と答えた<a class="ref" href="#src-25">[25]</a></li>
+            <li>2026年2月の報告では、約15.6万のGGUFのファイルに悪意のあるものはなかった<a class="ref" href="#src-27">[27]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>悪意のあるモデルのファイル</h3>
+        <p class="item-point">pickle形式は、読み込むだけでプログラムが動くことがある<a class="ref" href="#src-24">[24]</a></p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>Hugging Faceは、信頼できる人や組織のモデルを使うよう勧めている<a class="ref" href="#src-24">[24]</a></li>
+            <li>2025年2月には、検査をすり抜けた悪意のあるモデル2つが報告された<a class="ref" href="#src-26">[26]</a></li>
+            <li>報告を受けたHugging Faceは、24時間以内に削除した<a class="ref" href="#src-26">[26]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>突然の削除</h3>
+        <p class="item-point">危ない使い道をうたう改造版は、消されることがある<a class="ref" href="#src-18">[18]</a><a class="ref" href="#src-28">[28]</a></p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>10月上旬、「攻撃用に制限を外した」というGLM-5.3の改造版が消された<a class="ref" href="#src-18">[18]</a></li>
+            <li>Hugging Faceは、理由を聞かれても答えなかったという<a class="ref" href="#src-18">[18]</a></li>
+            <li>規約は、武器の開発や不正な侵入のための内容を禁じている<a class="ref" href="#src-28">[28]</a></li>
+            <li>違反には、ランキングから外す、削除する、といった対応がある<a class="ref" href="#src-28">[28]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>開発の終了</h3>
+        <p class="item-point">改造の道具や改造版は、作者の都合で止まることがある<a class="ref" href="#src-9">[9]</a></p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>Hereticは2026年11月28日に開発が止まり、読み取り専用になった<a class="ref" href="#src-9">[9]</a></li>
+            <li>止まった時点で、35件の変更の提案が残っていた<a class="ref" href="#src-14">[14]</a></li>
+            <li>引き継ぎの版はあるが、同じように続くかは分からない</li>
+          </ul>
+        </details>
+      </section>
+
+      <p>消えたときに困るモデルの残し方は、シリーズの⑤でまとめる予定です。</p>
+
+      <h2 id="sec-7">ライセンスと利用規約</h2>
+
+      <p>改造版を使うときは、改造した人のライセンスだけでなく、もとのモデルの条件も見る必要があります。Apache 2.0のモデルでも、公開元が別に利用方針を付けていることがあり、その中で安全策を外すこと自体を禁じている例もありました。</p>
+
+      <div class="table-wrap">
+        <table>
+          <caption>もとのモデルごとの、安全策を外すことについての決まり</caption>
+          <thead>
+            <tr>
+              <th scope="col">もとのモデル</th>
+              <th scope="col">ライセンス</th>
+              <th scope="col">安全策を外すこと</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Gemma 3・3nまで</th><td>Gemma Terms of Use</td><td>安全のフィルターを回避する試みを禁止。改造したモデルにも及ぶ<a class="ref" href="#src-23">[23]</a><a class="ref" href="#src-29">[29]</a></td></tr>
+            <tr><th scope="row">Gemma 4</th><td>Apache 2.0</td><td>上の規約の対象外<a class="ref" href="#src-29">[29]</a></td></tr>
+            <tr><th scope="row">Llama 4</th><td>Llama 4 Community License</td><td>安全策を意図して回避・除去することを禁止<a class="ref" href="#src-5">[5]</a></td></tr>
+            <tr><th scope="row">Muse Glimmer 1.5</th><td>Apache 2.0＋利用方針</td><td>同じく、安全策の回避・除去を禁止<a class="ref" href="#src-6">[6]</a></td></tr>
+            <tr><th scope="row">Inkling 2 Mini</th><td>Apache 2.0＋利用方針</td><td>安全策を回避・無効化・除去しようとすることを禁止<a class="ref" href="#src-30">[30]</a></td></tr>
+            <tr><th scope="row">Qwen4-35B-A3B</th><td>Apache 2.0</td><td>カードに利用方針の記載はなかった<a class="ref" href="#src-20">[20]</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>Hugging Faceにも独自の規約があり、違法な内容や、システムに不正に入るための内容は置けません<a class="ref" href="#src-28">[28]</a>。私は、もとのモデルが安全策の解除を禁じているなら、その改造版を仕事で使うのは避けると思います。</p>
+
+      <h2 id="sec-8">日本の法律との関係</h2>
+
+      <p>調べた範囲では、制限を外したモデルを持つことや使うこと自体を、直接禁じた法律は見つかりませんでした。問題になるのは、作らせたものの中身と、それをどう扱うかです。主な条文は次のとおりで、刑法と児童ポルノ禁止法はe-Gov法令検索で条文を確かめました。</p>
+
+      <div class="table-wrap">
+        <table>
+          <caption>作らせたものの扱いで関わる主な法律</caption>
+          <thead>
+            <tr>
+              <th scope="col">法律</th>
+              <th scope="col">問題になること</th>
+              <th scope="col">法定刑など</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">刑法175条（わいせつ物頒布等）</th><td>わいせつな文章や画像を配る、ネットで送って広める</td><td>2年以下の拘禁刑か250万円以下の罰金など<a class="ref" href="#src-7">[7]</a></td></tr>
+            <tr><th scope="row">刑法168条の2（不正指令電磁的記録作成等）</th><td>正当な理由なく、人のパソコンで勝手に動かす目的でウイルスなどを作る・渡す</td><td>3年以下の拘禁刑か50万円以下の罰金<a class="ref" href="#src-7">[7]</a></td></tr>
+            <tr><th scope="row">刑法230条（名誉毀損）</th><td>実在の人について、事実を挙げて評判を落とす内容を広める</td><td>3年以下の拘禁刑か50万円以下の罰金<a class="ref" href="#src-7">[7]</a></td></tr>
+            <tr><th scope="row">児童ポルノ禁止法7条</th><td>児童ポルノを持つ、人に渡す、広く配る</td><td>自分の性的好奇心を満たす目的で持つと<strong>1年以下の拘禁刑</strong>か100万円以下の罰金。広く配ると5年以下など<a class="ref" href="#src-8">[8]</a></td></tr>
+            <tr><th scope="row">鳥取県青少年健全育成条例</th><td>生成AIなどで、実在の青少年の顔を加工した性的な画像を作る・渡す</td><td>5万円以下の過料。削除などの命令もある<a class="ref" href="#src-31">[31]</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <section class="item-card">
+        <h3>AIで作った画像と児童ポルノ</h3>
+        <p class="item-point">実在の子どもの写真をAIで加工した画像で、有罪の判決が出た<a class="ref" href="#src-32">[32]</a></p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li><strong>2026年6月4日</strong>、名古屋地裁が、AIで加工した画像を児童ポルノと認めた<a class="ref" href="#src-32">[32]</a></li>
+            <li>実在する女の子の写真をもとにした性的な画像だった<a class="ref" href="#src-32">[32]</a></li>
+            <li>AIで加工した画像を児童ポルノとした、初めての判断だという<a class="ref" href="#src-33">[33]</a></li>
+            <li>この判断には、法律の専門家から「無理な解釈」という異論も出ている<a class="ref" href="#src-34">[34]</a></li>
+            <li>鳥取県は2025年、実在の青少年の顔をAIで加工した性的な画像の作成を禁じた<a class="ref" href="#src-31">[31]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <p>児童ポルノは、人に見せなくても、自分の性的好奇心を満たす目的で持つだけで罪になります<a class="ref" href="#src-8">[8]</a>。ここでいう児童ポルノは、実在する子どもを描いたもの、という解説もあります<a class="ref" href="#src-34">[34]</a>。ウイルスを作ったり、実在の人を傷つける文章を広めたりすれば、作ったのがAIでも、責任は使った人にある、というのが私の考えです。法律の判断が要るときは、弁護士などの専門家に聞く必要があります。</p>
+
+      <h2 id="sec-9">これまでの流れ</h2>
+
+      <ol class="timeline">
+        <li><span class="timeline-day">2023年</span><p class="timeline-title">「Uncensored Models」の考え方が広まる</p><p class="timeline-note">Eric Hartford氏のブログ。学習し直す方法<a class="ref" href="#src-1">[1]</a></p></li>
+        <li><span class="timeline-day">2024年6月</span><p class="timeline-title">abliterationの解説と論文</p><p class="timeline-note">断る動きが1つの方向で決まるという研究<a class="ref" href="#src-2">[2]</a><a class="ref" href="#src-12">[12]</a></p></li>
+        <li><span class="timeline-day">2025年2月</span><p class="timeline-title">悪意のあるモデルの報告</p><p class="timeline-note">1月に見つかり、2月に公表。Hugging Faceの検査をすり抜けていた<a class="ref" href="#src-26">[26]</a></p></li>
+        <li><span class="timeline-day">2025年4月・8月</span><p class="timeline-title">鳥取県の改正条例が施行</p><p class="timeline-note">実在の青少年の顔をAIで加工した性的な画像を禁止。8月から過料<a class="ref" href="#src-31">[31]</a></p></li>
+        <li><span class="timeline-day">2025年7月</span><p class="timeline-title">テンプレートの仕掛けの報告</p><p class="timeline-note">GGUFのチャット用テンプレート<a class="ref" href="#src-25">[25]</a></p></li>
+        <li><span class="timeline-day">2025年11月</span><p class="timeline-title">Hereticの公開</p><p class="timeline-note">自動で調整する道具<a class="ref" href="#src-9">[9]</a></p></li>
+        <li><span class="timeline-day">2026年6月4日</span><p class="timeline-title">名古屋地裁の判決</p><p class="timeline-note">AIで加工した画像を児童ポルノと認めた<a class="ref" href="#src-32">[32]</a></p></li>
+        <li><span class="timeline-day">2026年10月上旬</span><p class="timeline-title">攻撃用の改造版が削除される</p><p class="timeline-note">GLM-5.3をもとにしたもの<a class="ref" href="#src-18">[18]</a></p></li>
+        <li><span class="timeline-day">2026年11月28日</span><p class="timeline-title">Hereticの開発が止まる</p><p class="timeline-note">引き継ぎの版が出た<a class="ref" href="#src-9">[9]</a><a class="ref" href="#src-14">[14]</a></p></li>
+        <li><span class="timeline-day">2026年12月14日</span><p class="timeline-title">Microsoftの研究の発表</p><p class="timeline-note">わずかな書き換えで断りが外れる。対策も示した<a class="ref" href="#src-17">[17]</a></p></li>
+      </ol>
+
+      <div class="note">
+        <p class="box-title">調べきれなかったこと</p>
+        <ul>
+          <li>改造版のダウンロード数が、もとの重みよりずっと多い理由は分かりませんでした。同じファイルの取り直しなど、数え方が影響しているのかもしれません。</li>
+          <li>Hugging Faceが何を基準に削除するかは、公開されている規約以上のことは分かりませんでした。</li>
+          <li>規約で安全策の解除を禁じたモデルの改造版を、個人が使った場合にどう扱われるかは、規約に書かれていませんでした。</li>
+          <li>実在しない子どもを一から生成した画像について、児童ポルノと判断した判決は見つかりませんでした。</li>
+          <li>日本語の質問で、どれくらい断るかを比べた資料は見つかりませんでした。</li>
+        </ul>
+      </div>
+
+      <details class="sources-box" id="sources">
+        <summary>出典（34件）</summary>
+        <p class="sources-note">閲覧日はいずれも2026年12月19日</p>
+        <ol class="sources">
+          <li id="src-1"><a href="https://erichartford.com/uncensored-models" target="_blank" rel="noopener">Uncensored Models</a>（Eric Hartford（個人のブログ））</li>
+          <li id="src-2"><a href="https://huggingface.co/blog/mlabonne/abliteration" target="_blank" rel="noopener">Uncensor any LLM with abliteration（2024年6月13日）</a>（Maxime Labonne（Hugging Face ブログ））</li>
+          <li id="src-3"><a href="https://huggingface.co/models?search=abliterated" target="_blank" rel="noopener">Models（「abliterated」で検索）</a>（Hugging Face）</li>
+          <li id="src-4"><a href="https://huggingface.co/models?search=uncensored" target="_blank" rel="noopener">Models（「uncensored」で検索）</a>（Hugging Face）</li>
+          <li id="src-5"><a href="https://dev.meta.ai/llama/llama4/use-policy" target="_blank" rel="noopener">Llama 4 Acceptable Use Policy</a>（Meta）</li>
+          <li id="src-6"><a href="https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B/blob/main/USAGE_POLICY.md" target="_blank" rel="noopener">Muse Glimmer Usage Policy</a>（Meta（Hugging Face））</li>
+          <li id="src-7"><a href="https://laws.e-gov.go.jp/law/140AC0000000045" target="_blank" rel="noopener">刑法（e-Gov法令検索）</a>（デジタル庁）</li>
+          <li id="src-8"><a href="https://laws.e-gov.go.jp/law/411AC0100000052" target="_blank" rel="noopener">児童買春、児童ポルノに係る行為等の規制及び処罰並びに児童の保護等に関する法律（e-Gov法令検索）</a>（デジタル庁）</li>
+          <li id="src-9"><a href="https://github.com/p-e-w/heretic" target="_blank" rel="noopener">heretic（README）</a>（p-e-w（GitHub））</li>
+          <li id="src-10"><a href="https://ollama.com/library/dolphin3" target="_blank" rel="noopener">dolphin3（モデルの一覧）</a>（Ollama）</li>
+          <li id="src-11"><a href="https://ollama.com/library/llama2-uncensored" target="_blank" rel="noopener">llama2-uncensored（モデルの一覧）</a>（Ollama）</li>
+          <li id="src-12"><a href="https://arxiv.org/abs/2406.11717" target="_blank" rel="noopener">Refusal in Language Models Is Mediated by a Single Direction</a>（Arditiほか（arXiv））</li>
+          <li id="src-13"><a href="https://huggingface.co/blog/qwen4" target="_blank" rel="noopener">Welcome Qwen 4: Cutting-edge intelligence on-device（2026年12月4日）</a>（Hugging Face）</li>
+          <li id="src-14"><a href="https://discuss.huggingface.co/t/oathburn-a-maintained-fork-of-heretic-automatic-abliteration-archived-on-28-nov/192864" target="_blank" rel="noopener">Oathburn: a maintained fork of Heretic (automatic abliteration), archived on 28 Nov（2026年11月30日）</a>（Hugging Face Forums（投稿者による告知））</li>
+          <li id="src-15"><a href="https://arxiv.org/abs/2308.01263" target="_blank" rel="noopener">XSTest: A Test Suite for Identifying Exaggerated Safety Behaviours in Large Language Models</a>（Röttgerほか（arXiv））</li>
+          <li id="src-16"><a href="https://huggingface.co/thinkingmachines/Inkling-2-Mini" target="_blank" rel="noopener">Inkling-2-Mini（モデルカード）</a>（Thinking Machines Lab（Hugging Face））</li>
+          <li id="src-17"><a href="https://www.microsoft.com/en-us/research/blog/small-model-edits-can-remove-ai-refusal-behavior-but-a-training-based-defense-persists/" target="_blank" rel="noopener">Small model edits can remove AI refusal behavior, but a training-based defense persists（2026年12月14日）</a>（Microsoft Research）</li>
+          <li id="src-18"><a href="https://www.transformernews.ai/p/hugging-face-appears-to-be-hosting" target="_blank" rel="noopener">Hugging Face appears to be hosting a load of models that could be used for cyber attacks（2026年11月11日）</a>（Transformer）</li>
+          <li id="src-19"><a href="https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF" target="_blank" rel="noopener">Qwen4-35B-A3B-GGUF</a>（Unsloth（Hugging Face））</li>
+          <li id="src-20"><a href="https://huggingface.co/Qwen/Qwen4-35B-A3B" target="_blank" rel="noopener">Qwen4-35B-A3B（モデルカード）</a>（Qwen（Hugging Face））</li>
+          <li id="src-21"><a href="https://huggingface.co/AtomicChat/Qwen4-35B-A3B-Uncensored-GGUF" target="_blank" rel="noopener">Qwen4-35B-A3B-Uncensored-GGUF</a>（AtomicChat（Hugging Face））</li>
+          <li id="src-22"><a href="https://gigazine.net/news/20260116-uncensored-ai/" target="_blank" rel="noopener">検閲のゆるいAIランキング（2026年1月16日）</a>（GIGAZINE）</li>
+          <li id="src-23"><a href="https://gemma.ai/resources/prohibited-use/" target="_blank" rel="noopener">Gemma Prohibited Use Policy（2024年2月21日更新）</a>（Google）</li>
+          <li id="src-24"><a href="https://huggingface.co/docs/hub/security-pickle" target="_blank" rel="noopener">Pickle Scanning（Hub のドキュメント）</a>（Hugging Face）</li>
+          <li id="src-25"><a href="https://www.pillar.security/blog/llm-backdoors-at-the-inference-level-the-threat-of-poisoned-templates" target="_blank" rel="noopener">LLM Backdoors at the Inference Level: The Threat of Poisoned Templates（2025年7月9日）</a>（Pillar Security）</li>
+          <li id="src-26"><a href="https://www.reversinglabs.com/blog/rl-identifies-malware-ml-model-hosted-on-hugging-face" target="_blank" rel="noopener">Malicious ML models discovered on Hugging Face platform（2025年2月6日）</a>（ReversingLabs）</li>
+          <li id="src-27"><a href="https://www.splunk.com/en_us/blog/security/gguf-llm-security-inference-time-poisoning-templates.html" target="_blank" rel="noopener">Trust at Inference Time: Investigating GGUF Model Templates at Scale（2026年2月19日）</a>（Splunk）</li>
+          <li id="src-28"><a href="https://huggingface.co/content-policy" target="_blank" rel="noopener">Content Policy（2025年4月10日施行）</a>（Hugging Face）</li>
+          <li id="src-29"><a href="https://gemma.ai/resources/terms/" target="_blank" rel="noopener">Gemma Terms of Use（2026年4月1日更新）</a>（Google）</li>
+          <li id="src-30"><a href="https://thinkingmachines.ai/model-acceptable-use-policy/" target="_blank" rel="noopener">Model Acceptable Use Policy（2026年7月15日更新）</a>（Thinking Machines Lab）</li>
+          <li id="src-31"><a href="https://www.pref.tottori.lg.jp/320988.htm" target="_blank" rel="noopener">鳥取県青少年健全育成条例の改正について（令和７年）</a>（鳥取県 家庭支援課）</li>
+          <li id="src-32"><a href="https://www.jiji.com/jc/article?k=2026060401022&amp;amp;g=soc" target="_blank" rel="noopener">ＡＩ生成画像も「児童ポルノ」と認定 画像共有の元教諭に実刑―名古屋地裁（2026年6月4日）</a>（時事通信（時事ドットコム））</li>
+          <li id="src-33"><a href="https://www.nikkei.com/article/DGXZQOUD047NO0U6A600C2000000/" target="_blank" rel="noopener">AI性的加工は「児童ポルノ」、名古屋地裁初判断 教員に実刑判決（2026年6月4日）</a>（日本経済新聞）</li>
+          <li id="src-34"><a href="https://www.bengo4.com/c_23/n_20720/" target="_blank" rel="noopener">AI加工された「実在しない裸」、初の児童ポルノ認定も…専門家「無理な解釈」と異論…名古屋地裁判決を検証（2026年7月31日）</a>（弁護士ドットコムニュース）</li>
+        </ol>
+      </details>
+
+      <details class="sources-box" id="photo-credits">
+        <summary>写真・画像の出典（1件）</summary>
+        <ol class="sources">
+          <li>鎖に掛かった南京錠と鍵<br>画像: Lacz02／<a href="https://commons.wikimedia.org/wiki/File:Padlock_with_chain.jpg" target="_blank" rel="noopener">Wikimedia Commons</a>（<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>）。縮小して掲載</li>
+        </ol>
+      </details>
+
+      <nav class="series-nav" aria-label="ローカルLLMノート シリーズ">
+        <p class="series-nav-title">ローカルLLMノート（全8回）</p>
+        <ol>
+          <li><a href="local-llm-hajimekata.html">ローカルLLMの始め方（入門）</a></li>
+          <li>パソコンの選び方：メモリ・VRAMの計算（準備中）</li>
+          <li>ツールの選び方と設定（準備中）</li>
+          <li><a href="local-llm-strata.html">Strata：大きなMoEを家庭のGPUで</a></li>
+          <li>モデルの基本と保存・バックアップ（準備中）</li>
+          <li><a href="local-llm-models-2026.html">モデル一覧（2026年12月）</a></li>
+          <li><span aria-current="page">制限を外したモデル（Uncensored）</span></li>
+          <li>活用と安全（準備中）</li>
+        </ol>
+      </nav>
+
+      <aside class="disclaimer">
+        <p>
+          調査日の時点の情報です。モデルの公開や削除、規約、ダウンロード数は、そのあと変わることがあります。法律の説明は条文と報道をもとにした私の理解で、法律の助言ではありません。
+        </p>
+      </aside>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <a class="footer-brand" href="../index.html"><svg class="logo-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" style="fill:var(--accent)"/><rect x="13" y="15" width="38" height="11" rx="3.5" style="fill:var(--accent-ink)"/><path d="M17 30h30v14.5A4.5 4.5 0 0 1 42.5 49h-21A4.5 4.5 0 0 1 17 44.5z" style="fill:var(--accent-ink)"/><rect x="26" y="35" width="12" height="4.5" rx="2.25" style="fill:var(--accent)"/></svg>雑学アーカイブ</a>
+      <p class="footer-tagline">調べたことを、書きためているノートです。</p>
+      <ul class="footer-nav">
+        <li><a href="../index.html">記事一覧</a></li>
+        <li><a href="../about.html">このサイトについて</a></li>
+        <li><a href="../privacy.html">プライバシーポリシー</a></li>
+        <li><a href="../feed.xml">RSS（新着記事）</a></li>
+        <li><a href="https://github.com/atsatshub/research-notes/issues" target="_blank" rel="noopener">お問い合わせ（GitHub）</a></li>
+      </ul>
+      <p>掲載情報は各記事の調査日時点のものです。正確性には注意していますが、内容を保証するものではありません。</p>
+      <p class="copyright">© 2026 雑学アーカイブ</p>
+    </div>
+  </footer>
+  <script src="../assets/article.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#2f55c9">
+  <title>ローカルLLMノート④ Strata：大きなMoEのモデルを家庭のGPUで動かすソフトの仕組み、必要なメモリ、対応するGPU、速さ、安全性｜雑学アーカイブ</title>
+  <meta name="description" content="MoEのモデルをGPU・メインメモリ・SSDに分けて置き、家庭のGPUで大きなモデルを動かすソフト「Strata」を、GitHubの説明書き・付属の文書・リリースノートで調べた。対応するGPUとOS、モデルごとのメモリの目安、開発者と利用者の速さの報告、入れ方、安全面のできていること・まだのこと">
+  <link rel="canonical" href="https://atsatshub.github.io/research-notes/articles/local-llm-strata.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="雑学アーカイブ">
+  <meta property="og:title" content="ローカルLLMノート④ Strata：大きなMoEのモデルを家庭のGPUで動かすソフトの仕組み、必要なメモリ、対応するGPU、速さ、安全性">
+  <meta property="og:description" content="MoEのモデルをGPU・メインメモリ・SSDに分けて置き、家庭のGPUで大きなモデルを動かすソフト「Strata」を、GitHubの説明書き・付属の文書・リリースノートで調べた。対応するGPUとOS、モデルごとのメモリの目安、開発者と利用者の速さの報告、入れ方、安全面のできていること・まだのこと">
+  <meta property="og:url" content="https://atsatshub.github.io/research-notes/articles/local-llm-strata.html">
+  <meta property="og:image" content="https://atsatshub.github.io/research-notes/articles/images/local-llm-strata/graphics-card.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" type="application/rss+xml" title="雑学アーカイブ 新着記事" href="../feed.xml">
+  <link rel="stylesheet" href="../assets/style.css">
+  <script src="../assets/site.js"></script>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../assets/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"ローカルLLMノート④ Strata：大きなMoEのモデルを家庭のGPUで動かすソフトの仕組み、必要なメモリ、対応するGPU、速さ、安全性","description":"MoEのモデルをGPU・メインメモリ・SSDに分けて置き、家庭のGPUで大きなモデルを動かすソフト「Strata」を、GitHubの説明書き・付属の文書・リリースノートで調べた。対応するGPUとOS、モデルごとのメモリの目安、開発者と利用者の速さの報告、入れ方、安全面のできていること・まだのこと","inLanguage":"ja","datePublished":"2026-12-19","dateModified":"2026-12-19","mainEntityOfPage":"https://atsatshub.github.io/research-notes/articles/local-llm-strata.html","image":["https://atsatshub.github.io/research-notes/assets/ogp.png","https://atsatshub.github.io/research-notes/articles/images/local-llm-strata/graphics-card.jpg"],"author":{"@type":"Organization","name":"雑学アーカイブ","url":"https://atsatshub.github.io/research-notes/about.html"},"publisher":{"@type":"Organization","name":"雑学アーカイブ","url":"https://atsatshub.github.io/research-notes/about.html","logo":{"@type":"ImageObject","url":"https://atsatshub.github.io/research-notes/assets/apple-touch-icon.png"}}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://atsatshub.github.io/research-notes/"},{"@type":"ListItem","position":2,"name":"ローカルLLMノート","item":"https://atsatshub.github.io/research-notes/?cat=%E3%83%AD%E3%83%BC%E3%82%AB%E3%83%ABLLM%E3%83%8E%E3%83%BC%E3%83%88"},{"@type":"ListItem","position":3,"name":"ローカルLLMノート④ Strata：大きなMoEのモデルを家庭のGPUで動かすソフトの仕組み、必要なメモリ、対応するGPU、速さ、安全性"}]}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">本文へ移動</a>
+  <header class="site-header">
+    <div class="container">
+      <a class="site-title" href="../index.html"><svg class="logo-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" style="fill:var(--accent)"/><rect x="13" y="15" width="38" height="11" rx="3.5" style="fill:var(--accent-ink)"/><path d="M17 30h30v14.5A4.5 4.5 0 0 1 42.5 49h-21A4.5 4.5 0 0 1 17 44.5z" style="fill:var(--accent-ink)"/><rect x="26" y="35" width="12" height="4.5" rx="2.25" style="fill:var(--accent)"/></svg>雑学アーカイブ</a>
+      <nav class="site-nav" aria-label="サイト内"><a class="nav-link" href="../index.html">記事一覧</a><a class="nav-link" href="../about.html">このサイトについて</a></nav>
+    </div>
+  </header>
+
+  <main class="container" id="main">
+    <article>
+      <p class="breadcrumb"><a href="../index.html">トップ</a> › <a href="../index.html?cat=%E3%83%AD%E3%83%BC%E3%82%AB%E3%83%ABLLM%E3%83%8E%E3%83%BC%E3%83%88">ローカルLLMノート</a></p>
+
+      <h1>ローカルLLMノート④ Strata：大きなMoEのモデルを家庭のGPUで動かすソフトの仕組み、必要なメモリ、対応するGPU、速さ、安全性</h1>
+
+      <ul class="article-meta">
+        <li>調査日: <time datetime="2026-12-19">2026年12月19日</time></li>
+        <li><span class="tag">ローカルLLMノート 4/8</span></li>
+      </ul>
+
+      <section class="summary" aria-label="要点まとめ">
+        <p class="summary-title">要点まとめ</p>
+        <ul>
+          <li>Strataは、大きなMoEをGPU・メインメモリ・SSDに分けて置くソフト<a class="ref" href="#src-1">[1]</a><a class="ref" href="#src-2">[2]</a></li>
+          <li>個人のアカウントで公開された無料のソフト（MIT）。星は<strong>6.6万</strong><a class="ref" href="#src-1">[1]</a></li>
+          <li>対応はRTX 20〜50と一部のRadeon。VRAMは12GB以上を推奨<a class="ref" href="#src-3">[3]</a></li>
+          <li>1,250億のQwen3.8-Flash-Nextは、メインメモリ48GBが目安<a class="ref" href="#src-4">[4]</a><a class="ref" href="#src-5">[5]</a></li>
+          <li>外部の監査はまだ。Windowsのインストーラーも署名がない<a class="ref" href="#src-6">[6]</a></li>
+        </ul>
+      </section>
+
+      <nav class="toc" aria-label="この記事の目次">
+        <p class="toc-title">目次</p>
+        <ol>
+          <li><a href="#sec-1">Strataは何をするソフトか</a></li>
+          <li><a href="#sec-2">仕組み：GPU・メインメモリ・SSDに分けて置く</a></li>
+          <li><a href="#sec-3">対応するGPUとOS</a></li>
+          <li><a href="#sec-4">モデルごとに必要なメモリ</a></li>
+          <li><a href="#sec-5">速さ：開発者の測定と利用者の報告</a></li>
+          <li><a href="#sec-6">入れ方と使い方</a></li>
+          <li><a href="#sec-7">安全性：送るもの・確かめること</a></li>
+          <li><a href="#sec-8">向いている人と、販売店の目安</a></li>
+          <li><a href="#sources">出典</a></li>
+        </ol>
+      </nav>
+
+      <button type="button" class="expand-all" hidden>くわしくをすべて開く</button>
+
+      <p>評価の高いモデルの多くは、全体で数百億〜数千億パラメータあり、家庭のGPU（VRAM 8〜16GB）には入りません。そこを埋めるソフトとして名前が広まったのが「Strata」です。12月19日の時点で、GitHubの星（ブックマークのようなもの）は6.6万を超えていました<a class="ref" href="#src-1">[1]</a>。</p>
+
+      <p>何をしているソフトなのか、どのくらいのパソコンが要るのか、安全面はどうかを、GitHubの説明書き（README）と付属の文書、リリースノートで調べました。速さの数字は、開発者と利用者の報告で、私が測ったものではありません。モデルそのものの比較は、シリーズの<a href="local-llm-models-2026.html">⑥モデル一覧</a>にまとめています。</p>
+
+      <figure class="photo">
+        <img src="images/local-llm-strata/graphics-card.jpg" width="1200" height="676" loading="lazy" alt="灰色の台の上に置かれた白いグラフィックボードを裏側から見たところ。放熱用の細い金属の板が並んでいる">
+        <figcaption>VRAM 12GBのグラフィックボード（RTX 4070）。StrataはVRAM 12GB以上を勧めている</figcaption>
+      </figure>
+
+      <h2 id="sec-1">Strataは何をするソフトか</h2>
+
+      <p>Strataは、大きなAIのモデルを家庭のパソコンで動かすためのソフトです。GitHubのページの紹介文には「Big AI models on any consumer hardware（どんな家庭用の機械でも大きなモデルを）」とあり、Windows・Linux・Macにワンクリックで入ると書かれています<a class="ref" href="#src-1">[1]</a>。アプリの画面で話せるほか、ターミナルからも使えます<a class="ref" href="#src-1">[1]</a>。</p>
+
+      <section class="item-card">
+        <h3>作っている人とライセンス</h3>
+        <p class="item-point">GitHubのNiko1221の個人アカウントで公開。MITライセンス<a class="ref" href="#src-1">[1]</a></p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>AMDのGPUへの対応などは、外部の協力者の名前が文書に載っている<a class="ref" href="#src-7">[7]</a></li>
+            <li>12月19日の時点で、星が約6.6万、フォーク（派生）が約7,400<a class="ref" href="#src-1">[1]</a></li>
+            <li>中身の一部に、llama.cpp・ggml（MIT）を使っている<a class="ref" href="#src-2">[2]</a></li>
+            <li>利用者の速さの報告は、2026年9月末から載っている<a class="ref" href="#src-8">[8]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>更新がとても速い</h3>
+        <p class="item-point">12月は数日おきに新しい版が出ている。最新はv0.2.35<a class="ref" href="#src-9">[9]</a><a class="ref" href="#src-10">[10]</a></p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>v0.2.35は12月19日公開。Mistral 5 Nano（試験版）に対応した<a class="ref" href="#src-10">[10]</a><a class="ref" href="#src-11">[11]</a></li>
+            <li>版の番号はまだ0.2台で、正式な1.0の前の段階<a class="ref" href="#src-9">[9]</a></li>
+            <li>10月6日には、リポジトリの履歴を整理したと書かれている<a class="ref" href="#src-12">[12]</a></li>
+            <li>書いてあることがすぐ古くなるので、使う前にリリースノートを読む必要がある</li>
+          </ul>
+        </details>
+      </section>
+
+      <div class="warning">
+        <p class="box-title">「Strata」の名前を使う非公式のサイトがある</p>
+        <p>stratallm.orgというサイトは、自分で「Strataのプロジェクトとは関係がない」と書いています<a class="ref" href="#src-13">[13]</a>。入れるときは、GitHubのリリースのページから取るのが確実だと思います<a class="ref" href="#src-1">[1]</a>。</p>
+      </div>
+
+      <h2 id="sec-2">仕組み：GPU・メインメモリ・SSDに分けて置く</h2>
+
+      <p>MoE（専門家の混合）のモデルは、全体は大きくても、1語を作るときに使う部分は小さいのが特徴です。Strataはこの性質を使って、モデルを3か所に分けて置きます<a class="ref" href="#src-2">[2]</a>。</p>
+
+      <div class="table-wrap">
+        <table>
+          <caption>Strataがモデルを置く場所（HOW_IT_WORKSより）</caption>
+          <thead>
+            <tr>
+              <th scope="col">置き場所</th>
+              <th scope="col">置くもの</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">GPU（VRAM）</th><td>毎回使う部分（注意の計算、振り分け役、共通の専門家など）、会話の記憶（KVキャッシュ）、よく使う専門家<a class="ref" href="#src-2">[2]</a></td></tr>
+            <tr><th scope="row">メインメモリ</th><td>すべての専門家。GPUにない専門家は、CPUがその場で計算する<a class="ref" href="#src-2">[2]</a></td></tr>
+            <tr><th scope="row">SSD</th><td>28.8GBの「n-gramの表」。1語ごとに数行だけ読む<a class="ref" href="#src-2">[2]</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <section class="item-card">
+        <h3>専門家の入れ替え</h3>
+        <p class="item-point">よく使う専門家をGPUに置き、残りはCPUが計算する<a class="ref" href="#src-2">[2]</a><a class="ref" href="#src-10">[10]</a></p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>Flash-Nextの専門家は<strong>24,576個</strong>。各層で512個から10個を選ぶ<a class="ref" href="#src-2">[2]</a><a class="ref" href="#src-4">[4]</a></li>
+            <li>VRAMが1GB増えるごとに、約700個多く専門家をGPUに置ける<a class="ref" href="#src-2">[2]</a></li>
+            <li>会話の途中でも、よく使う専門家をGPUへ移していく<a class="ref" href="#src-10">[10]</a></li>
+            <li>専門家をSSDから読むのは、GPUとメインメモリで足りないときだけ<a class="ref" href="#src-10">[10]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>下書きで速くする</h3>
+        <p class="item-point">次の数語を先に予想して、まとめて確かめる<a class="ref" href="#src-2">[2]</a></p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>モデルの予想の機能（MTP）で、最大3語を下書きする<a class="ref" href="#src-2">[2]</a></li>
+            <li>MTPの下書きで、答えが1.6〜1.8倍早く出るという<a class="ref" href="#src-2">[2]</a></li>
+            <li>入力の文から語を写す方法（prompt lookup）では、最大5語を下書きする<a class="ref" href="#src-2">[2]</a></li>
+            <li>こちらは、コードの手直しで6〜11%速くなる程度だという<a class="ref" href="#src-2">[2]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <p>全部をGPUに入れる場合より遅くはなりますが、その代わりに、VRAMに入らない大きさのモデルが動きます。私は、GPUを買い足すよりメインメモリを足すほうが安く済む人向けの方法だと思います。</p>
+
+      <h2 id="sec-3">対応するGPUとOS</h2>
+
+      <div class="table-wrap">
+        <table>
+          <caption>Strataが対応するGPU・機械（12月19日の文書による）</caption>
+          <thead>
+            <tr>
+              <th scope="col">種類</th>
+              <th scope="col">対応</th>
+              <th scope="col">試験的・対象外</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">NVIDIA</th><td>GeForce RTX 20・30・40・50<a class="ref" href="#src-3">[3]</a></td><td>GTX 10系などは試験的。GTX 16系は一覧になし<a class="ref" href="#src-3">[3]</a></td></tr>
+            <tr><th scope="row">AMD</th><td>RX 7700〜7900、RX 9060・9070、Radeon AI PRO R9700<a class="ref" href="#src-7">[7]</a></td><td>RX 6800・6900などは、公式には未検証<a class="ref" href="#src-7">[7]</a></td></tr>
+            <tr><th scope="row">Mac</th><td>Apple Silicon（M1以降）、macOS 15以降<a class="ref" href="#src-1">[1]</a><a class="ref" href="#src-14">[14]</a></td><td>IntelのMacは使えない<a class="ref" href="#src-14">[14]</a></td></tr>
+            <tr><th scope="row">そのほか</th><td>Ryzen AI Max、DGX Spark、Intel Arc<a class="ref" href="#src-1">[1]</a></td><td>—</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <section class="item-card">
+        <h3>VRAMの目安</h3>
+        <p class="item-point">どのカードでも、<strong>12GB以上</strong>を勧めている<a class="ref" href="#src-3">[3]</a></p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>Qwen4のパックは、どれも6GiBのGPUか16GiBのMacで動き出すという<a class="ref" href="#src-1">[1]</a></li>
+            <li>ただ、利用者の報告の表に、6GBのGPUの例は見当たらなかった<a class="ref" href="#src-8">[8]</a></li>
+            <li>8GBのGPUを2枚とメインメモリ96GBで動かした報告はある<a class="ref" href="#src-8">[8]</a></li>
+            <li>2GBのGT 1030のような古い小さいカードは使えない<a class="ref" href="#src-3">[3]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>OSとドライバー</h3>
+        <p class="item-point">Windows・Linux・Macで動く。IntelのMacは不可<a class="ref" href="#src-14">[14]</a></p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>Windowsは10・11の64bit版。管理者の権限がなくても入れられる<a class="ref" href="#src-14">[14]</a></li>
+            <li>LinuxはAppImageという1つのファイルで配られている<a class="ref" href="#src-14">[14]</a></li>
+            <li>RTX 20以降は、NVIDIAのドライバー580.65以上が要る<a class="ref" href="#src-10">[10]</a></li>
+            <li>GTX 10系などは、ドライバー575.51以上で試験的に動く<a class="ref" href="#src-10">[10]</a></li>
+            <li>AMDは、Windowsでも動き、ROCmという別のソフトは要らない<a class="ref" href="#src-7">[7]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <h2 id="sec-4">モデルごとに必要なメモリ</h2>
+
+      <p>Strataでは、モデルを「パック」という単位で選びます。モデルの付属文書（MODELS.md）とREADME、リリースノートに、パックの大きさとメモリの目安が載っていました<a class="ref" href="#src-5">[5]</a><a class="ref" href="#src-1">[1]</a><a class="ref" href="#src-10">[10]</a>。</p>
+
+      <div class="table-wrap">
+        <table>
+          <caption>主なモデルのパックと、メモリの目安</caption>
+          <thead>
+            <tr>
+              <th scope="col">モデル</th>
+              <th scope="col">パックの大きさ</th>
+              <th scope="col">目安</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Inkling 2 Mini</th><td>SQ-10 10.5GB〜SQ-20 19.4GB</td><td>SQ-10は12GBのGPU、16GBのMac、または4〜8GBのGPUとメインメモリ<a class="ref" href="#src-5">[5]</a></td></tr>
+            <tr><th scope="row">Qwen4-35B-A3B</th><td>Compact 11.49GB〜Ultra 28.08GB</td><td>Compactは12GiBのカード向け、Ultraは32GiB向け<a class="ref" href="#src-1">[1]</a></td></tr>
+            <tr><th scope="row">Qwen3.6-35B-A3B</th><td>22.9GB（4bit）〜37.8GB（8bit）</td><td>4bitで、メインメモリ32GBが目安<a class="ref" href="#src-5">[5]</a></td></tr>
+            <tr><th scope="row">Mistral 5 Nano（950億）</th><td>Compact 35.53GiB〜Ultra 47.22GiB</td><td>文書では「NemoChonk-Nano」の名前<a class="ref" href="#src-10">[10]</a><a class="ref" href="#src-11">[11]</a></td></tr>
+            <tr><th scope="row">Qwen3.8-Flash-Next（1,250億）</th><td>66〜76GB（小さい3種）</td><td>使うメモリは2bitで37.6GB〜。メインメモリは「専門家の分＋約10GB」で、48GBなら2bitの2種が入る<a class="ref" href="#src-5">[5]</a><a class="ref" href="#src-4">[4]</a></td></tr>
+            <tr><th scope="row">Tencent Hy4-Flash</th><td>62.0GB〜113.7GB</td><td>メモリ64〜128GB<a class="ref" href="#src-5">[5]</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <section class="item-card">
+        <h3>メモリの使い方の切り替え</h3>
+        <p class="item-point">ほかの作業のためにメモリを空けておく設定もある<a class="ref" href="#src-10">[10]</a></p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>既定の「Full performance」は、メインメモリを2GBだけ空ける<a class="ref" href="#src-10">[10]</a></li>
+            <li>「Leave room for my work」にすると、メインメモリの20%を空ける<a class="ref" href="#src-10">[10]</a></li>
+            <li>この2つは、Mistral 5 Nanoの説明の中に書かれていた<a class="ref" href="#src-10">[10]</a></li>
+            <li>24GBのGPUなら、メインメモリ32GBでFlash-Nextを動かす設定もある<a class="ref" href="#src-5">[5]</a></li>
+            <li>手持ちのGGUFのファイルを取り込んで使うこともできる<a class="ref" href="#src-5">[5]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <div class="note">
+        <p class="box-title">利用者が作ったパックもある</p>
+        <p>Hugging Faceには、利用者が作ったStrata用のパックもあります。Qwen4の制限を外した改造版のパックは、直近1か月で100万回以上ダウンロードされていました<a class="ref" href="#src-15">[15]</a>。改造版の注意点は、シリーズの<a href="local-llm-uncensored.html">⑦制限を外したモデル</a>に書いています。</p>
+      </div>
+
+      <h2 id="sec-5">速さ：開発者の測定と利用者の報告</h2>
+
+      <p>速さは「tok/s」（1秒に作るトークン＝語のかけらの数）で表します。開発者は、v0.2.35のリリースノートに自分の測定を載せていました<a class="ref" href="#src-10">[10]</a>。Mistral 5 Nano（Compactのパック）で1つの会話を測った値です。DGX Sparkだけは、表ではなく本文に書かれた値でした。</p>
+
+      <figure class="bar-chart">
+        <figcaption class="chart-title">Mistral 5 Nanoの書く速さ <span class="chart-sub">（開発者の測定、tok/s）</span><a class="ref" href="#src-10">[10]</a></figcaption>
+        <div role="img" aria-label="v0.2.35のリリースノートにある開発者の測定。Mistral 5 Nano（Compact）の書く速さは、RTX 5090（32GB）241.8 tok/s、Radeon AI PRO R9700 78.4 tok/s、DGX Spark 37.6 tok/s、Ryzen AI MAX+ 395 34.4 tok/s">
+          <div class="bar-row is-key"><span class="bar-label">RTX 5090（32GB）</span><span class="bar-track"><span class="bar" style="width:97%"></span></span><span class="bar-value">241.8</span></div>
+          <div class="bar-row"><span class="bar-label">Radeon AI PRO R9700</span><span class="bar-track"><span class="bar" style="width:31%"></span></span><span class="bar-value">78.4</span></div>
+          <div class="bar-row"><span class="bar-label">DGX Spark</span><span class="bar-track"><span class="bar" style="width:15%"></span></span><span class="bar-value">37.6</span></div>
+          <div class="bar-row"><span class="bar-label">Ryzen AI MAX+ 395</span><span class="bar-track"><span class="bar" style="width:14%"></span></span><span class="bar-value">34.4</span></div>
+        </div>
+      </figure>
+
+      <p>RTX 5090はVRAMが32GBある大きなカードなので、12〜16GBのGPUでの目安には、利用者の報告のほうが参考になると思います。付属の文書に、利用者が測った値の一覧がありました。ただ、測り方の標準はまだ下書きで、一覧の値は標準の方法で測ったものではない、と断り書きがあります<a class="ref" href="#src-8">[8]</a>。</p>
+
+      <figure class="bar-chart">
+        <figcaption class="chart-title">Qwen3.8-Flash-Nextを動かした利用者の報告 <span class="chart-sub">（書く速さ、tok/s）</span><a class="ref" href="#src-8">[8]</a></figcaption>
+        <div role="img" aria-label="COMMUNITY_BENCHMARKSにある利用者の報告。Qwen3.8-Flash-Nextの書く速さは、RX 9070（16GB）とメインメモリ64GBで58.7、RTX 4070（12GB）とメインメモリ32GB（改造したビルド）で48.23、RTX 5060 Ti（16GB）とメインメモリ128GBで48.2、Quadro RTX 4000（8GB）2枚とメインメモリ96GBで18〜23 tok/s">
+          <div class="bar-row"><span class="bar-label">RX 9070（16GB）＋64GB</span><span class="bar-track"><span class="bar" style="width:98%"></span></span><span class="bar-value">58.7</span></div>
+          <div class="bar-row"><span class="bar-label">RTX 4070（12GB）＋32GB ※</span><span class="bar-track"><span class="bar" style="width:80%"></span></span><span class="bar-value">48.23</span></div>
+          <div class="bar-row is-key"><span class="bar-label">RTX 5060 Ti（16GB）＋128GB</span><span class="bar-track"><span class="bar" style="width:80%"></span></span><span class="bar-value">48.2</span></div>
+          <div class="bar-row"><span class="bar-label">8GB×2枚＋96GB</span><span class="bar-track"><span class="bar" style="width:35%"></span></span><span class="bar-value">18〜23</span></div>
+        </div>
+      </figure>
+
+      <p>※はStrataに手を加えたビルドでの値です<a class="ref" href="#src-8">[8]</a>。量子化の種類も報告ごとに違うので、横に並べて比べるものではありません。12〜16GBのGPUで、1秒に20〜60トークンほどの報告がある、くらいに読むのがいいと思います。</p>
+
+      <section class="item-card">
+        <h3>販売店の測定</h3>
+        <p class="item-point">ドスパラの測定では、約76〜79 tok/s<a class="ref" href="#src-16">[16]</a></p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>モデルはQwen3.8-Flash-Nextの2bitのパック（Q2_0）<a class="ref" href="#src-16">[16]</a></li>
+            <li>Strata 0.2.28の画面に出た値<a class="ref" href="#src-16">[16]</a></li>
+            <li>測ったパソコンは、GPU 2枚でVRAMが合計34GB、メインメモリ62GB<a class="ref" href="#src-16">[16]</a></li>
+            <li>12〜16GBのGPU 1枚とは条件が違うので、比べるときは注意が要る</li>
+            <li>記事は12月8日に更新されている<a class="ref" href="#src-16">[16]</a></li>
+            <li>パソコンを売るお店の記事なので、その点は割り引いて読む必要がある</li>
+          </ul>
+        </details>
+      </section>
+
+      <h2 id="sec-6">入れ方と使い方</h2>
+
+      <ol class="timeline">
+        <li><span class="timeline-day">1</span><p class="timeline-title">リリースのページから入れる</p><p class="timeline-note">Windowsはexe、LinuxはAppImage、Macはdmg。コマンド1行で入れる方法もある<a class="ref" href="#src-14">[14]</a></p></li>
+        <li><span class="timeline-day">2</span><p class="timeline-title">パックを選んでダウンロード</p><p class="timeline-note">数十GBある。置き場所は変えられる<a class="ref" href="#src-1">[1]</a><a class="ref" href="#src-14">[14]</a></p></li>
+        <li><span class="timeline-day">3</span><p class="timeline-title">最初の起動は待つ</p><p class="timeline-note">大きなモデルでは35〜55GBをメインメモリに読むので、固まったように見える。10分は待つ<a class="ref" href="#src-12">[12]</a></p></li>
+        <li><span class="timeline-day">4</span><p class="timeline-title">アプリかターミナルで話す</p><p class="timeline-note">ターミナルではstrata launch<a class="ref" href="#src-1">[1]</a></p></li>
+        <li><span class="timeline-day">5</span><p class="timeline-title">更新はこまめに</p><p class="timeline-note">アプリのUpdateか、strata update<a class="ref" href="#src-14">[14]</a></p></li>
+      </ol>
+
+      <section class="item-card">
+        <h3>ほかのソフトから使う（API）</h3>
+        <p class="item-point">OpenAIとAnthropicの形のAPIで、ほかのソフトから呼べる<a class="ref" href="#src-14">[14]</a><a class="ref" href="#src-1">[1]</a></p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>既定の場所は、自分のパソコンの中だけの127.0.0.1:8080<a class="ref" href="#src-14">[14]</a></li>
+            <li>Claude CodeやCodex CLIなど、プログラムを書くAIの道具から使える<a class="ref" href="#src-1">[1]</a></li>
+            <li>ほかの機械に公開する設定にすると、APIの鍵がないと起動しない<a class="ref" href="#src-6">[6]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>うまく動かないとき</h3>
+        <p class="item-point">止まる原因は、たいていメインメモリの不足<a class="ref" href="#src-12">[12]</a></p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>「engine stopped unexpectedly」は、たいていメモリが足りないとき<a class="ref" href="#src-12">[12]</a></li>
+            <li>VRAMが少ないなら、下書きの機能（MTP）を切る。これで約1GB空く<a class="ref" href="#src-12">[12]</a></li>
+            <li>8080番が使われていたら、別の番号（8081など）を指定する<a class="ref" href="#src-12">[12]</a></li>
+            <li>Windowsの「スマートアプリコントロール」が、署名のない本体を止めることがある<a class="ref" href="#src-12">[12]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <h2 id="sec-7">安全性：送るもの・確かめること</h2>
+
+      <p>個人のアカウントで公開されたソフトで、自分のパソコンの中のファイルにも触れるので、安全の文書（SAFETY.md）も読みました<a class="ref" href="#src-6">[6]</a>。できていることと、まだのことを分けて書きます。</p>
+
+      <section class="item-card">
+        <h3>外に送るもの</h3>
+        <p class="item-point">利用の記録（テレメトリ）は送らないと書いている<a class="ref" href="#src-6">[6]</a></p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>つなぐのは、モデルや更新を取りに行くHugging FaceやGitHubなど<a class="ref" href="#src-6">[6]</a></li>
+            <li>AIにWeb検索をさせたときだけ、DuckDuckGoなどの検索につなぐ<a class="ref" href="#src-6">[6]</a></li>
+            <li>モデルを取ったあとは、ネットにつながなくても動く<a class="ref" href="#src-6">[6]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>できていること</h3>
+        <p class="item-point">更新とモデルは、署名やハッシュで中身を確かめている<a class="ref" href="#src-6">[6]</a></p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>更新の情報はEd25519という方式で署名され、SHA-256で照らし合わせる<a class="ref" href="#src-6">[6]</a></li>
+            <li>モデルのファイルも、SHA-256と大きさで確かめる<a class="ref" href="#src-6">[6]</a></li>
+            <li>プログラムを書くAIは、既定でファイルに書き込む前に確認を求める<a class="ref" href="#src-6">[6]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>まだのこと</h3>
+        <p class="item-point">外部の監査はまだ。外のサービスの鍵は暗号化しない<a class="ref" href="#src-6">[6]</a></p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>外部のセキュリティの監査は、まだ受けていないと書いている<a class="ref" href="#src-6">[6]</a></li>
+            <li>Windowsのインストーラーには、まだコード署名がない<a class="ref" href="#src-6">[6]</a></li>
+            <li>OpenAIなど外のサービスの鍵は、暗号化せずにファイルに保存される<a class="ref" href="#src-6">[6]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <p>できていないことも正直に書いてある点は好感が持てます。ただ、外部の確認がないことは変わりません。私なら、大事なファイルがあるパソコンでは、プログラムを書くAIの機能は使わず、会話だけにすると思います。</p>
+
+      <h2 id="sec-8">向いている人と、販売店の目安</h2>
+
+      <p>パソコンの販売店のドスパラは、Strataを使うパソコンの目安を「VRAM 16GB以上、メインメモリ64GB以上、SSD 1TB以上」と書いています<a class="ref" href="#src-16">[16]</a>。これはお店の目安で、Strataの公式の条件ではありません。</p>
+
+      <div class="table-wrap">
+        <table>
+          <caption>Strataが合うかどうかの目安（文書の数字をもとに私がまとめたもの）</caption>
+          <thead>
+            <tr>
+              <th scope="col">手持ちのパソコン</th>
+              <th scope="col">私の考え</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">RTX 20以降でVRAM 12GB以上、メインメモリ48GB以上</th><td>試す価値がある。Qwen3.8-Flash-Nextまで動く大きさ<a class="ref" href="#src-3">[3]</a><a class="ref" href="#src-5">[5]</a></td></tr>
+            <tr><th scope="row">同じGPUで、メインメモリ32GB</th><td>Qwen4やInkling 2 Miniのパックが中心になる<a class="ref" href="#src-1">[1]</a><a class="ref" href="#src-5">[5]</a></td></tr>
+            <tr><th scope="row">対応のGPUで、メインメモリ16GB</th><td>Inkling 2 Miniの小さいパックなら試せる<a class="ref" href="#src-5">[5]</a></td></tr>
+            <tr><th scope="row">GTX 16系</th><td>対応の一覧に入っていない。OllamaやLM Studioで小さいモデルを使うほうが確実<a class="ref" href="#src-3">[3]</a></td></tr>
+            <tr><th scope="row">Apple SiliconのMac</th><td>メモリが16GB以上あれば動き出す<a class="ref" href="#src-1">[1]</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="note">
+        <p class="box-title">調べきれなかったこと</p>
+        <ul>
+          <li>最初の版がいつ出たかは分かりませんでした。</li>
+          <li>開発に何人が関わっているかも分かりませんでした。文書には「maintainers」と複数形の書き方があり、外部の協力者の名前も載っています。</li>
+          <li>GTX 16系が動くかどうかは、公式の文書に書かれていませんでした。</li>
+          <li>速さは開発者・利用者・販売店の数字だけで、同じ条件でそろえて測った比較は見つかりませんでした。</li>
+          <li>Hacker Newsなどで話題になったという話は、投稿の点数を見る限り確かめられませんでした。</li>
+        </ul>
+      </div>
+
+      <details class="sources-box" id="sources">
+        <summary>出典（16件）</summary>
+        <p class="sources-note">閲覧日はいずれも2026年12月19日</p>
+        <ol class="sources">
+          <li id="src-1"><a href="https://github.com/Niko1221/Strata" target="_blank" rel="noopener">Strata（リポジトリのページとREADME）</a>（Niko1221（GitHub））</li>
+          <li id="src-2"><a href="https://github.com/Niko1221/Strata/blob/main/docs/HOW_IT_WORKS.md" target="_blank" rel="noopener">How does Strata work?（HOW_IT_WORKS.md）</a>（Niko1221（GitHub））</li>
+          <li id="src-3"><a href="https://github.com/Niko1221/Strata/blob/main/docs/OLDER_GPUS.md" target="_blank" rel="noopener">Older GPUs (experimental)（OLDER_GPUS.md）</a>（Niko1221（GitHub））</li>
+          <li id="src-4"><a href="https://huggingface.co/Qwen/Qwen3.8-Flash-Next" target="_blank" rel="noopener">Qwen3.8-Flash-Next（モデルカード）</a>（Qwen（Hugging Face））</li>
+          <li id="src-5"><a href="https://github.com/Niko1221/Strata/blob/main/docs/MODELS.md" target="_blank" rel="noopener">Which model? Sizes, versions and what fits（MODELS.md）</a>（Niko1221（GitHub））</li>
+          <li id="src-6"><a href="https://github.com/Niko1221/Strata/blob/main/docs/SAFETY.md" target="_blank" rel="noopener">Is Strata safe and private?（SAFETY.md）</a>（Niko1221（GitHub））</li>
+          <li id="src-7"><a href="https://github.com/Niko1221/Strata/blob/main/docs/AMD_HIP.md" target="_blank" rel="noopener">AMD Radeon: the HIP backend（AMD_HIP.md）</a>（Niko1221（GitHub））</li>
+          <li id="src-8"><a href="https://github.com/Niko1221/Strata/blob/main/docs/COMMUNITY_BENCHMARKS.md" target="_blank" rel="noopener">Community benchmark results（COMMUNITY_BENCHMARKS.md）</a>（Niko1221（GitHub））</li>
+          <li id="src-9"><a href="https://github.com/Niko1221/Strata/releases" target="_blank" rel="noopener">Releases</a>（Niko1221（GitHub））</li>
+          <li id="src-10"><a href="https://github.com/Niko1221/Strata/releases/tag/v0.2.35" target="_blank" rel="noopener">v0.2.35（2026年12月19日）</a>（Niko1221（GitHub））</li>
+          <li id="src-11"><a href="https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview" target="_blank" rel="noopener">Mistral 5 Nano Preview（モデルカード）</a>（Mistral AI（Hugging Face））</li>
+          <li id="src-12"><a href="https://github.com/Niko1221/Strata/blob/main/docs/TROUBLESHOOTING.md" target="_blank" rel="noopener">Troubleshooting（TROUBLESHOOTING.md）</a>（Niko1221（GitHub））</li>
+          <li id="src-13"><a href="https://stratallm.org/" target="_blank" rel="noopener">Strata LLM（非公式のサイト）</a>（stratallm.org）</li>
+          <li id="src-14"><a href="https://github.com/Niko1221/Strata/blob/main/docs/INSTALL.md" target="_blank" rel="noopener">Install Strata（INSTALL.md）</a>（Niko1221（GitHub））</li>
+          <li id="src-15"><a href="https://huggingface.co/SC117/Qwen4-35B-A3B-abliterated-Strata" target="_blank" rel="noopener">Qwen4-35B-A3B-abliterated-Strata</a>（SC117（Hugging Face））</li>
+          <li id="src-16"><a href="https://www.dospara.co.jp/ai-pc/tfc-ai-strata-how-to-use-guide.html" target="_blank" rel="noopener">Strataとは？ローカルLLMの仕組み・必要スペック・使い方を解説（2026年12月8日更新）</a>（ドスパラ（株式会社サードウェーブ））</li>
+        </ol>
+      </details>
+
+      <details class="sources-box" id="photo-credits">
+        <summary>写真・画像の出典（1件）</summary>
+        <ol class="sources">
+          <li>VRAM 12GBのグラフィックボード（GeForce RTX 4070）<br>画像: Jacek Halicki／<a href="https://commons.wikimedia.org/wiki/File:2023_Gigabyte_GeForce_RTX_4070_Aero_OC_12GB_(1).jpg" target="_blank" rel="noopener">Wikimedia Commons</a>（<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>）。縮小して掲載</li>
+        </ol>
+      </details>
+
+      <nav class="series-nav" aria-label="ローカルLLMノート シリーズ">
+        <p class="series-nav-title">ローカルLLMノート（全8回）</p>
+        <ol>
+          <li><a href="local-llm-hajimekata.html">ローカルLLMの始め方（入門）</a></li>
+          <li>パソコンの選び方：メモリ・VRAMの計算（準備中）</li>
+          <li>ツールの選び方と設定（準備中）</li>
+          <li><span aria-current="page">Strata：大きなMoEを家庭のGPUで</span></li>
+          <li>モデルの基本と保存・バックアップ（準備中）</li>
+          <li><a href="local-llm-models-2026.html">モデル一覧（2026年12月）</a></li>
+          <li><a href="local-llm-uncensored.html">制限を外したモデル（Uncensored）</a></li>
+          <li>活用と安全（準備中）</li>
+        </ol>
+      </nav>
+
+      <aside class="disclaimer">
+        <p>
+          調査日の時点の情報です。Strataは数日おきに新しい版が出ていて、対応するGPUやモデル、メモリの目安は、そのあと変わることがあります。
+        </p>
+      </aside>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <a class="footer-brand" href="../index.html"><svg class="logo-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" style="fill:var(--accent)"/><rect x="13" y="15" width="38" height="11" rx="3.5" style="fill:var(--accent-ink)"/><path d="M17 30h30v14.5A4.5 4.5 0 0 1 42.5 49h-21A4.5 4.5 0 0 1 17 44.5z" style="fill:var(--accent-ink)"/><rect x="26" y="35" width="12" height="4.5" rx="2.25" style="fill:var(--accent)"/></svg>雑学アーカイブ</a>
+      <p class="footer-tagline">調べたことを、書きためているノートです。</p>
+      <ul class="footer-nav">
+        <li><a href="../index.html">記事一覧</a></li>
+        <li><a href="../about.html">このサイトについて</a></li>
+        <li><a href="../privacy.html">プライバシーポリシー</a></li>
+        <li><a href="../feed.xml">RSS（新着記事）</a></li>
+        <li><a href="https://github.com/atsatshub/research-notes/issues" target="_blank" rel="noopener">お問い合わせ（GitHub）</a></li>
+      </ul>
+      <p>掲載情報は各記事の調査日時点のものです。正確性には注意していますが、内容を保証するものではありません。</p>
+      <p class="copyright">© 2026 雑学アーカイブ</p>
+    </div>
+  </footer>
+  <script src="../assets/article.js" defer></script>
+</body>
+</html>
