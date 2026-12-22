@@ -20,7 +20,7 @@
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="../assets/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"ローカルLLMノート① 入門：自分のパソコンでAIを動かす利点と弱点、必要なメモリの目安、ツールとモデルの選び方、始め方、シリーズの読み方","description":"自分のパソコンで大規模言語モデルを動かす「ローカルLLM」の入口として、クラウドとの違い、良い点と弱い点、メモリ・VRAM・NPUの目安、ツールとモデルの選び方、始め方、安全と決まりを、公式の説明で調べました。くわしい内容はシリーズの②〜⑧に分けています。","inLanguage":"ja","datePublished":"2026-11-18","dateModified":"2026-12-20","mainEntityOfPage":"https://atsatshub.github.io/research-notes/articles/local-llm-hajimekata.html","image":["https://atsatshub.github.io/research-notes/assets/ogp.png","https://atsatshub.github.io/research-notes/articles/images/local-llm-hajimekata/keyboard-dark.jpg","https://atsatshub.github.io/research-notes/articles/images/local-llm-hajimekata/desktop-inside.jpg","https://atsatshub.github.io/research-notes/articles/images/local-llm-hajimekata/memory-module.jpg","https://atsatshub.github.io/research-notes/articles/images/local-llm-hajimekata/graphics-card.jpg","https://atsatshub.github.io/research-notes/articles/images/local-llm-hajimekata/mac-mini-back.jpg"],"author":{"@type":"Organization","name":"雑学アーカイブ","url":"https://atsatshub.github.io/research-notes/about.html"},"publisher":{"@type":"Organization","name":"雑学アーカイブ","url":"https://atsatshub.github.io/research-notes/about.html","logo":{"@type":"ImageObject","url":"https://atsatshub.github.io/research-notes/assets/apple-touch-icon.png"}}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://atsatshub.github.io/research-notes/"},{"@type":"ListItem","position":2,"name":"ローカルLLMノート","item":"https://atsatshub.github.io/research-notes/?cat=%E3%83%AD%E3%83%BC%E3%82%AB%E3%83%ABLLM%E3%83%8E%E3%83%BC%E3%83%88"},{"@type":"ListItem","position":3,"name":"ローカルLLMノート① 入門：自分のパソコンでAIを動かす利点と弱点、必要なメモリの目安、ツールとモデルの選び方、始め方、シリーズの読み方"}]}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"ローカルLLMノート① 入門：自分のパソコンでAIを動かす利点と弱点、必要なメモリの目安、ツールとモデルの選び方、始め方、シリーズの読み方","description":"自分のパソコンで大規模言語モデルを動かす「ローカルLLM」の入口として、クラウドとの違い、良い点と弱い点、メモリ・VRAM・NPUの目安、ツールとモデルの選び方、始め方、安全と決まりを、公式の説明で調べました。くわしい内容はシリーズの②〜⑧に分けています。","inLanguage":"ja","datePublished":"2026-11-18","dateModified":"2026-12-22","mainEntityOfPage":"https://atsatshub.github.io/research-notes/articles/local-llm-hajimekata.html","image":["https://atsatshub.github.io/research-notes/assets/ogp.png","https://atsatshub.github.io/research-notes/articles/images/local-llm-hajimekata/keyboard-dark.jpg","https://atsatshub.github.io/research-notes/articles/images/local-llm-hajimekata/desktop-inside.jpg","https://atsatshub.github.io/research-notes/articles/images/local-llm-hajimekata/memory-module.jpg","https://atsatshub.github.io/research-notes/articles/images/local-llm-hajimekata/graphics-card.jpg","https://atsatshub.github.io/research-notes/articles/images/local-llm-hajimekata/mac-mini-back.jpg"],"author":{"@type":"Organization","name":"雑学アーカイブ","url":"https://atsatshub.github.io/research-notes/about.html"},"publisher":{"@type":"Organization","name":"雑学アーカイブ","url":"https://atsatshub.github.io/research-notes/about.html","logo":{"@type":"ImageObject","url":"https://atsatshub.github.io/research-notes/assets/apple-touch-icon.png"}}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://atsatshub.github.io/research-notes/"},{"@type":"ListItem","position":2,"name":"ローカルLLMノート","item":"https://atsatshub.github.io/research-notes/?cat=%E3%83%AD%E3%83%BC%E3%82%AB%E3%83%ABLLM%E3%83%8E%E3%83%BC%E3%83%88"},{"@type":"ListItem","position":3,"name":"ローカルLLMノート① 入門：自分のパソコンでAIを動かす利点と弱点、必要なメモリの目安、ツールとモデルの選び方、始め方、シリーズの読み方"}]}]}</script>
 </head>
 <body>
   <a class="skip-link" href="#main">本文へ移動</a>
@@ -39,8 +39,8 @@
 
       <ul class="article-meta">
         <li>調査日: <time datetime="2026-11-18">2026年11月18日</time></li>
-        <li>更新日: <time datetime="2026-12-20">2026年12月20日</time></li>
-        <li><span class="tag">ローカルLLMノート 1/8</span></li>
+        <li>更新日: <time datetime="2026-12-22">2026年12月22日</time></li>
+        <li><span class="tag">ローカルLLMノート 1/9</span></li>
       </ul>
 
       <section class="summary" aria-label="要点まとめ">
@@ -82,7 +82,7 @@
 
       <h2 id="sec-0">このシリーズの読み方</h2>
 
-      <p>「ローカルLLMノート」は全8回で、ここはその入口です。仕組みと始め方の大まかなところをここに書き、くわしい内容は次の7本に分けました。私なら、②で手元のパソコンで足りるかを見て、③でツールを、⑥でモデルを選ぶ順に読みます。</p>
+      <p>「ローカルLLMノート」は全9回で、ここはその入口です。仕組みと始め方の大まかなところをここに書き、くわしい内容は次の8本に分けました。私なら、②で手元のパソコンで足りるかを見て、③でツールを、⑥でモデルを選ぶ順に読みます。</p>
 
       <ol class="timeline">
         <li><span class="timeline-day">②</span><p class="timeline-title"><a href="local-llm-pc.html">パソコンの選び方</a></p><p class="timeline-note">必要なメモリの計算、GPUとメインメモリへの置き分け、値段の動き</p></li>
@@ -92,6 +92,7 @@
         <li><span class="timeline-day">⑥</span><p class="timeline-title"><a href="local-llm-models-2026.html">モデル一覧（2026年12月）</a></p><p class="timeline-note">大きさ・必要なメモリ・ライセンス・日本語の評価</p></li>
         <li><span class="timeline-day">⑦</span><p class="timeline-title"><a href="local-llm-uncensored.html">制限を外したモデル</a></p><p class="timeline-note">作り方の違い、答えの質、危険と決まり</p></li>
         <li><span class="timeline-day">⑧</span><p class="timeline-title"><a href="local-llm-katsuyou.html">活用と安全</a></p><p class="timeline-note">要約・文書への質問・プログラムでの使い方、読ませた文に混ざる命令</p></li>
+        <li><span class="timeline-day">⑨</span><p class="timeline-title"><a href="local-llm-models-home-2026.html">家庭向けモデルの詳しい比較</a></p><p class="timeline-note">30B前後と小さいモデルの、日本語の実測、速さ、弱点、設定</p></li>
       </ol>
 
       <h2 id="sec-1">ローカルLLMとは：クラウドのAIとの違い</h2>
@@ -609,7 +610,7 @@
       </details>
 
       <nav class="series-nav" aria-label="ローカルLLMノート シリーズ">
-        <p class="series-nav-title">ローカルLLMノート（全8回）</p>
+        <p class="series-nav-title">ローカルLLMノート（全9回）</p>
         <ol>
           <li><span aria-current="page">ローカルLLMの始め方（入門）</span></li>
           <li><a href="local-llm-pc.html">パソコンの選び方：メモリ・VRAMの計算</a></li>
@@ -619,6 +620,7 @@
           <li><a href="local-llm-models-2026.html">モデル一覧（2026年12月）</a></li>
           <li><a href="local-llm-uncensored.html">制限を外したモデル（Uncensored）</a></li>
           <li><a href="local-llm-katsuyou.html">活用と安全</a></li>
+          <li><a href="local-llm-models-home-2026.html">家庭向けモデルの詳しい比較</a></li>
         </ol>
       </nav>
 
@@ -628,6 +630,7 @@
         </p>
               <p>2026年12月8日更新: 内容は変えずに、文章を短く読みやすく直しました。</p>
         <p>2026年12月20日更新: シリーズ「ローカルLLMノート」の1本目として、シリーズの案内を足し、くわしい内容はほかの回へ分けました。Ollamaの脆弱性の対象の版と、2026年10〜12月の動きを書き足しました。</p>
+        <p>2026年12月22日更新: シリーズの案内に、9本目（家庭向けモデルの詳しい比較）を足しました。</p>
       </aside>
     </article>
   </main>

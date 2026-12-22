@@ -1,0 +1,799 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#2f55c9">
+  <title>ローカルLLMノート⑨ 家庭向けモデルの詳しい比較：日本語の出来・速さ・必要なメモリ・弱点を、実測の記事から読む｜雑学アーカイブ</title>
+  <meta name="description" content="Muse Glimmer 1.5、Qwen4-35B-A3B、Inkling 2 Mini、Cascade-3、Qwen3.8-27B、Gemma 4、gpt-oss-20b、LLM-jp-4.1を、日本語の実測と必要なメモリで比べた。圧縮の版の選び方、考える深さの設定、言葉の混ざり、弱い所まで（2026年12月）">
+  <link rel="canonical" href="https://atsatshub.github.io/research-notes/articles/local-llm-models-home-2026.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="雑学アーカイブ">
+  <meta property="og:title" content="ローカルLLMノート⑨ 家庭向けモデルの詳しい比較：日本語の出来・速さ・必要なメモリ・弱点を、実測の記事から読む">
+  <meta property="og:description" content="Muse Glimmer 1.5、Qwen4-35B-A3B、Inkling 2 Mini、Cascade-3、Qwen3.8-27B、Gemma 4、gpt-oss-20b、LLM-jp-4.1を、日本語の実測と必要なメモリで比べた。圧縮の版の選び方、考える深さの設定、言葉の混ざり、弱い所まで（2026年12月）">
+  <meta property="og:url" content="https://atsatshub.github.io/research-notes/articles/local-llm-models-home-2026.html">
+  <meta property="og:image" content="https://atsatshub.github.io/research-notes/articles/images/local-llm-models-home-2026/macbook-pro.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" type="application/rss+xml" title="雑学アーカイブ 新着記事" href="../feed.xml">
+  <link rel="stylesheet" href="../assets/style.css">
+  <script src="../assets/site.js"></script>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../assets/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"ローカルLLMノート⑨ 家庭向けモデルの詳しい比較：日本語の出来・速さ・必要なメモリ・弱点を、実測の記事から読む","description":"Muse Glimmer 1.5、Qwen4-35B-A3B、Inkling 2 Mini、Cascade-3、Qwen3.8-27B、Gemma 4、gpt-oss-20b、LLM-jp-4.1を、日本語の実測と必要なメモリで比べた。圧縮の版の選び方、考える深さの設定、言葉の混ざり、弱い所まで（2026年12月）","inLanguage":"ja","datePublished":"2026-12-22","dateModified":"2026-12-22","mainEntityOfPage":"https://atsatshub.github.io/research-notes/articles/local-llm-models-home-2026.html","image":["https://atsatshub.github.io/research-notes/assets/ogp.png","https://atsatshub.github.io/research-notes/articles/images/local-llm-models-home-2026/macbook-pro.jpg"],"author":{"@type":"Organization","name":"雑学アーカイブ","url":"https://atsatshub.github.io/research-notes/about.html"},"publisher":{"@type":"Organization","name":"雑学アーカイブ","url":"https://atsatshub.github.io/research-notes/about.html","logo":{"@type":"ImageObject","url":"https://atsatshub.github.io/research-notes/assets/apple-touch-icon.png"}}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://atsatshub.github.io/research-notes/"},{"@type":"ListItem","position":2,"name":"ローカルLLMノート","item":"https://atsatshub.github.io/research-notes/?cat=%E3%83%AD%E3%83%BC%E3%82%AB%E3%83%ABLLM%E3%83%8E%E3%83%BC%E3%83%88"},{"@type":"ListItem","position":3,"name":"ローカルLLMノート⑨ 家庭向けモデルの詳しい比較：日本語の出来・速さ・必要なメモリ・弱点を、実測の記事から読む"}]}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">本文へ移動</a>
+  <header class="site-header">
+    <div class="container">
+      <a class="site-title" href="../index.html"><svg class="logo-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" style="fill:var(--accent)"/><rect x="13" y="15" width="38" height="11" rx="3.5" style="fill:var(--accent-ink)"/><path d="M17 30h30v14.5A4.5 4.5 0 0 1 42.5 49h-21A4.5 4.5 0 0 1 17 44.5z" style="fill:var(--accent-ink)"/><rect x="26" y="35" width="12" height="4.5" rx="2.25" style="fill:var(--accent)"/></svg>雑学アーカイブ</a>
+      <nav class="site-nav" aria-label="サイト内"><a class="nav-link" href="../index.html">記事一覧</a><a class="nav-link" href="../about.html">このサイトについて</a></nav>
+    </div>
+  </header>
+
+  <main class="container" id="main">
+    <article>
+      <p class="breadcrumb"><a href="../index.html">トップ</a> › <a href="../index.html?cat=%E3%83%AD%E3%83%BC%E3%82%AB%E3%83%ABLLM%E3%83%8E%E3%83%BC%E3%83%88">ローカルLLMノート</a></p>
+
+      <h1>ローカルLLMノート⑨ 家庭向けモデルの詳しい比較：日本語の出来・速さ・必要なメモリ・弱点を、実測の記事から読む</h1>
+
+      <ul class="article-meta">
+        <li>調査日: <time datetime="2026-12-22">2026年12月22日</time></li>
+        <li><span class="tag">ローカルLLMノート 9/9</span></li>
+      </ul>
+
+      <section class="summary" aria-label="要点まとめ">
+        <p class="summary-title">要点まとめ</p>
+        <ul>
+          <li>1本だけ選ぶなら<strong>Muse Glimmer 1.5</strong>。4bitで15.7GB<a class="ref" href="#src-1">[1]</a></li>
+          <li>速さならQwen4。ただし日本語の長文に英語や中国語が混ざる<a class="ref" href="#src-2">[2]</a></li>
+          <li>メモリ16GBまでなら、Gemma 4の12BかE4Bから試す<a class="ref" href="#src-3">[3]</a></li>
+          <li>考える深さをlowにすると、同じ仕事が7分の1の時間で済む例も<a class="ref" href="#src-4">[4]</a></li>
+          <li>道具を使わせるなら、消されて困るファイルを触らせない<a class="ref" href="#src-5">[5]</a></li>
+        </ul>
+      </section>
+
+      <nav class="toc" aria-label="この記事の目次">
+        <p class="toc-title">目次</p>
+        <ol>
+          <li><a href="#sec-1">先に結論：使い道とメモリで選ぶ</a></li>
+          <li><a href="#sec-2">比べるモデルの見取り図</a></li>
+          <li><a href="#sec-3">点数で比べる</a></li>
+          <li><a href="#sec-4">Muse Glimmer 1.5：迷ったらこれ</a></li>
+          <li><a href="#sec-5">Qwen4-35B-A3B：速い、でも日本語に癖</a></li>
+          <li><a href="#sec-6">Inkling 2 Mini：小さくて手堅い</a></li>
+          <li><a href="#sec-7">Qwen3.8-27B・Cascade-3：向く人が決まっている2つ</a></li>
+          <li><a href="#sec-8">Gemma 4：小さいパソコンと日本語</a></li>
+          <li><a href="#sec-9">gpt-oss-20bとLLM-jp-4.1</a></li>
+          <li><a href="#sec-10">日本語の出来を並べる</a></li>
+          <li><a href="#sec-11">圧縮でどこまで落ちるか</a></li>
+          <li><a href="#sec-12">速さの実測</a></li>
+          <li><a href="#sec-13">自分の用事で試す手順</a></li>
+          <li><a href="#sources">出典</a></li>
+        </ol>
+      </nav>
+
+      <button type="button" class="expand-all" hidden>くわしくをすべて開く</button>
+
+      <p>家のパソコンで動かせるモデルは、この1か月だけでもInkling 2 Mini（11月20日）、Qwen4-35B-A3B（12月4日）、Muse Glimmer 1.5とCascade-3（12月18日）と、続けて出ました<a class="ref" href="#src-5">[5]</a><a class="ref" href="#src-6">[6]</a><a class="ref" href="#src-7">[7]</a><a class="ref" href="#src-8">[8]</a>。どれも「30B前後」で、公開元の表ではどれも強く見えます。困るのは、その表に日本語の出来や、自分のパソコンでの速さが載っていないことです。</p>
+
+      <p>そこで、公開元の説明書き（モデルカード）に加えて、日本語で実際に動かした記事を読み比べました。<a href="local-llm-models-2026.html">⑥モデル一覧</a>が全体の地図なら、こちらは家庭で動く大きさだけを1つずつ見ていく回です。点数や速さは引用した記事のもので、私が自分で測った値ではありません。</p>
+
+      <figure class="photo">
+        <img src="images/local-llm-models-home-2026/macbook-pro.jpg" width="1200" height="900" loading="lazy" alt="しま模様の椅子の上に開いて置かれた、銀色の14インチのノートパソコン。画面は白い">
+        <figcaption>2021年の14インチMacBook Pro。この世代のM1 Max（メモリ64GB）でも、30B級のモデルが動いている</figcaption>
+      </figure>
+
+      <h2 id="sec-1">先に結論：使い道とメモリで選ぶ</h2>
+
+      <div class="table-wrap">
+        <table>
+          <caption>使い道ごとの、最初の1本（選び方は私の考え）</caption>
+          <thead><tr><th scope="col">やりたいこと</th><th scope="col">最初に試すモデル</th><th scope="col">理由</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">何でも1本で済ませる</th><td>Muse Glimmer 1.5</td><td>点数が高く、日本語の課題も画像も通った<a class="ref" href="#src-4">[4]</a></td></tr>
+            <tr><th scope="row">日本語の文章、要約、翻訳</th><td>Gemma 4 31B・26B、Muse Glimmer 1.5</td><td>Gemma 4 31Bは日本語の評価表で公開モデルの先頭<a class="ref" href="#src-9">[9]</a></td></tr>
+            <tr><th scope="row">速い返事、長い資料の検索</th><td>Qwen4-35B-A3B</td><td>約10万トークンの資料から、埋めた言葉を全部見つけた<a class="ref" href="#src-10">[10]</a></td></tr>
+            <tr><th scope="row">会話や文章の整形を軽く回す</th><td>Inkling 2 Mini</td><td>lowでも日本語の課題が9問中9問<a class="ref" href="#src-11">[11]</a></td></tr>
+            <tr><th scope="row">プログラムの修正を任せる</th><td>Muse Glimmer 1.5、Qwen4-35B-A3B</td><td>DeepSWEが74.1と63.0<a class="ref" href="#src-7">[7]</a></td></tr>
+            <tr><th scope="row">GPUのないノートパソコン</th><td>Gemma 4 E4B・12B</td><td>4bitなら5.5〜8GBで動く<a class="ref" href="#src-3">[3]</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>次は、メモリの量から見た表です。Unslothという、モデルを小さく変換して配っているチームの目安を並べました。数字は「RAMとVRAMの合計」で、会話が長くなるとさらに増えます。</p>
+
+      <div class="table-wrap">
+        <table>
+          <caption>圧縮の強さごとに要るメモリ（GB。RAMとVRAMの合計、Unslothの目安）</caption>
+          <thead><tr><th scope="col">モデル</th><th scope="col">2bit</th><th scope="col">3bit</th><th scope="col">4bit</th><th scope="col">6bit</th><th scope="col">8bit</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Gemma 4 E2B<a class="ref" href="#src-3">[3]</a></th><td>—</td><td>—</td><td>4</td><td>—</td><td>5〜8</td></tr>
+            <tr><th scope="row">Gemma 4 E4B<a class="ref" href="#src-3">[3]</a></th><td>—</td><td>—</td><td>5.5〜6</td><td>—</td><td>9〜12</td></tr>
+            <tr><th scope="row">Gemma 4 12B<a class="ref" href="#src-3">[3]</a></th><td>—</td><td>—</td><td>7〜8</td><td>—</td><td>13〜14</td></tr>
+            <tr><th scope="row">Gemma 4 26B A4B<a class="ref" href="#src-3">[3]</a></th><td>—</td><td>—</td><td>16〜18</td><td>—</td><td>28〜30</td></tr>
+            <tr><th scope="row">Qwen3.8-27B<a class="ref" href="#src-12">[12]</a></th><td>9〜11</td><td>12〜14</td><td>16〜19</td><td>23〜26</td><td>31</td></tr>
+            <tr><th scope="row">Inkling 2 Mini<a class="ref" href="#src-13">[13]</a></th><td>10〜11</td><td>13〜15</td><td>17〜18</td><td>—</td><td>24</td></tr>
+            <tr><th scope="row">Muse Glimmer 1.5<a class="ref" href="#src-1">[1]</a></th><td>12以上</td><td>16以上</td><td>17以上</td><td>28以上</td><td>32以上</td></tr>
+            <tr><th scope="row">Gemma 4 31B<a class="ref" href="#src-3">[3]</a></th><td>—</td><td>—</td><td>17〜20</td><td>—</td><td>34〜38</td></tr>
+            <tr><th scope="row">Qwen4-35B-A3B<a class="ref" href="#src-14">[14]</a></th><td>12〜16</td><td>17〜19</td><td>21〜25</td><td>29〜31</td><td>41</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <section class="item-card">
+        <h3>メモリの量から選ぶなら</h3>
+        <p class="item-point">境目は16GB、24GB、32GBの3つです。</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>8GBのパソコン：Gemma 4 E4Bの4bit</li>
+            <li>16GBのパソコン：Gemma 4 12Bの4bit。ほかのソフトも開けます</li>
+            <li>GPU 16GB＋RAM 32GB：Qwen4の4bit。一部をRAMに置く方法です<a class="ref" href="#src-14">[14]</a></li>
+            <li>GPU 24GB：Muse Glimmer 1.5かQwen4の4bit<a class="ref" href="#src-1">[1]</a><a class="ref" href="#src-14">[14]</a></li>
+            <li>32GBのMac：Muse Glimmer 1.5の4bit<a class="ref" href="#src-1">[1]</a></li>
+            <li>48GBのMac：Muse Glimmer 1.5の6bit<a class="ref" href="#src-1">[1]</a></li>
+            <li>64GBのMac：Qwen4の8bitも動いた記録があります<a class="ref" href="#src-10">[10]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <h2 id="sec-2">比べるモデルの見取り図</h2>
+
+      <p>名前の「B」は10億で、パラメータ（重みなどの数値）の数です。「A3B」のように書いてあるものはMoEという作りで、1語を作るときに一部だけを使います。全部を使う「密」なモデルより速い代わりに、同じ速さの割にメモリを多く取ります。</p>
+
+      <div class="table-wrap">
+        <table>
+          <caption>モデルの基本（各モデルカードより。長さの単位はトークン）</caption>
+          <thead><tr><th scope="col">モデル</th><th scope="col">公開</th><th scope="col">作り</th><th scope="col">読める長さ</th><th scope="col">画像など</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Muse Glimmer 1.5<a class="ref" href="#src-7">[7]</a></th><td>12月18日</td><td>密、296億</td><td>100万</td><td>画像、動画</td></tr>
+            <tr><th scope="row">Qwen4-35B-A3B<a class="ref" href="#src-6">[6]</a></th><td>12月4日</td><td>MoE、350億</td><td>約105万</td><td>画像、動画</td></tr>
+            <tr><th scope="row">Inkling 2 Mini<a class="ref" href="#src-5">[5]</a></th><td>11月20日</td><td>MoE、264億</td><td>100万</td><td>画像</td></tr>
+            <tr><th scope="row">Cascade-3<a class="ref" href="#src-15">[15]</a></th><td>12月18日<a class="ref" href="#src-8">[8]</a></td><td>MoE、316億</td><td>100万</td><td>なし</td></tr>
+            <tr><th scope="row">Qwen3.8-27B<a class="ref" href="#src-16">[16]</a></th><td>8月14日</td><td>密、270億</td><td>約26万</td><td>画像、動画</td></tr>
+            <tr><th scope="row">Gemma 4 31B<a class="ref" href="#src-17">[17]</a></th><td>2026年春</td><td>密、310億</td><td>約26万</td><td>画像</td></tr>
+            <tr><th scope="row">gpt-oss-20b<a class="ref" href="#src-18">[18]</a></th><td>2025年8月<a class="ref" href="#src-19">[19]</a></td><td>MoE、210億</td><td>約13万<a class="ref" href="#src-20">[20]</a></td><td>なし</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <section class="item-card">
+        <h3>表に入りきらなかった違い</h3>
+        <p class="item-point">ライセンスは、ほとんどがApache 2.0です。</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>MuseとInklingは、Apache 2.0に別の利用方針がつきます<a class="ref" href="#src-7">[7]</a><a class="ref" href="#src-5">[5]</a></li>
+            <li>Cascade-3だけは、OpenMDW 1.1という別のライセンスです<a class="ref" href="#src-15">[15]</a></li>
+            <li>1語ごとに使うのは、Qwen4とCascade-3が約30億です<a class="ref" href="#src-6">[6]</a><a class="ref" href="#src-15">[15]</a></li>
+            <li>Qwen4は、このほかに200億の「言葉の表」を持っています<a class="ref" href="#src-6">[6]</a></li>
+            <li>Qwen3.8-27Bの長さは、設定で100万まで延ばせます<a class="ref" href="#src-16">[16]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <p>読める長さの単位はトークンで、日本語なら、ざっと1文字で1トークン前後と見ておけばよいと思います。ただし「読める」と「待てる」は別です。Muse Glimmer 1.5に約100万トークンを読ませた実験では、最初の返事まで30分以上かかりました<a class="ref" href="#src-4">[4]</a>。</p>
+
+      <h2 id="sec-3">点数で比べる</h2>
+
+      <figure class="bar-chart">
+        <figcaption class="chart-title">総合の点数 <span class="chart-sub">Artificial Analysis Intelligence Index v5.0.2。Metaのモデルカードの表より</span><a class="ref" href="#src-7">[7]</a></figcaption>
+        <div role="img" aria-label="Artificial Analysis Intelligence Index v5.0.2の点数。Muse Glimmer 1.5 34、Qwen4-35B-A3B 25、Inkling 2 Mini 20、Qwen3.8-27B 20、Muse Glimmer 1.0 6">
+          <div class="bar-row is-key"><span class="bar-label">Muse Glimmer 1.5</span><span class="bar-track"><span class="bar" style="width:100%"></span></span><span class="bar-value">34</span></div>
+          <div class="bar-row"><span class="bar-label">Qwen4-35B-A3B</span><span class="bar-track"><span class="bar" style="width:73.5%"></span></span><span class="bar-value">25</span></div>
+          <div class="bar-row"><span class="bar-label">Inkling 2 Mini</span><span class="bar-track"><span class="bar" style="width:58.8%"></span></span><span class="bar-value">20</span></div>
+          <div class="bar-row"><span class="bar-label">Qwen3.8-27B</span><span class="bar-track"><span class="bar" style="width:58.8%"></span></span><span class="bar-value">20</span></div>
+          <div class="bar-row"><span class="bar-label">Muse Glimmer 1.0</span><span class="bar-track"><span class="bar" style="width:17.6%"></span></span><span class="bar-value">6</span></div>
+        </div>
+      </figure>
+
+      <p>これはMetaが自分のモデルの紹介に載せた表なので、少し割り引いて見たほうがよさそうです。ただ、評価サイトのArtificial Analysisが自分で出している新しい版（v5.1）でも、Muse Glimmer 1.5が31、Qwen4が24で、順番は変わりません<a class="ref" href="#src-21">[21]</a>。</p>
+
+      <div class="table-wrap">
+        <table>
+          <caption>分野ごとの点数（Metaの表より。どれも考える深さは最大）<a class="ref" href="#src-7">[7]</a></caption>
+          <thead><tr><th scope="col">試験</th><th scope="col">Muse 1.5</th><th scope="col">Qwen4</th><th scope="col">Inkling</th><th scope="col">Qwen3.8</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">DeepSWE（プログラムの修正）</th><td>74.1</td><td>63.0</td><td>48.2</td><td>49.1</td></tr>
+            <tr><th scope="row">Terminal-Bench 4.1（コマンド操作）</th><td>34.9</td><td>21.2</td><td>5.6</td><td>5.6</td></tr>
+            <tr><th scope="row">OSWorld（画面の操作）</th><td>32.1</td><td>17.2</td><td>10.0</td><td>22.4</td></tr>
+            <tr><th scope="row">MMMU Pro（図や写真の理解）</th><td>80</td><td>76</td><td>75</td><td>76</td></tr>
+            <tr><th scope="row">HLE Diamond（難しい専門の問題）</th><td>24.7</td><td>11.1</td><td>15.2</td><td>15.3</td></tr>
+            <tr><th scope="row">AA-Omniscience（知識と、知らないと言う力）</th><td>−5.9</td><td>+2.0</td><td>−9</td><td>−6</td></tr>
+            <tr><th scope="row">AgentDojo（だまされた割合。低いほど良い）</th><td>1.3</td><td>6.5</td><td>5.0</td><td>4.6</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>Muse Glimmer 1.5がほとんどの行で先頭ですが、AA-OmniscienceではQwen4が上です。この試験は、知らないことをでっち上げると点が引かれます。マイナスということは、当たりよりもでっち上げのほうが多かったと読めます。人名や年号のような細かい事実を聞くときは、どのモデルも疑ってかかるほうが安全です。</p>
+
+      <figure class="bar-chart">
+        <figcaption class="chart-title">1つの課題に書いた文字の量 <span class="chart-sub">考える分も含めた出力。千トークン、少ないほど早く終わる</span><a class="ref" href="#src-7">[7]</a></figcaption>
+        <div role="img" aria-label="1つの課題あたりの出力トークン。Muse Glimmer 1.5 66.2千、Qwen3.8-27B 110.0千、Inkling 2 Mini 151.8千、Qwen4-35B-A3B 205.1千">
+          <div class="bar-row is-key"><span class="bar-label">Muse Glimmer 1.5</span><span class="bar-track"><span class="bar" style="width:32.3%"></span></span><span class="bar-value">66.2</span></div>
+          <div class="bar-row"><span class="bar-label">Qwen3.8-27B</span><span class="bar-track"><span class="bar" style="width:53.6%"></span></span><span class="bar-value">110.0</span></div>
+          <div class="bar-row"><span class="bar-label">Inkling 2 Mini</span><span class="bar-track"><span class="bar" style="width:74%"></span></span><span class="bar-value">151.8</span></div>
+          <div class="bar-row"><span class="bar-label">Qwen4-35B-A3B</span><span class="bar-track"><span class="bar" style="width:100%"></span></span><span class="bar-value">205.1</span></div>
+        </div>
+      </figure>
+
+      <p>この差は、体感の速さに効きます。Qwen4は1秒に出る文字が多くても、答えるまでに書く量がMuse Glimmer 1.5の約3倍（205.1÷66.2）です。難しい用事では、1秒あたりの速さだけで選ぶと当てが外れるかもしれません。</p>
+
+      <h2 id="sec-4">Muse Glimmer 1.5：迷ったらこれ</h2>
+
+      <p>Metaが12月18日に出した、296億パラメータの密なモデルです。8月の1.0と大きさは同じですが、総合の点数は6から34に上がりました<a class="ref" href="#src-7">[7]</a>。</p>
+
+      <section class="item-card">
+        <h3>落とすファイル</h3>
+        <p class="item-point">まずUnslothのUD-Q4_K_XL、15.7GBです。</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>Metaが4bit用に訓練し直した重みを、そのまま変換したもの<a class="ref" href="#src-1">[1]</a></li>
+            <li>4bitにしても、点数の落ち方は平均2.0%にとどまります<a class="ref" href="#src-7">[7]</a></li>
+            <li>画像を読ませるなら、mmprojという約1.7GBのファイルも要ります<a class="ref" href="#src-22">[22]</a></li>
+            <li>Ollamaでは約19GB。24GBのGPUか32GBのMacが目安です<a class="ref" href="#src-23">[23]</a></li>
+            <li>16GBしかないなら3bit（14.1GB）。精度は落ちます<a class="ref" href="#src-1">[1]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>考える深さで、時間が7倍変わる</h3>
+        <p class="item-point">日本語のふだんの仕事はmediumが目安です。</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>何も指定しないと、いちばん深いxhighになります<a class="ref" href="#src-7">[7]</a></li>
+            <li>日本語の10課題で、lowは48.5秒、highは334.2秒でした<a class="ref" href="#src-4">[4]</a></li>
+            <li>lowは要約で部署名を1つ落とし、9問中8問でした<a class="ref" href="#src-4">[4]</a></li>
+            <li>mediumは9問全部通り、128.8秒で終わりました<a class="ref" href="#src-4">[4]</a></li>
+            <li>画像を読ませるだけなら、lowでも正解は変わりませんでした<a class="ref" href="#src-4">[4]</a></li>
+            <li>考えるのを完全に止める設定はありません<a class="ref" href="#src-4">[4]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <figure class="bar-chart">
+        <figcaption class="chart-title">日本語の10課題にかかった時間 <span class="chart-sub">Muse Glimmer 1.5、考える深さごと。秒</span><a class="ref" href="#src-4">[4]</a></figcaption>
+        <div role="img" aria-label="日本語の10課題にかかった時間。low 48.5秒、medium 128.8秒、high 334.2秒、xhigh 320.2秒">
+          <div class="bar-row"><span class="bar-label">low</span><span class="bar-track"><span class="bar" style="width:14.5%"></span></span><span class="bar-value">48.5</span></div>
+          <div class="bar-row is-key"><span class="bar-label">medium</span><span class="bar-track"><span class="bar" style="width:38.5%"></span></span><span class="bar-value">128.8</span></div>
+          <div class="bar-row"><span class="bar-label">high</span><span class="bar-track"><span class="bar" style="width:100%"></span></span><span class="bar-value">334.2</span></div>
+          <div class="bar-row"><span class="bar-label">xhigh</span><span class="bar-track"><span class="bar" style="width:95.8%"></span></span><span class="bar-value">320.2</span></div>
+        </div>
+      </figure>
+
+      <section class="item-card">
+        <h3>DFlash-2を足すと2倍以上速い</h3>
+        <p class="item-point">先を読む小さなモデルを一緒に動かす方法です。</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>小さいモデルが続きを予想し、本体が確かめる仕組みです</li>
+            <li>DGX Sparkでは、毎秒14.59から32.57トークンに上がりました<a class="ref" href="#src-4">[4]</a></li>
+            <li>追加のファイルは約1.9GBです<a class="ref" href="#src-22">[22]</a></li>
+            <li>答えの中身は変わらず、日本語の課題は同じ9問中9問でした<a class="ref" href="#src-4">[4]</a></li>
+            <li>1人で使うなら、llama.cppでも同じくらい速くなります<a class="ref" href="#src-4">[4]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>会話が長くなっても、メモリが増えにくい</h3>
+        <p class="item-point">12万8,000トークンで約1.6GBの追加です。</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>会話を覚えておく場所（KVキャッシュ）が小さい作りです</li>
+            <li>100万トークンまで使うと、約13GB増える見積もりです<a class="ref" href="#src-1">[1]</a></li>
+            <li>4bitの15.7GBと合わせても、24GBのGPUに余裕が残ります</li>
+            <li>約3万トークンの資料なら、10秒ほどで読み終えました<a class="ref" href="#src-4">[4]</a></li>
+            <li>約13万なら約64秒、約100万で32〜34分です<a class="ref" href="#src-4">[4]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>弱いところ</h3>
+        <p class="item-point">新しすぎて、ソフトの対応がそろっていません。</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>12月19日の時点で、vLLMの正式な対応はまだ途中でした<a class="ref" href="#src-4">[4]</a></li>
+            <li>そのvLLMでは、画像と動画を有効にすると止まりました<a class="ref" href="#src-4">[4]</a></li>
+            <li>40個の道具から1つを選ぶ課題は、highで6問中3問です<a class="ref" href="#src-4">[4]</a></li>
+            <li>音声は読めません<a class="ref" href="#src-7">[7]</a></li>
+            <li>画像と動画まで使うなら、llama.cppが無難です<a class="ref" href="#src-4">[4]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <h2 id="sec-5">Qwen4-35B-A3B：速い、でも日本語に癖</h2>
+
+      <p>12月4日に出た、Qwen4の最初の公開モデルです。1語ごとに使うのは約30億だけなので、同じ大きさの密なモデルよりずっと速く動きます。代わりに、日本語で使う人が最初に知っておきたい癖があります。</p>
+
+      <section class="item-card">
+        <h3>日本語の長文に、英語や中国語が混ざる</h3>
+        <p class="item-point">長文16本のうち14本に混ざった記録があります。</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>お詫びのメールや製品紹介など、8種類を2回ずつ書かせた実験です<a class="ref" href="#src-2">[2]</a></li>
+            <li>文全体は崩れず、単語や短い言い回しが混ざります<a class="ref" href="#src-2">[2]</a></li>
+            <li>短い答えには、ほとんど出ませんでした<a class="ref" href="#src-2">[2]</a></li>
+            <li>公開元のAPIでも出るので、圧縮のせいだけではありません<a class="ref" href="#src-10">[10]</a></li>
+            <li>そのまま人に送る文章には、別のモデルを使うのが早道です</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>混ざりを減らす設定</h3>
+        <p class="item-point">温度を0にすると14本から10本に減りました。</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>温度（temperature）は、言葉の選び方のばらつきの設定です</li>
+            <li>考えるのを止めると中国語は減りますが、英単語は残ります<a class="ref" href="#src-2">[2]</a></li>
+            <li>圧縮が強いq4_liteでは、もっとひどくなりました<a class="ref" href="#src-2">[2]</a></li>
+            <li>最後に「英語と中国語を日本語に直して」と頼むのも手です</li>
+            <li>どの設定でも、出す前に目で読む手間は残ります</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>落とすファイル</h3>
+        <p class="item-point">24GBのGPUなら、UD-IQ4_XSの32.0GBから。</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>32.0GBのうち11.5GBは、言葉の表（engram）です<a class="ref" href="#src-14">[14]</a></li>
+            <li>この表はSSDに置いたまま使えるので、メモリに載るのは20.5GB<a class="ref" href="#src-14">[14]</a></li>
+            <li>UD-IQ4_XSの正解率は95.2%、圧縮なしは95.3%です<a class="ref" href="#src-14">[14]</a></li>
+            <li>16GBのGPUならUD-Q3_K_XL、合計12GBならUD-IQ2_XXS<a class="ref" href="#src-14">[14]</a></li>
+            <li>1bitと小さめの2bitは、同じ言葉を繰り返すことがあります<a class="ref" href="#src-14">[14]</a></li>
+            <li>Ollamaでは37GBと大きめです<a class="ref" href="#src-24">[24]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>GPUが8〜16GBでも速く動かす方法</h3>
+        <p class="item-point">よく使う部分だけをGPUに置きます。</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>Unsloth版のllama.cppに、--moe-cache-mibという設定があります<a class="ref" href="#src-14">[14]</a></li>
+            <li>GPU 8GBで毎秒95、16GBで127トークンという計測です<a class="ref" href="#src-14">[14]</a></li>
+            <li>使わないと、8GBで53、16GBで70に下がります<a class="ref" href="#src-14">[14]</a></li>
+            <li>RTX 5060 Ti 16GBでは、エンジンで13.4〜176.0と13倍の差<a class="ref" href="#src-2">[2]</a></li>
+            <li>簡単さならRustingStrata、RTX 50の速さならBasaltとのこと<a class="ref" href="#src-2">[2]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>長い資料を探す力</h3>
+        <p class="item-point">約10万トークンの中から、全部見つけました。</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>資料に合言葉などを埋めて、答えさせる実験です<a class="ref" href="#src-10">[10]</a></li>
+            <li>98,654トークンまで試して、すべて正解でした<a class="ref" href="#src-10">[10]</a></li>
+            <li>8万トークンの資料は、約2分で読み終えています<a class="ref" href="#src-10">[10]</a></li>
+            <li>探し物が中心なら、日本語の混ざりはあまり気になりません</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>おすすめの設定</h3>
+        <p class="item-point">既定は「high」。軽い用事は「low」か「off」。</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>考えるとき：温度1.0、top_p 0.95、top_k 20<a class="ref" href="#src-6">[6]</a></li>
+            <li>考えないとき：温度0.7、top_p 0.80、presence_penalty 1.5<a class="ref" href="#src-6">[6]</a></li>
+            <li>考えないと最初の答えは2.5秒、最大では39.8秒です<a class="ref" href="#src-21">[21]</a></li>
+            <li>点数は、考えないと14、最大で24です（AAの指数）<a class="ref" href="#src-21">[21]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <h2 id="sec-6">Inkling 2 Mini：小さくて手堅い</h2>
+
+      <p>Thinking Machines Labが11月20日に出したモデルです。24ある層のうち中の12層を3回通す「ループ」という作りで、ファイルの大きさの割によく考えます<a class="ref" href="#src-5">[5]</a>。</p>
+
+      <section class="item-card">
+        <h3>日本語は、軽い設定でも崩れにくい</h3>
+        <p class="item-point">lowでもhighでも、9問中9問でした。</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>10課題の合計は、highで413秒、lowで110秒です<a class="ref" href="#src-11">[11]</a></li>
+            <li>読んだ範囲では、言葉の混ざりはなかったとのこと<a class="ref" href="#src-11">[11]</a></li>
+            <li>考えている途中の文章は、ずっと英語です<a class="ref" href="#src-11">[11]</a></li>
+            <li>会話や文章の整形をlowで回すのが向く、という感想でした<a class="ref" href="#src-11">[11]</a></li>
+            <li>公開元は、英語以外では質が落ちることがあると書いています<a class="ref" href="#src-5">[5]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>落とすファイルと設定</h3>
+        <p class="item-point">4bitのUD-Q4_K_XLが17.6GBです。</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>8bitでも22.9GB。24GBあれば圧縮の弱い版が選べます<a class="ref" href="#src-13">[13]</a></li>
+            <li>2bitは8.5〜9.1GBで、メモリ10〜11GBから動きます<a class="ref" href="#src-13">[13]</a></li>
+            <li>温度1.0、top_p 1.0、top_k 0が公開元の設定です<a class="ref" href="#src-13">[13]</a></li>
+            <li>画像を読ませるなら、約640MBのファイルを足します<a class="ref" href="#src-13">[13]</a></li>
+            <li>Ryzen AI Maxのパソコンで、毎秒32.8トークンでした<a class="ref" href="#src-13">[13]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>道具を使わせるときの注意</h3>
+        <p class="item-point">確認なしにファイルを消すことがあります。</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>公開元が、消去や上書きをすることがあると書いています<a class="ref" href="#src-5">[5]</a></li>
+            <li>終わった作業の報告が、正しくないこともあります<a class="ref" href="#src-5">[5]</a></li>
+            <li>バグ探しで同じ考えを繰り返すので、出力に上限をつけます<a class="ref" href="#src-5">[5]</a></li>
+            <li>40個の道具から選ぶ課題は、highで6問中1問でした<a class="ref" href="#src-11">[11]</a></li>
+            <li>使わせる道具は数個に絞り、写しのフォルダで動かすと安心です</li>
+          </ul>
+        </details>
+      </section>
+
+      <h2 id="sec-7">Qwen3.8-27B・Cascade-3：向く人が決まっている2つ</h2>
+
+      <section class="item-card">
+        <h3>Qwen3.8-27B：一番メモリに優しい27B</h3>
+        <p class="item-point">8月の定番。いまはMuse Glimmer 1.5が上です。</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>3bitなら13.1GB、4bitなら16.6GBと細かく選べます<a class="ref" href="#src-25">[25]</a></li>
+            <li>書類の読み取り（OmniDocBench）は91.1と高めです<a class="ref" href="#src-16">[16]</a></li>
+            <li>同じ日本語の課題で8問、時間は1,636秒かかりました<a class="ref" href="#src-4">[4]</a></li>
+            <li>M1 MaxのMacで、毎秒14〜20トークンほどです<a class="ref" href="#src-26">[26]</a></li>
+            <li>4か月たって動く道具がそろっているのが、今の強みです</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>Nemotron-Labs Cascade-3：プログラム専用</h3>
+        <p class="item-point">日本語の用事には向きません。</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>NVIDIAが12月18日に出した、コードを書く作業向けのモデル<a class="ref" href="#src-8">[8]</a></li>
+            <li>Terminal Bench 2.1は85.3で、Qwen4の85.7と並びます<a class="ref" href="#src-15">[15]</a></li>
+            <li>日本の知識の試験（JMMLU）は54.8。Qwen4は73.9です<a class="ref" href="#src-8">[8]</a></li>
+            <li>考えさせないと、道具を使わず答えを作り話にしました<a class="ref" href="#src-8">[8]</a></li>
+            <li>会話が長くなってもメモリがほとんど増えず、毎秒54〜55です<a class="ref" href="#src-8">[8]</a></li>
+            <li>12万トークンの資料では、埋めた合言葉を取りこぼしました<a class="ref" href="#src-8">[8]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <h2 id="sec-8">Gemma 4：小さいパソコンと日本語</h2>
+
+      <p>Googleが春に出したモデルです。新しいモデルに点数で抜かれていますが、日本語の自然さと、小さい版がそろっている点では今も選ぶ理由があります。</p>
+
+      <div class="table-wrap">
+        <table>
+          <caption>Gemma 4の大きさごとの点数とファイル<a class="ref" href="#src-17">[17]</a></caption>
+          <thead><tr><th scope="col">大きさ</th><th scope="col">4bitのファイル</th><th scope="col">知識</th><th scope="col">コード</th><th scope="col">音声</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">31B</th><td>18.8GB<a class="ref" href="#src-27">[27]</a></td><td>85.2</td><td>80.0</td><td>×</td></tr>
+            <tr><th scope="row">26B A4B</th><td>17.0GB<a class="ref" href="#src-28">[28]</a></td><td>82.6</td><td>77.1</td><td>×</td></tr>
+            <tr><th scope="row">12B</th><td>7.4GB<a class="ref" href="#src-29">[29]</a></td><td>77.2</td><td>72.0</td><td>○</td></tr>
+            <tr><th scope="row">E4B</th><td>5.1GB<a class="ref" href="#src-30">[30]</a></td><td>69.4</td><td>52.0</td><td>○</td></tr>
+            <tr><th scope="row">E2B</th><td>3.2GB<a class="ref" href="#src-31">[31]</a></td><td>60.0</td><td>44.0</td><td>○</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>知識はMMLU Pro、コードはLiveCodeBenchという試験の点数です。12Bから上は、点数の差が小さくなります。E4Bと12Bの間は、コードで20点も開いています。メモリに7〜8GBを割けるなら、E4Bより12Bを先に試すほうがよさそうです。</p>
+
+      <section class="item-card">
+        <h3>日本語が自然</h3>
+        <p class="item-point">小さいE4Bの翻訳でも、十分読めるそうです。</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>日本語の評価表の平均は31Bが0.675で、公開モデルの先頭<a class="ref" href="#src-9">[9]</a></li>
+            <li>26Bが0.646で続き、E4Bは0.484、E2Bは0.431です<a class="ref" href="#src-9">[9]</a></li>
+            <li>英語の資料を日本語で聞いても自然に答える、という感想<a class="ref" href="#src-32">[32]</a></li>
+            <li>写真の文字の書き起こしは、E4B以上なら実用的とのこと<a class="ref" href="#src-32">[32]</a></li>
+            <li>E4Bは、メモリ16GBのMacBook Proで試されています<a class="ref" href="#src-32">[32]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>考えさせると、かえって悪くなることも</h3>
+        <p class="item-point">短い問題は、考えない設定で十分です。</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>日本語の常識の問題で、26Bは96.4%から9.2点下がりました<a class="ref" href="#src-33">[33]</a></li>
+            <li>31Bは97.9%、E4Bは93.5%、E2Bは87.3%です<a class="ref" href="#src-33">[33]</a></li>
+            <li>26Bは毎秒69.5トークンで、31Bより軽く動きます<a class="ref" href="#src-33">[33]</a></li>
+            <li>難しい計算や手順の多い仕事のときだけ、考えさせます</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>弱いところ</h3>
+        <p class="item-point">長い資料と、任せきりのプログラムは苦手です。</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>長い文から探す試験は、31Bで66.4、26Bで44.1です<a class="ref" href="#src-17">[17]</a></li>
+            <li>DeepSWEは0.3%。Inklingの表で比べた値です<a class="ref" href="#src-5">[5]</a></li>
+            <li>一方で、短いコードを1つ書かせる試験は80.0と高め<a class="ref" href="#src-17">[17]</a></li>
+            <li>つまり、相談相手には向き、作業員には向かないモデルです</li>
+          </ul>
+        </details>
+      </section>
+
+      <h2 id="sec-9">gpt-oss-20bとLLM-jp-4.1</h2>
+
+      <section class="item-card">
+        <h3>gpt-oss-20b（OpenAI）</h3>
+        <p class="item-point">16GBで動く古株。新しく選ぶ理由は減りました。</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>2025年8月の公開で、16GBのメモリに収まります<a class="ref" href="#src-19">[19]</a></li>
+            <li>読めるのは文字だけで、画像は読めません<a class="ref" href="#src-20">[20]</a></li>
+            <li>日本語の評価表は0.521。Gemma 4 E4Bの0.484より上です<a class="ref" href="#src-9">[9]</a></li>
+            <li>日本語を足して鍛えたGPT-OSS-Swallow 20Bは0.568です<a class="ref" href="#src-9">[9]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>LLM-jp-4.1（国立情報学研究所）</h3>
+        <p class="item-point">点数より、作り方が見えることに価値があります。</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>9月28日公開の8B、32B-A3B、33Bの3つです<a class="ref" href="#src-34">[34]</a></li>
+            <li>4bitは8Bで5.5GB、32B-A3Bで21.5GBです<a class="ref" href="#src-35">[35]</a><a class="ref" href="#src-36">[36]</a></li>
+            <li>道具を呼ぶ機能が、この版から入りました<a class="ref" href="#src-34">[34]</a></li>
+            <li>公開元のグラフでは、同じ大きさのGemma 4やQwenに届きません<a class="ref" href="#src-34">[34]</a></li>
+            <li>コードは弱いと、公開元が自分で書いています<a class="ref" href="#src-34">[34]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <h2 id="sec-10">日本語の出来を並べる</h2>
+
+      <p>同じ問題で全部のモデルを測った記事は見つかりませんでした。そこで、測った人ごとに2つの表に分けています。比べられるのは、それぞれの表の中だけです。</p>
+
+      <div class="table-wrap">
+        <table>
+          <caption>日本語の課題9問（要約、表への転記、JSONの整形など。機械で採点）</caption>
+          <thead><tr><th scope="col">モデルと深さ</th><th scope="col">正解</th><th scope="col">10課題の時間</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Muse Glimmer 1.5、low<a class="ref" href="#src-4">[4]</a></th><td>8問</td><td>48.5秒</td></tr>
+            <tr><th scope="row">Muse Glimmer 1.5、medium<a class="ref" href="#src-4">[4]</a></th><td>9問</td><td>128.8秒</td></tr>
+            <tr><th scope="row">Inkling 2 Mini、low<a class="ref" href="#src-11">[11]</a></th><td>9問</td><td>110秒</td></tr>
+            <tr><th scope="row">Inkling 2 Mini、high<a class="ref" href="#src-11">[11]</a></th><td>9問</td><td>413秒</td></tr>
+            <tr><th scope="row">Qwen3.8-27B、xhigh<a class="ref" href="#src-4">[4]</a></th><td>8問</td><td>1,636秒</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>Qwen3.8-27Bの時間は、先を読む小さなモデルを使わない値です。Muse Glimmer 1.5も使わなければ1,434秒かかっています<a class="ref" href="#src-4">[4]</a>。</p>
+
+      <div class="table-wrap">
+        <table>
+          <caption>日本語の選択問題と算数（どちらも8bit、考えない設定。正解率）</caption>
+          <thead><tr><th scope="col">試験</th><th scope="col">Qwen4-35B-A3B<a class="ref" href="#src-37">[37]</a></th><th scope="col">Cascade-3<a class="ref" href="#src-8">[8]</a></th></tr></thead>
+          <tbody>
+            <tr><th scope="row">JCommonsenseQA（常識）</th><td>92.6</td><td>84.2</td></tr>
+            <tr><th scope="row">JMMLU（日本の知識）</th><td>73.9</td><td>54.8</td></tr>
+            <tr><th scope="row">MGSM（算数の文章題）</th><td>85.2</td><td>69.2</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>選択問題ではQwen4が良い点なのに、長い文章では言葉が混ざります。逆にCascade-3は点が低いのに、混ざりはほとんどありませんでした<a class="ref" href="#src-8">[8]</a>。選択問題の点数だけでは、書いた文章の読みやすさは分からないということだと思います。</p>
+
+      <h2 id="sec-11">圧縮でどこまで落ちるか</h2>
+
+      <p>圧縮（量子化）は、数値を粗くしてファイルを小さくする方法です。どこまで小さくしてよいかは、モデルによって違いました。</p>
+
+      <div class="table-wrap">
+        <table>
+          <caption>Qwen4-35B-A3Bの圧縮ごとの正解率（日本語、考えない設定）<a class="ref" href="#src-37">[37]</a></caption>
+          <thead><tr><th scope="col">版</th><th scope="col">JCommonsenseQA</th><th scope="col">JMMLU</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">公開元のAPI</th><td>93.6／93.0</td><td>73.6／72.7</td></tr>
+            <tr><th scope="row">8bit（Q8_0）</th><td>92.6</td><td>73.9</td></tr>
+            <tr><th scope="row">4bit（Ollamaのnvfp4）</th><td>92.6</td><td>72.3</td></tr>
+            <tr><th scope="row">4bit（Q4_K_M）</th><td>91.2</td><td>68.0</td></tr>
+            <tr><th scope="row">4bit（MLX）</th><td>83.6</td><td>64.5</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <section class="item-card">
+        <h3>同じ4bitでも、作り方で差が出る</h3>
+        <p class="item-point">MacのMLX版は、Qwen4では避けたほうが無難。</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>JCommonsenseQAで、4bitどうしでも91.2と83.6に割れました<a class="ref" href="#src-37">[37]</a></li>
+            <li>Q4_K_Mは、知識を問うJMMLUではっきり下がりました<a class="ref" href="#src-37">[37]</a></li>
+            <li>算数はどの版も84.8〜87.2で、ほとんど変わりません<a class="ref" href="#src-37">[37]</a></li>
+            <li>知識を聞くなら8bitかnvfp4、計算や整形なら4bitで足ります</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>Muse Glimmer 1.5は、4bitで気にしなくてよい</h3>
+        <p class="item-point">4種類の版が、どれも9問中9問でした。</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>NVFP4、圧縮なし、公式のGGUF、Unsloth版で同じ結果です<a class="ref" href="#src-4">[4]</a></li>
+            <li>圧縮なしは約60GBで、時間はNVFP4の2.8倍かかりました<a class="ref" href="#src-4">[4]</a></li>
+            <li>4bitを前提に訓練し直しているのが効いています<a class="ref" href="#src-7">[7]</a></li>
+            <li>3bitや2bitは、この訓練をした重みではありません<a class="ref" href="#src-1">[1]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <h2 id="sec-12">速さの実測</h2>
+
+      <p>1秒に出るトークンの数を、機械ごとに集めました。人が目で追って読むには、毎秒10トークンもあれば間に合うと思います。測った人も条件も違うので、だいたいの見当に使う表です。</p>
+
+      <div class="table-wrap">
+        <table>
+          <caption>1秒に出るトークンの数（実測の記事と、Unslothの計測より）</caption>
+          <thead><tr><th scope="col">モデル</th><th scope="col">毎秒</th><th scope="col">機械</th><th scope="col">版</th></tr></thead>
+          <tbody>
+            <tr><th scope="row" rowspan="2">Muse Glimmer 1.5</th><td>14.6<a class="ref" href="#src-4">[4]</a></td><td>DGX Spark</td><td>NVFP4</td></tr>
+            <tr><td>32.6<a class="ref" href="#src-4">[4]</a></td><td>DGX Spark</td><td>NVFP4＋DFlash-2</td></tr>
+            <tr><th scope="row" rowspan="5">Qwen4-35B-A3B</th><td>41.9<a class="ref" href="#src-10">[10]</a></td><td>M1 Max 64GB</td><td>8bit</td></tr>
+            <tr><td>51.6<a class="ref" href="#src-10">[10]</a></td><td>Ryzen AI Max+ 395</td><td>4bit</td></tr>
+            <tr><td>75.3<a class="ref" href="#src-2">[2]</a></td><td>RTX 5060 Ti 16GB</td><td>4bit（RustingStrata）</td></tr>
+            <tr><td>91.2<a class="ref" href="#src-14">[14]</a></td><td>M5 Max</td><td>4bit</td></tr>
+            <tr><td>174.9<a class="ref" href="#src-14">[14]</a></td><td>RTX 5090</td><td>4bit</td></tr>
+            <tr><th scope="row" rowspan="2">Inkling 2 Mini</th><td>37.8<a class="ref" href="#src-11">[11]</a></td><td>DGX Spark</td><td>公開元の版（約20GB）</td></tr>
+            <tr><td>約30<a class="ref" href="#src-38">[38]</a></td><td>Ryzen AI Max+ 395</td><td>SQ-20（19.37GB、Strata）</td></tr>
+            <tr><th scope="row">Cascade-3</th><td>54〜55<a class="ref" href="#src-8">[8]</a></td><td>M1 Max 64GB</td><td>8bit</td></tr>
+            <tr><th scope="row">Qwen3.8-27B</th><td>14.1〜19.8<a class="ref" href="#src-26">[26]</a></td><td>M1 Max 64GB</td><td>4bit</td></tr>
+            <tr><th scope="row">Gemma 4 26B A4B</th><td>69.5<a class="ref" href="#src-33">[33]</a></td><td>DGX Spark</td><td>4bit</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>M1 Maxは2021年のMacBook Pro、Ryzen AI Max+ 395は小型のパソコンに載っているチップです。MoEのQwen4、Inkling 2 Mini、Cascade-3は、こうした機械でも毎秒30前後か、それ以上出ています。密なMuse Glimmer 1.5とQwen3.8-27Bは、GPUの性能がそのまま出ます。GPUのないパソコンで30B級を動かすなら、MoEのほうを選ぶのが現実的です。</p>
+
+      <h2 id="sec-13">自分の用事で試す手順</h2>
+
+      <p>点数の表をいくら眺めても、自分の用事に合うかは決まりません。私なら、次の順で半日かけて2本に絞ります。</p>
+
+      <ol class="timeline">
+        <li><span class="timeline-day">1</span><p class="timeline-title">自分の用事を5つ書き出す</p><p class="timeline-note">実際に頼みたい要約、メール、表の整理など。名前や会社名は仮のものに替えます。</p></li>
+        <li><span class="timeline-day">2</span><p class="timeline-title">候補を2本だけ落とす</p><p class="timeline-note">上の表でメモリに入るものから。1本20GB前後なので、3本以上は落とす時間のほうが長くなります。</p></li>
+        <li><span class="timeline-day">3</span><p class="timeline-title">公開元の設定にそろえる</p><p class="timeline-note">温度やtop_pがモデルごとに違います。既定のままだと、実力より悪く見えることがあります。</p></li>
+        <li><span class="timeline-day">4</span><p class="timeline-title">考える深さを低い順に試す</p><p class="timeline-note">lowで足りればそれが一番速い設定です。抜けや間違いが出たら1段上げます。</p></li>
+        <li><span class="timeline-day">5</span><p class="timeline-title">長い日本語を1つ書かせて、目で読む</p><p class="timeline-note">英単語や見慣れない漢字が混ざらないか。固有名詞が抜けていないかも見ます。</p></li>
+        <li><span class="timeline-day">6</span><p class="timeline-title">残した1本を控えておく</p><p class="timeline-note">ファイル名と設定をメモし、ファイルも保存します（<a href="local-llm-model-kihon.html">⑤モデルの基本と保存</a>）。</p></li>
+      </ol>
+
+      <div class="note">
+        <p class="box-title">調べきれなかったこと</p>
+        <p>Muse Glimmer 1.5とCascade-3は公開から4日しかたっておらず、日本語の長文に言葉が混ざるかを数えた記事はMuse Glimmerでは見つかりませんでした。Gemma 4を同じ条件で新しいモデルと並べた日本語の実測も、まだありません。Qwen4の27Bは名前だけが先に出ていて、12月22日の時点では重みを確かめられませんでした。DGX Sparkの速さは、ふつうのGPUのパソコンとは違います。</p>
+      </div>
+
+      <details class="sources-box" id="sources">
+        <summary>出典（38件）</summary>
+        <p class="sources-note">閲覧日はいずれも2026年12月22日</p>
+        <ol class="sources">
+          <li id="src-1"><a href="https://unsloth.ai/docs/models/muse-glimmer" target="_blank" rel="noopener">Muse Glimmer 1.5 - How to Run Locally</a>（Unsloth）</li>
+          <li id="src-2"><a href="https://pc.watch.impress.co.jp/docs/column/nishikawa/2164305.html" target="_blank" rel="noopener">同じQwen4-35B-A3Bでも速度13倍差！推論エンジンの比較（2026年12月14日）</a>（PC Watch）</li>
+          <li id="src-3"><a href="https://unsloth.ai/docs/models/gemma-4" target="_blank" rel="noopener">Gemma 4 - How to Run Locally</a>（Unsloth）</li>
+          <li id="src-4"><a href="https://dev.classmethod.jp/articles/dgx-spark-muse-glimmer-1-5-first-touch/" target="_blank" rel="noopener">Meta の Muse Glimmer 1.5 を NVIDIA DGX Spark で動かして 1.0 と比べてみた（2026年12月19日）</a>（クラスメソッド）</li>
+          <li id="src-5"><a href="https://huggingface.co/thinkingmachines/Inkling-2-Mini" target="_blank" rel="noopener">Inkling-2-Mini（モデルカード）</a>（Thinking Machines Lab（Hugging Face））</li>
+          <li id="src-6"><a href="https://huggingface.co/Qwen/Qwen4-35B-A3B" target="_blank" rel="noopener">Qwen4-35B-A3B（モデルカード）</a>（Qwen（Hugging Face））</li>
+          <li id="src-7"><a href="https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B" target="_blank" rel="noopener">Muse-Glimmer-1.5-30B（モデルカード）</a>（Meta（Hugging Face））</li>
+          <li id="src-8"><a href="https://lilting.ch/articles/nemotron-labs-cascade-3-30b-a3b-m1max-test" target="_blank" rel="noopener">Cascade-3-30B-A3BをM1 MaxとEVO-X2で動かした（2026年12月22日）</a>（lilting channel）</li>
+          <li id="src-9"><a href="https://swallow-llm.github.io/leaderboard/index-post.ja.html" target="_blank" rel="noopener">Swallow LLM Leaderboard v2（事後学習モデル）</a>（Swallow LLM（東京科学大学・産業技術総合研究所））</li>
+          <li id="src-10"><a href="https://lilting.ch/articles/qwen4-35b-a3b-evo-x2-m1max-test" target="_blank" rel="noopener">Qwen4-35B-A3BをEVO-X2とM1 Maxで動かした（2026年12月）</a>（lilting channel）</li>
+          <li id="src-11"><a href="https://dev.classmethod.jp/articles/dgx-spark-inkling-2-mini-first-touch/" target="_blank" rel="noopener">層を 3 回通す 26B の MoE「Inkling 2 Mini」を DGX Spark で動かしてみた（2026年11月22日）</a>（クラスメソッド）</li>
+          <li id="src-12"><a href="https://unsloth.ai/docs/models/qwen3.8" target="_blank" rel="noopener">Qwen3.8 - How to Run Locally</a>（Unsloth）</li>
+          <li id="src-13"><a href="https://unsloth.ai/docs/models/inkling-2-mini" target="_blank" rel="noopener">Inkling 2 Mini - Run Locally Guide</a>（Unsloth）</li>
+          <li id="src-14"><a href="https://unsloth.ai/docs/models/qwen4" target="_blank" rel="noopener">Qwen4 35B-A3B: How to Run Locally</a>（Unsloth）</li>
+          <li id="src-15"><a href="https://huggingface.co/nvidia/Nemotron-Labs-Cascade-3-30B-A3B" target="_blank" rel="noopener">Nemotron-Labs-Cascade-3-30B-A3B（モデルカード）</a>（NVIDIA（Hugging Face））</li>
+          <li id="src-16"><a href="https://huggingface.co/Qwen/Qwen3.8-27B" target="_blank" rel="noopener">Qwen3.8-27B（モデルカード）</a>（Qwen（Hugging Face））</li>
+          <li id="src-17"><a href="https://huggingface.co/google/gemma-4-31B-it" target="_blank" rel="noopener">gemma-4-31B-it（モデルカード）</a>（Google（Hugging Face））</li>
+          <li id="src-18"><a href="https://huggingface.co/openai/gpt-oss-20b" target="_blank" rel="noopener">gpt-oss-20b（モデルカード）</a>（OpenAI（Hugging Face））</li>
+          <li id="src-19"><a href="https://openai.com/index/introducing-gpt-oss/" target="_blank" rel="noopener">Introducing gpt-oss（2025年8月5日）</a>（OpenAI）</li>
+          <li id="src-20"><a href="https://ollama.com/library/gpt-oss" target="_blank" rel="noopener">gpt-oss（モデルの一覧）</a>（Ollama）</li>
+          <li id="src-21"><a href="https://artificialanalysis.ai/models/comparisons/muse-glimmer-1-5-vs-qwen4-35b-a3b" target="_blank" rel="noopener">Muse Glimmer 1.5 vs Qwen4 35B A3B</a>（Artificial Analysis）</li>
+          <li id="src-22"><a href="https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-GGUF" target="_blank" rel="noopener">Muse-Glimmer-1.5-30B-GGUF</a>（Meta（Hugging Face））</li>
+          <li id="src-23"><a href="https://ollama.com/library/muse-glimmer-1.5" target="_blank" rel="noopener">muse-glimmer-1.5（モデルの一覧）</a>（Ollama）</li>
+          <li id="src-24"><a href="https://ollama.com/library/qwen4" target="_blank" rel="noopener">qwen4（モデルの一覧）</a>（Ollama）</li>
+          <li id="src-25"><a href="https://huggingface.co/unsloth/Qwen3.8-27B-GGUF" target="_blank" rel="noopener">Qwen3.8-27B-GGUF</a>（Unsloth（Hugging Face））</li>
+          <li id="src-26"><a href="https://lilting.ch/articles/qwen38-27b-mlx-ollama-m1max-test" target="_blank" rel="noopener">Qwen3.8-27BをM1 Max 64GBでMLXとOllama両方から動かした</a>（lilting channel）</li>
+          <li id="src-27"><a href="https://huggingface.co/unsloth/gemma-4-31B-it-GGUF" target="_blank" rel="noopener">gemma-4-31B-it-GGUF</a>（Unsloth（Hugging Face））</li>
+          <li id="src-28"><a href="https://huggingface.co/unsloth/gemma-4-26B-A4B-it-GGUF" target="_blank" rel="noopener">gemma-4-26B-A4B-it-GGUF</a>（Unsloth（Hugging Face））</li>
+          <li id="src-29"><a href="https://huggingface.co/unsloth/gemma-4-12b-it-GGUF" target="_blank" rel="noopener">gemma-4-12b-it-GGUF</a>（Unsloth（Hugging Face））</li>
+          <li id="src-30"><a href="https://huggingface.co/unsloth/gemma-4-E4B-it-GGUF" target="_blank" rel="noopener">gemma-4-E4B-it-GGUF</a>（Unsloth（Hugging Face））</li>
+          <li id="src-31"><a href="https://huggingface.co/unsloth/gemma-4-E2B-it-GGUF" target="_blank" rel="noopener">gemma-4-E2B-it-GGUF</a>（Unsloth（Hugging Face））</li>
+          <li id="src-32"><a href="https://www.gizmodo.jp/2026/05/google_gemma_4_series.html" target="_blank" rel="noopener">みんなこれでいいAI。Googleの最新ローカルLLM「Gemma 4」（2026年5月3日）</a>（ギズモード・ジャパン）</li>
+          <li id="src-33"><a href="https://dev.classmethod.jp/articles/dgx-spark-gemma4-benchmark/" target="_blank" rel="noopener">Gemma 4 を DGX Spark で動かして日本語とマルチモーダルをベンチマークした記事（2026年4月3日）</a>（クラスメソッド）</li>
+          <li id="src-34"><a href="https://llm-jp.nii.ac.jp/blog/llm-jp-4-1/" target="_blank" rel="noopener">LLM-jp-4.1の公開（2026年9月28日）</a>（国立情報学研究所 LLM-jp）</li>
+          <li id="src-35"><a href="https://huggingface.co/llm-jp/llm-jp-4.1-8b-thinking-gguf" target="_blank" rel="noopener">llm-jp-4.1-8b-thinking-gguf</a>（LLM-jp（Hugging Face））</li>
+          <li id="src-36"><a href="https://huggingface.co/llm-jp/llm-jp-4.1-32b-a3b-thinking-gguf" target="_blank" rel="noopener">llm-jp-4.1-32b-a3b-thinking-gguf</a>（LLM-jp（Hugging Face））</li>
+          <li id="src-37"><a href="https://lilting.ch/articles/qwen4-35b-a3b-quantization-vs-api" target="_blank" rel="noopener">Qwen4-35B-A3Bの量子化版4種を提供元APIと比べてみた（2026年12月5日）</a>（lilting channel）</li>
+          <li id="src-38"><a href="https://pc.watch.impress.co.jp/docs/column/nishikawa/2161659.html" target="_blank" rel="noopener">メモリ128GBのミニPC「GEEKOM AI PC A9 Mega」（2026年12月4日）</a>（PC Watch）</li>
+        </ol>
+      </details>
+
+      <details class="sources-box" id="photo-credits">
+        <summary>写真・画像の出典（1件）</summary>
+        <ol class="sources">
+          <li>14インチのMacBook Pro（2021年）。縮小<br>写真: Oops4321／<a href="https://commons.wikimedia.org/wiki/File:A_2021_14-inch_Silver_MacBook_Pro.jpg" target="_blank" rel="noopener">Wikimedia Commons</a>（<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ja" target="_blank" rel="noopener">CC BY-SA 4.0</a>）</li>
+        </ol>
+      </details>
+
+      <nav class="series-nav" aria-label="ローカルLLMノート シリーズ">
+        <p class="series-nav-title">ローカルLLMノート（全9回）</p>
+        <ol>
+          <li><a href="local-llm-hajimekata.html">ローカルLLMの始め方（入門）</a></li>
+          <li><a href="local-llm-pc.html">パソコンの選び方：メモリ・VRAMの計算</a></li>
+          <li><a href="local-llm-tools.html">ツールの選び方と設定</a></li>
+          <li><a href="local-llm-strata.html">Strata：大きなMoEを家庭のGPUで</a></li>
+          <li><a href="local-llm-model-kihon.html">モデルの基本と保存・バックアップ</a></li>
+          <li><a href="local-llm-models-2026.html">モデル一覧（2026年12月）</a></li>
+          <li><a href="local-llm-uncensored.html">制限を外したモデル（Uncensored）</a></li>
+          <li><a href="local-llm-katsuyou.html">活用と安全</a></li>
+          <li><span aria-current="page">家庭向けモデルの詳しい比較</span></li>
+        </ol>
+      </nav>
+
+      <aside class="disclaimer">
+        <p>
+          調査日の時点の情報です。モデルの公開や点数、ファイルの大きさ、ソフトの対応は、そのあと変わったり取り下げられたりすることがあります。
+        </p>
+      </aside>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <a class="footer-brand" href="../index.html"><svg class="logo-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" style="fill:var(--accent)"/><rect x="13" y="15" width="38" height="11" rx="3.5" style="fill:var(--accent-ink)"/><path d="M17 30h30v14.5A4.5 4.5 0 0 1 42.5 49h-21A4.5 4.5 0 0 1 17 44.5z" style="fill:var(--accent-ink)"/><rect x="26" y="35" width="12" height="4.5" rx="2.25" style="fill:var(--accent)"/></svg>雑学アーカイブ</a>
+      <p class="footer-tagline">調べたことを、書きためているノートです。</p>
+      <ul class="footer-nav">
+        <li><a href="../index.html">記事一覧</a></li>
+        <li><a href="../about.html">このサイトについて</a></li>
+        <li><a href="../privacy.html">プライバシーポリシー</a></li>
+        <li><a href="../feed.xml">RSS（新着記事）</a></li>
+        <li><a href="https://github.com/atsatshub/research-notes/issues" target="_blank" rel="noopener">お問い合わせ（GitHub）</a></li>
+      </ul>
+      <p>掲載情報は各記事の調査日時点のものです。正確性には注意していますが、内容を保証するものではありません。</p>
+      <p class="copyright">© 2026 雑学アーカイブ</p>
+    </div>
+  </footer>
+  <script src="../assets/article.js" defer></script>
+</body>
+</html>

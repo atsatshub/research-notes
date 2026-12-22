@@ -8,6 +8,22 @@
   <atom:link href="https://atsatshub.github.io/research-notes/feed.xml" rel="self" type="application/rss+xml"/>
   <lastBuildDate>Tue, 22 Dec 2026 00:00:00 +0900</lastBuildDate>
   <item>
+    <title>ローカルLLMノート⑨ 家庭向けモデルの詳しい比較：日本語の出来・速さ・必要なメモリ・弱点を、実測の記事から読む</title>
+    <link>https://atsatshub.github.io/research-notes/articles/local-llm-models-home-2026.html</link>
+    <guid isPermaLink="true">https://atsatshub.github.io/research-notes/articles/local-llm-models-home-2026.html</guid>
+    <pubDate>Tue, 22 Dec 2026 00:00:00 +0900</pubDate>
+    <category>ローカルLLMノート</category>
+    <description>Muse Glimmer 1.5・Qwen4・Inkling 2 Mini・Gemma 4など8つを、日本語の実測、必要なメモリ、速さ、弱点、設定で比べる</description>
+  </item>
+  <item>
+    <title>生成AIの有料プラン、どれに払うか：無料で足りる人と、月3,000円の価値がある人</title>
+    <link>https://atsatshub.github.io/research-notes/articles/ai-yuryo-plan-2026.html</link>
+    <guid isPermaLink="true">https://atsatshub.github.io/research-notes/articles/ai-yuryo-plan-2026.html</guid>
+    <pubDate>Tue, 22 Dec 2026 00:00:00 +0900</pubDate>
+    <category>パソコン・ネット・AI</category>
+    <description>ChatGPT、Gemini、Claude、Microsoft 365を使い道で選ぶ。無料版で止まる所、月額、ウェブとアプリの値段の差、1か月で決める手順、解約</description>
+  </item>
+  <item>
     <title>パソコンのコスパのよい買い方：新品・整備済み・中古を1年あたりの値段で比べる（2026年12月）</title>
     <link>https://atsatshub.github.io/research-notes/articles/pc-kosupa-kaikata-2026.html</link>
     <guid isPermaLink="true">https://atsatshub.github.io/research-notes/articles/pc-kosupa-kaikata-2026.html</guid>
@@ -230,22 +246,6 @@
     <pubDate>Tue, 24 Nov 2026 00:00:00 +0900</pubDate>
     <category>お金・税金</category>
     <description>ポータル各社の2025年ランキングと民間調査から、よく選ばれる返礼品を紹介。米・肉・魚介・果物・日用品・宿泊・体験の代表17品の寄附額・量・届く時期・保存方法、今申し込むといつ届くか、返礼品のルールと一時所得、偽サイトの注意</description>
-  </item>
-  <item>
-    <title>関西の工場見学・社会科見学：兵庫・大阪を中心に、料金・予約・試飲と、無料で行ける施設（2026年版）</title>
-    <link>https://atsatshub.github.io/research-notes/articles/factory-tours-kansai-2026.html</link>
-    <guid isPermaLink="true">https://atsatshub.github.io/research-notes/articles/factory-tours-kansai-2026.html</guid>
-    <pubDate>Mon, 23 Nov 2026 00:00:00 +0900</pubDate>
-    <category>おでかけ・旅行</category>
-    <description>兵庫・大阪を中心に京都も少し。キリン神戸工場（2026年10月から1,000円）・アサヒ吹田などの試飲つき見学、造幣局・舞洲工場・京都御所など無料の施設、明石海峡大橋の塔頂ツアー、予約の受付開始日と本人確認書類、日銀大阪支店の見学休止</description>
-  </item>
-  <item>
-    <title>関東の工場見学・社会科見学：東京・神奈川を中心に、料金・予約・試飲と、国の施設の見学（2026年版）</title>
-    <link>https://atsatshub.github.io/research-notes/articles/factory-tours-kanto-2026.html</link>
-    <guid isPermaLink="true">https://atsatshub.github.io/research-notes/articles/factory-tours-kanto-2026.html</guid>
-    <pubDate>Mon, 23 Nov 2026 00:00:00 +0900</pubDate>
-    <category>おでかけ・旅行</category>
-    <description>東京・神奈川を中心に埼玉・千葉・茨城・群馬も少し。キリン横浜工場（2026年10月から1,000円）・YEBISUの試飲つきツアー、森永・味の素・崎陽軒の無料の工場見学、乗り物の博物館、国会・迎賓館・日本銀行・お札の工場・皇居・最高裁の見学、予約の時期と年齢の条件</description>
   </item>
 </channel>
 </rss>
