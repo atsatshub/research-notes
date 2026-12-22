@@ -60,7 +60,7 @@ const url = (f) => "file://" + path.join(root, f);
         ok(await p.$$eval("details.item-more", (d) => d.every((x) => !x.open)), `${f}: もう一度押しても閉じない`);
       }
       if (w === 1024 && scheme === "light" && (await p.$("a.ref"))) {
-        await p.locator("a.ref").first().hover();
+        await p.locator("a.ref:visible").first().hover(); // 閉じた「くわしく」の中の番号は飛ばす
         await p.waitForTimeout(100);
         ok(!!(await p.$(".ref-pop")), `${f}: マウスを乗せても吹き出しが出ない`);
         await p.mouse.move(5, 5);
@@ -76,7 +76,7 @@ const url = (f) => "file://" + path.join(root, f);
     await m.goto(url(f));
     if (await m.$("a.ref")) {
       const before = await m.evaluate(() => location.hash);
-      await m.locator("a.ref").first().tap();
+      await m.locator("a.ref:visible").first().tap();
       await m.waitForTimeout(150);
       ok(!!(await m.$(".ref-pop")), `${f}: タップで吹き出しが出ない`);
       ok((await m.evaluate(() => location.hash)) === before, `${f}: タップでページが移動した`);

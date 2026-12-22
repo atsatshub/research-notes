@@ -39,6 +39,7 @@
 
       <ul class="article-meta">
         <li>調査日: <time datetime="2026-12-22">2026年12月22日</time></li>
+        <li>更新日: <time datetime="2026-12-22">2026年12月22日</time></li>
         <li><span class="tag">資格・語学・学び直し</span></li>
       </ul>
 
@@ -327,6 +328,21 @@
         </table>
       </div>
 
+      <div class="table-wrap">
+        <table>
+          <caption>悩みから選ぶ、作るアプリ（くわしい作り方は別の記事）</caption>
+          <thead><tr><th scope="col">悩み</th><th scope="col">作るアプリ</th><th scope="col">やること</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">文字なら分かるのに、聞くと分からない</th><td><a href="ai-eigo-app-tsukurikata-2026.html#sec-3">聞き取りノート</a></td><td>音だけ聞いて書き、落とした語をやり直す</td></tr>
+            <tr><th scope="row">知っているのに、とっさに出てこない</th><td><a href="ai-eigo-app-tsukurikata-2026.html#sec-4">とっさノート</a></td><td>日本語を見て、制限時間の中で英語にする</td></tr>
+            <tr><th scope="row">仕事や趣味の用語が覚えられない</th><td><a href="ai-eigo-app-tsukurikata-2026.html#sec-5">用語ノート</a></td><td>自分の用語集を、4択、穴埋め、入力の順で</td></tr>
+            <tr><th scope="row">同じ間違いを、何度も直される</th><td><a href="ai-eigo-app-tsukurikata-2026.html#sec-6">直しノート</a></td><td>直された文をためて、種類ごとに数える</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>この4つは、画面の図、そのまま貼れる指示文、確かめる項目を<a href="ai-eigo-app-tsukurikata-2026.html">自分用の英語アプリの作り方</a>に書きました。ここから先は、「言えなかった文の復習」を例に進めます（<a href="#sec-7">7章</a>）。</p>
+
       <section class="item-card">
         <h3>1時間で5つの機能を作った人</h3>
         <p class="item-point">動いたあとの「違和感」から直していた</p>
@@ -380,7 +396,7 @@
             <tr><th scope="row">Claudeのアーティファクト</th><td>作れる<a class="ref" href="#src-26">[26]</a></td><td>残せるのはPro以上<a class="ref" href="#src-26">[26]</a></td><td>設定で「クラウドコード実行とファイル作成」を入れる<a class="ref" href="#src-26">[26]</a></td></tr>
             <tr><th scope="row">GeminiのCanvas</th><td>作れる。量はプランしだい<a class="ref" href="#src-27">[27]</a></td><td>共有リンクを作ると、日をまたいで残せる<a class="ref" href="#src-28">[28]</a></td><td>リンクを知る人は、記録も見て書き換えられる<a class="ref" href="#src-28">[28]</a></td></tr>
             <tr><th scope="row">ChatGPTのSites</th><td>無料とGoは使えない。Plus以上<a class="ref" href="#src-29">[29]</a></td><td>残る。1つ10GBまで<a class="ref" href="#src-29">[29]</a></td><td>週に作れる数に上限。置き場所が無料なのは2027年1月31日まで<a class="ref" href="#src-29">[29]</a></td></tr>
-            <tr><th scope="row">HTMLファイル1つ</th><td>どのAIでもコードを書いてもらえる</td><td>そのブラウザの中だけに残る<a class="ref" href="#src-30">[30]</a></td><td>端末を替えると消える。書き出しボタンがいる</td></tr>
+            <tr><th scope="row">HTMLファイル1つ</th><td>どのAIでもコードを書いてもらえる</td><td>そのブラウザの中だけに残る<a class="ref" href="#src-30">[30]</a></td><td>端末を替えると消え、Safariでは7日使わないと消える<a class="ref" href="#src-31">[31]</a>。書き出しボタンがいる</td></tr>
           </tbody>
         </table>
       </div>
@@ -394,7 +410,9 @@
           <summary>くわしく</summary>
           <ul>
             <li>画面もしくみも1つのファイルに入れてもらい、ブラウザで開く</li>
-            <li>記録はブラウザの中に残り、期限で消えることはない<a class="ref" href="#src-30">[30]</a></li>
+            <li>記録はブラウザの中に残り、決まりの上では期限がない<a class="ref" href="#src-30">[30]</a></li>
+            <li>ただ、iPhoneのSafariは、7日使わないサイトの記録を消す<a class="ref" href="#src-31">[31]</a></li>
+            <li>ホーム画面に追加して開くWebアプリは、対象から外れる<a class="ref" href="#src-31">[31]</a></li>
             <li>履歴を残さないモードで開くと、閉じたときに消える<a class="ref" href="#src-30">[30]</a></li>
             <li>ファイルを直接開いたときの記録の扱いは、ブラウザで違う<a class="ref" href="#src-30">[30]</a></li>
             <li>なので、全部を書き出して戻せるボタンを必ず付ける</li>
@@ -423,7 +441,7 @@
           <summary>くわしく</summary>
           <ul>
             <li>先の作り手は、Claude CodeとAzureの発音評価を組み合わせた<a class="ref" href="#src-22">[22]</a></li>
-            <li>Azureの無料枠は、音声の文字起こしが月5時間まで<a class="ref" href="#src-31">[31]</a></li>
+            <li>Azureの無料枠は、音声の文字起こしが月5時間まで<a class="ref" href="#src-32">[32]</a></li>
             <li>発音評価がこの枠に入るかは、料金のページでは読み取れなかった</li>
             <li>サービスの鍵をHTMLに書き込むと、開いた人に見えてしまう</li>
             <li>「鍵はサーバー側に置く」と、最初の条件に入れておく</li>
@@ -448,7 +466,7 @@
       <p>アーティファクトやCanvasで作るなら、「HTMLファイル1つにまとめる」を「記録は、このサービスの保存機能を使う」に替えます。場面の名前や、1日の問題数、間隔の日数は、自分の生活に合わせて書き換えられます。</p>
 
       <ol class="timeline">
-        <li><span class="timeline-day">最初の5分</span><p class="timeline-title">AIに質問させる</p><p class="timeline-note">Anthropicの手引きも、作る前にClaudeから質問してもらうよう勧めています<a class="ref" href="#src-32">[32]</a>。「いつ、どこで、何分使うか」を答えると、画面の形が決まります。</p></li>
+        <li><span class="timeline-day">最初の5分</span><p class="timeline-title">AIに質問させる</p><p class="timeline-note">Anthropicの手引きも、作る前にClaudeから質問してもらうよう勧めています<a class="ref" href="#src-33">[33]</a>。「いつ、どこで、何分使うか」を答えると、画面の形が決まります。</p></li>
         <li><span class="timeline-day">次の10分</span><p class="timeline-title">1つの機能だけ動かす</p><p class="timeline-note">文を5つだけ入れて、出題と「言えた」の記録まで動けば十分です。会話や採点は、まだ頼みません。</p></li>
         <li><span class="timeline-day">その日のうち</span><p class="timeline-title">違和感を、そのまま言葉にする</p><p class="timeline-note">「答えが先に見えてしまう」「親指が届かない」のように、起きたことを書きます。直し方まで考えなくても通じます。</p></li>
         <li><span class="timeline-day">翌日</span><p class="timeline-title">日をまたいで確かめる</p><p class="timeline-note">記録が残っているか、昨日の「言えなかった」が出てくるかを見ます。日付のしくみの間違いは、作った日には見つかりません。</p></li>
@@ -461,8 +479,8 @@
         <details class="item-more">
           <summary>くわしく</summary>
           <ul>
-            <li>ChatGPTのSitesを試した記事では、曖昧な指示だと推測で作られた<a class="ref" href="#src-33">[33]</a></li>
-            <li>項目や数字を並べて頼み直すと、<strong>2分52秒</strong>で思った形になった<a class="ref" href="#src-33">[33]</a></li>
+            <li>ChatGPTのSitesを試した記事では、曖昧な指示だと推測で作られた<a class="ref" href="#src-34">[34]</a></li>
+            <li>項目や数字を並べて頼み直すと、<strong>2分52秒</strong>で思った形になった<a class="ref" href="#src-34">[34]</a></li>
             <li>「使いやすく」より、「親指で押せる大きさ」のほうが伝わる</li>
             <li>「しないこと」も書くと、余計な点数や演出が付きにくい</li>
           </ul>
@@ -501,8 +519,8 @@
         <details class="item-more">
           <summary>くわしく</summary>
           <ul>
-            <li>単語帳の作り方の記事も、これを最大の危険に挙げている<a class="ref" href="#src-34">[34]</a></li>
-            <li>AIにカードを作らせた学生6人は、中身を自分で直せることを求めた<a class="ref" href="#src-35">[35]</a></li>
+            <li>単語帳の作り方の記事も、これを最大の危険に挙げている<a class="ref" href="#src-35">[35]</a></li>
+            <li>AIにカードを作らせた学生6人は、中身を自分で直せることを求めた<a class="ref" href="#src-36">[36]</a></li>
             <li>迷った文は、辞書の例文か、別のAIにもう一度聞く</li>
             <li>仕事の文は、会社名や金額をぼかしてから貼る</li>
           </ul>
@@ -517,9 +535,9 @@
         <details class="item-more">
           <summary>くわしく</summary>
           <ul>
-            <li>英語の日記アプリを作った人は、同じ修正のくり返しにはまった<a class="ref" href="#src-36">[36]</a></li>
-            <li>会話を新しくして、状況を書き直したら抜け出せた<a class="ref" href="#src-36">[36]</a></li>
-            <li>AIが確認なしに公開の操作をしたこともあったという<a class="ref" href="#src-36">[36]</a></li>
+            <li>英語の日記アプリを作った人は、同じ修正のくり返しにはまった<a class="ref" href="#src-37">[37]</a></li>
+            <li>会話を新しくして、状況を書き直したら抜け出せた<a class="ref" href="#src-37">[37]</a></li>
+            <li>AIが確認なしに公開の操作をしたこともあったという<a class="ref" href="#src-37">[37]</a></li>
             <li>「公開する前に必ず聞く」を、最初の条件に入れておく</li>
             <li>動いた日のファイルは、日付を付けて別に残す</li>
           </ul>
@@ -532,9 +550,9 @@
         <details class="item-more">
           <summary>くわしく</summary>
           <ul>
-            <li>ブラウザの音声認識は、使えるものと使えないものがある<a class="ref" href="#src-37">[37]</a></li>
-            <li>Chromeなどでは、声を外のサーバーに送って文字にする<a class="ref" href="#src-37">[37]</a></li>
-            <li>そのため、電波のない所では動かない<a class="ref" href="#src-37">[37]</a></li>
+            <li>ブラウザの音声認識は、使えるものと使えないものがある<a class="ref" href="#src-38">[38]</a></li>
+            <li>Chromeなどでは、声を外のサーバーに送って文字にする<a class="ref" href="#src-38">[38]</a></li>
+            <li>そのため、電波のない所では動かない<a class="ref" href="#src-38">[38]</a></li>
             <li>仕事の内容を話すなら、聞き取りは付けないほうが安心</li>
           </ul>
         </details>
@@ -546,8 +564,8 @@
         <details class="item-more">
           <summary>くわしく</summary>
           <ul>
-            <li>本を自分のためにスキャンするのは「私的使用のための複製」<a class="ref" href="#src-38">[38]</a></li>
-            <li>ネットに上げるのは「公衆送信」で、原則として許しがいる<a class="ref" href="#src-38">[38]</a></li>
+            <li>本を自分のためにスキャンするのは「私的使用のための複製」<a class="ref" href="#src-39">[39]</a></li>
+            <li>ネットに上げるのは「公衆送信」で、原則として許しがいる<a class="ref" href="#src-39">[39]</a></li>
             <li>アプリに入れて公開するのも、同じように考えたほうがいい</li>
             <li>渡すなら、文は空にして、しくみだけを渡す</li>
           </ul>
@@ -561,9 +579,9 @@
           <caption>AIを使う主な英語アプリ（日本のApp Storeの値段）</caption>
           <thead><tr><th scope="col">アプリ</th><th scope="col">得意なこと</th><th scope="col">値段</th><th scope="col">補足</th></tr></thead>
           <tbody>
-            <tr><th scope="row">スピーク</th><td>声に出す会話のレッスン</td><td>プレミアムは月3,800円、年19,800円<a class="ref" href="#src-39">[39]</a></td><td>公式サイトからは、7日間の無料体験がある<a class="ref" href="#src-40">[40]</a></td></tr>
-            <tr><th scope="row">ELSA Speak</th><td>発音の採点</td><td>プレミアムの1年は15,800円<a class="ref" href="#src-41">[41]</a></td><td>公式サイトの年間プランは27,800円（税込）<a class="ref" href="#src-42">[42]</a></td></tr>
-            <tr><th scope="row">Duolingo</th><td>毎日の習慣、AIとのビデオ通話</td><td>Superは9,900円、11,400円、14,200円の3通り<a class="ref" href="#src-43">[43]</a></td><td>ビデオ通話は、廃止するMaxからSuperへ移る<a class="ref" href="#src-44">[44]</a></td></tr>
+            <tr><th scope="row">スピーク</th><td>声に出す会話のレッスン</td><td>プレミアムは月3,800円、年19,800円<a class="ref" href="#src-40">[40]</a></td><td>公式サイトからは、7日間の無料体験がある<a class="ref" href="#src-41">[41]</a></td></tr>
+            <tr><th scope="row">ELSA Speak</th><td>発音の採点</td><td>プレミアムの1年は15,800円<a class="ref" href="#src-42">[42]</a></td><td>公式サイトの年間プランは27,800円（税込）<a class="ref" href="#src-43">[43]</a></td></tr>
+            <tr><th scope="row">Duolingo</th><td>毎日の習慣、AIとのビデオ通話</td><td>Superは9,900円、11,400円、14,200円の3通り<a class="ref" href="#src-44">[44]</a></td><td>ビデオ通話は、廃止するMaxからSuperへ移る<a class="ref" href="#src-45">[45]</a></td></tr>
           </tbody>
         </table>
       </div>
@@ -576,9 +594,9 @@
         <details class="item-more">
           <summary>くわしく</summary>
           <ul>
-            <li>コンマやタブで区切ったテキストを、そのまま読み込める<a class="ref" href="#src-45">[45]</a></li>
-            <li>文字コードはUTF-8にしておく<a class="ref" href="#src-45">[45]</a></li>
-            <li>最初の欄が同じカードは、同じものとして見分けてくれる<a class="ref" href="#src-45">[45]</a></li>
+            <li>コンマやタブで区切ったテキストを、そのまま読み込める<a class="ref" href="#src-46">[46]</a></li>
+            <li>文字コードはUTF-8にしておく<a class="ref" href="#src-46">[46]</a></li>
+            <li>最初の欄が同じカードは、同じものとして見分けてくれる<a class="ref" href="#src-46">[46]</a></li>
             <li>AIには「日本語、タブ、英語の順で1行に1つ」と頼めばいい</li>
             <li>自分で作る意味があるのは、画面や出題をどうしても変えたいとき</li>
           </ul>
@@ -592,7 +610,7 @@
         <li><span class="timeline-day">週2〜3回・15分</span><p class="timeline-title">AIと会話し、最後に3文もらう</p><p class="timeline-note">1章の研究は、1回およそ30分を週3回、12週間でした<a class="ref" href="#src-1">[1]</a>。半分から始めて、続いたら延ばすくらいでいいと思います。</p></li>
         <li><span class="timeline-day">週1回</span><p class="timeline-title">100語の作文を、場所だけ聞いて直す</p><p class="timeline-note">直した文から1つ選んで、アプリに入れます。</p></li>
         <li><span class="timeline-day">月1回</span><p class="timeline-title">同じ題で2分話して、録音する</p><p class="timeline-note">先月の録音と聞き比べます。言えた語の数と、止まった回数を数えると違いが見えます。</p></li>
-        <li><span class="timeline-day">3か月に1回</span><p class="timeline-title">無料のテストで、別の物さしを当てる</p><p class="timeline-note">EF SETは無料で、15分、50分、90分の3種類があります<a class="ref" href="#src-46">[46]</a>。</p></li>
+        <li><span class="timeline-day">3か月に1回</span><p class="timeline-title">無料のテストで、別の物さしを当てる</p><p class="timeline-note">EF SETは無料で、15分、50分、90分の3種類があります<a class="ref" href="#src-47">[47]</a>。</p></li>
       </ol>
 
       <section class="item-card">
@@ -622,7 +640,7 @@
       </div>
 
       <details class="sources-box" id="sources">
-        <summary>出典（46件）</summary>
+        <summary>出典（47件）</summary>
         <p class="sources-note">閲覧日はいずれも2026年12月22日</p>
         <ol class="sources">
           <li id="src-1"><a href="https://link.springer.com/article/10.1007/s44217-026-02260-9" target="_blank" rel="noopener">Effects of AI-assisted speaking practice on spoken English performance in higher vocational education（2026年）</a>（Discover Education）</li>
@@ -655,22 +673,23 @@
           <li id="src-28"><a href="https://support.google.com/gemini/answer/16047321?hl=ja" target="_blank" rel="noopener">Canvas でドキュメントやアプリなどを作成する</a>（Google）</li>
           <li id="src-29"><a href="https://help.openai.com/en/articles/20001339-creating-and-using-chatgpt-sites" target="_blank" rel="noopener">Creating and using ChatGPT Sites（英語）</a>（OpenAI）</li>
           <li id="src-30"><a href="https://developer.mozilla.org/ja/docs/Web/API/Window/localStorage" target="_blank" rel="noopener">Window: localStorage プロパティ</a>（MDN）</li>
-          <li id="src-31"><a href="https://azure.microsoft.com/ja-jp/pricing/details/speech/" target="_blank" rel="noopener">Azure Speech の価格</a>（Microsoft）</li>
-          <li id="src-32"><a href="https://academy.claude.com/tutorials/build-custom-artifacts-with-claude" target="_blank" rel="noopener">Build and share tools in Claude with custom artifacts（英語）</a>（Anthropic）</li>
-          <li id="src-33"><a href="https://momo-gpt.com/column/chatgpt-sites-guide/" target="_blank" rel="noopener">ChatGPT Sitesの使い方：手順と注意点を検証</a>（MoMo）</li>
-          <li id="src-34"><a href="https://claude-media.com/articles/claude-flashcard-app-artifacts" target="_blank" rel="noopener">Claudeで単語帳を作る手順</a>（Claude Media）</li>
-          <li id="src-35"><a href="https://arxiv.org/abs/2602.14431" target="_blank" rel="noopener">‘I Spend All My Energy Preparing’: Balancing AI Automation and Agency in SmartFlash（2026年）</a>（arXiv）</li>
-          <li id="src-36"><a href="https://qiita.com/__ttsubasa__/items/d65a47c2053450b7a002" target="_blank" rel="noopener">IELTS学習者向け、英語日記添削アプリを開発した話</a>（Qiita。作った人の記事）</li>
-          <li id="src-37"><a href="https://developer.mozilla.org/ja/docs/Web/API/SpeechRecognition" target="_blank" rel="noopener">SpeechRecognition</a>（MDN）</li>
-          <li id="src-38"><a href="https://www.bunka.go.jp/seisaku/chosakuken/pdf/93903601_01.pdf" target="_blank" rel="noopener">令和5年度 著作権セミナー「AIと著作権」（PDF）</a>（文化庁著作権課）</li>
-          <li id="src-39"><a href="https://apps.apple.com/jp/app/ai%E8%8B%B1%E4%BC%9A%E8%A9%B1%E3%82%B9%E3%83%94%E3%83%BC%E3%82%AF-%E3%82%B9%E3%83%94%E3%83%BC%E3%82%AD%E3%83%B3%E3%82%B0%E7%B7%B4%E7%BF%92%E3%81%A7%E7%99%BA%E9%9F%B3%E3%82%84%E8%8B%B1%E8%AA%9E%E3%82%92%E5%8B%89%E5%BC%B7/id1286609883" target="_blank" rel="noopener">AI英会話スピーク</a>（App Store）</li>
-          <li id="src-40"><a href="https://www.speak.com/jp" target="_blank" rel="noopener">AI英会話スピーク</a>（Speakeasy Labs）</li>
-          <li id="src-41"><a href="https://apps.apple.com/jp/app/elsa-speak-ai%E8%8B%B1%E4%BC%9A%E8%A9%B1-%E7%99%BA%E9%9F%B3-%E8%8B%B1%E8%AA%9E%E5%AD%A6%E7%BF%92/id1083804886" target="_blank" rel="noopener">ELSA Speak</a>（App Store）</li>
-          <li id="src-42"><a href="https://elsaspeak.com/ja/" target="_blank" rel="noopener">AI英会話アプリ ELSA Speak</a>（ELSA）</li>
-          <li id="src-43"><a href="https://apps.apple.com/jp/app/duolingo-%E8%8B%B1%E8%AA%9E%E3%81%AE%E3%83%AA%E3%82%B9%E3%83%8B%E3%83%B3%E3%82%B0%E3%82%84-%E9%9F%93%E5%9B%BD%E8%AA%9E-%E4%B8%AD%E5%9B%BD%E8%AA%9E%E3%82%92%E5%AD%A6%E3%81%BC%E3%81%86/id570060128" target="_blank" rel="noopener">Duolingo</a>（App Store）</li>
-          <li id="src-44"><a href="https://www.businessinsider.jp/article/2611-earnings-duolingo-inc-q3-2026-earnings-call-summary/" target="_blank" rel="noopener">デュオリンゴ：Q3 2026 決算まとめ</a>（Business Insider Japan）</li>
-          <li id="src-45"><a href="https://docs.ankiweb.net/manual/importing/text-files" target="_blank" rel="noopener">Text Files（英語）</a>（Anki Docs）</li>
-          <li id="src-46"><a href="https://www.efset.org/ja/" target="_blank" rel="noopener">EF SET Englishテスト</a>（EF）</li>
+          <li id="src-31"><a href="https://webkit.org/tracking-prevention/" target="_blank" rel="noopener">Tracking Prevention in WebKit（英語）</a>（WebKit。Safariの開発元）</li>
+          <li id="src-32"><a href="https://azure.microsoft.com/ja-jp/pricing/details/speech/" target="_blank" rel="noopener">Azure Speech の価格</a>（Microsoft）</li>
+          <li id="src-33"><a href="https://academy.claude.com/tutorials/build-custom-artifacts-with-claude" target="_blank" rel="noopener">Build and share tools in Claude with custom artifacts（英語）</a>（Anthropic）</li>
+          <li id="src-34"><a href="https://momo-gpt.com/column/chatgpt-sites-guide/" target="_blank" rel="noopener">ChatGPT Sitesの使い方：手順と注意点を検証</a>（MoMo）</li>
+          <li id="src-35"><a href="https://claude-media.com/articles/claude-flashcard-app-artifacts" target="_blank" rel="noopener">Claudeで単語帳を作る手順</a>（Claude Media）</li>
+          <li id="src-36"><a href="https://arxiv.org/abs/2602.14431" target="_blank" rel="noopener">‘I Spend All My Energy Preparing’: Balancing AI Automation and Agency in SmartFlash（2026年）</a>（arXiv）</li>
+          <li id="src-37"><a href="https://qiita.com/__ttsubasa__/items/d65a47c2053450b7a002" target="_blank" rel="noopener">IELTS学習者向け、英語日記添削アプリを開発した話</a>（Qiita。作った人の記事）</li>
+          <li id="src-38"><a href="https://developer.mozilla.org/ja/docs/Web/API/SpeechRecognition" target="_blank" rel="noopener">SpeechRecognition</a>（MDN）</li>
+          <li id="src-39"><a href="https://www.bunka.go.jp/seisaku/chosakuken/pdf/93903601_01.pdf" target="_blank" rel="noopener">令和5年度 著作権セミナー「AIと著作権」（PDF）</a>（文化庁著作権課）</li>
+          <li id="src-40"><a href="https://apps.apple.com/jp/app/ai%E8%8B%B1%E4%BC%9A%E8%A9%B1%E3%82%B9%E3%83%94%E3%83%BC%E3%82%AF-%E3%82%B9%E3%83%94%E3%83%BC%E3%82%AD%E3%83%B3%E3%82%B0%E7%B7%B4%E7%BF%92%E3%81%A7%E7%99%BA%E9%9F%B3%E3%82%84%E8%8B%B1%E8%AA%9E%E3%82%92%E5%8B%89%E5%BC%B7/id1286609883" target="_blank" rel="noopener">AI英会話スピーク</a>（App Store）</li>
+          <li id="src-41"><a href="https://www.speak.com/jp" target="_blank" rel="noopener">AI英会話スピーク</a>（Speakeasy Labs）</li>
+          <li id="src-42"><a href="https://apps.apple.com/jp/app/elsa-speak-ai%E8%8B%B1%E4%BC%9A%E8%A9%B1-%E7%99%BA%E9%9F%B3-%E8%8B%B1%E8%AA%9E%E5%AD%A6%E7%BF%92/id1083804886" target="_blank" rel="noopener">ELSA Speak</a>（App Store）</li>
+          <li id="src-43"><a href="https://elsaspeak.com/ja/" target="_blank" rel="noopener">AI英会話アプリ ELSA Speak</a>（ELSA）</li>
+          <li id="src-44"><a href="https://apps.apple.com/jp/app/duolingo-%E8%8B%B1%E8%AA%9E%E3%81%AE%E3%83%AA%E3%82%B9%E3%83%8B%E3%83%B3%E3%82%B0%E3%82%84-%E9%9F%93%E5%9B%BD%E8%AA%9E-%E4%B8%AD%E5%9B%BD%E8%AA%9E%E3%82%92%E5%AD%A6%E3%81%BC%E3%81%86/id570060128" target="_blank" rel="noopener">Duolingo</a>（App Store）</li>
+          <li id="src-45"><a href="https://www.businessinsider.jp/article/2611-earnings-duolingo-inc-q3-2026-earnings-call-summary/" target="_blank" rel="noopener">デュオリンゴ：Q3 2026 決算まとめ</a>（Business Insider Japan）</li>
+          <li id="src-46"><a href="https://docs.ankiweb.net/manual/importing/text-files" target="_blank" rel="noopener">Text Files（英語）</a>（Anki Docs）</li>
+          <li id="src-47"><a href="https://www.efset.org/ja/" target="_blank" rel="noopener">EF SET Englishテスト</a>（EF）</li>
         </ol>
       </details>
 
@@ -685,6 +704,7 @@
         <p>
           調査日の時点の情報です。AIの機能や使えるプラン、アプリの値段は、そのあと変わったり終わったりすることがあります。
         </p>
+        <p>2026年12月22日更新: 悩みから作るアプリを選ぶ表と、Safariで記録が消える条件を足しました。</p>
       </aside>
     </article>
   </main>
