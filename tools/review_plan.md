@@ -132,11 +132,11 @@
 | plant-engineering | 2027-06 | 各社の決算（5月）と業界の規模 |
 | navisworks-simulate-guide | 2027-05 | Navisworksの新しい版（例年春）とヘルプの変更 |
 | **社会人お得技ノート** | | |
-| shakaijin-otoku-1-ouj | 2027-06 | 10月入学の出願（例年6月ごろから）と学費 |
-| shakaijin-otoku-2-tax | 2027-04 | 2026年12月の大綱の法律が成立したか（生命保険料控除の延長など） |
-| shakaijin-otoku-3-social-insurance | 2027-04 | 年度替わりの保険料・年金額・雇用保険料率 |
-| shakaijin-otoku-4-medical | 2027-08 | 高額療養費の区分の見直し（2027年8月から予定） |
-| shakaijin-otoku-5-travel | 2027-03 | ポイント還元などの期限（2027年3月31日まで） |
+| shakaijin-otoku-1-ouj | 2027-06 | 10月入学の出願（例年6月ごろから）と学費、教育訓練給付の指定講座 |
+| shakaijin-otoku-2-tax | 2027-04 | 2026年12月の大綱の法律が成立したか（生命保険料控除の延長、家事代行・ベビーシッターの税額控除など） |
+| shakaijin-otoku-3-social-insurance | 2027-04 | 年度替わりの保険料・年金額・雇用保険料率、協会けんぽと国保の料率（任意継続との比較表） |
+| shakaijin-otoku-4-medical | 2027-03 | 市販薬と同じ成分の薬の上乗せ（2027年3月から）。次は8月の高額療養費の区分の見直し |
+| shakaijin-otoku-5-travel | 2027-03 | 1〜2月の宿泊割引の表と「この先の期限」、春の青春18きっぷ、新幹線の50%割引、高速の深夜割引の変更後 |
 | shakaijin-otoku-6-points | 2027-03 | ポイント・サブスク・クレカの改定（変わりやすい） |
 | shakaijin-otoku-7-housing-finance | 2027-04 | 購入期間が2027年3月31日までの制度と、住宅ローン減税 |
 | shakaijin-otoku-8-learning | 2027-04 | 受験料の改定と、新年度の講座 |
