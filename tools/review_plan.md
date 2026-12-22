@@ -143,6 +143,10 @@
 | local-llm-strata | 2027-01 | 新しい版で変わる対応GPU・パック・メモリの目安・安全面（変わりがとても速い） |
 | local-llm-models-2026 | 2027-02 | 新しいモデルの公開、評価サイトの順位、ライセンスの変更 |
 | local-llm-models-home-2026 | 2027-01 | 新しい家庭向けモデル（Qwen4の続きなど）、Muse Glimmer 1.5の日本語の実測とソフトの対応、圧縮の版の大きさ（変わりがとても速い） |
+| local-llm-image-2026 | 2027-02 | 公開モデルの順位、FLUX 3 Image KleinとAnimaの利用条件、個人モデルの配布ページ（消える・条件が変わる）、ComfyUIの安全の知らせ |
+| local-llm-video-2026 | 2027-02 | MiniMax H3の利用できる国と条件、LTX-2.5の次の版、高速化LoRAの新しい版、GPUごとの時間 |
+| local-llm-audio-2026 | 2027-02 | Haas-ja v1.5とCohere Transcribe 2の第三者の比較、Irodori-TTSとBeatriceの新しい版、法務省の声の指針 |
+| local-llm-other-2026 | 2027-03 | YomiTokuとNDLOCR-Liteの新しい版、PLaMo 3 Translateの条件、Direct3D-V3の質感の版、PLaMoとHy-MT3の比較 |
 | local-llm-uncensored | 2027-03 | 改造版の数と削除、もとのモデルの規約、判決・条例の動き |
 | local-llm-pc | 2027-01 | メモリとGPUの値段、新しいGPU・Mac・大容量メモリの機械、ツールのメモリの設定（変わりがとても速い） |
 | local-llm-model-kihon | 2027-03 | ツールの保存場所とコマンド、Hugging Faceの保存の方針、配布が終わった例、ベンチマークの入れ替わり |

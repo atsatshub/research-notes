@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#2f55c9">
+  <title>ローカルLLMノート⑪ 動画を作るモデル：MiniMax H3・LTX-2.5・Wan 2.2を、GPUごとの実測と日本語のセリフで選ぶ｜雑学アーカイブ</title>
+  <meta name="description" content="家のGPUで動画を作るモデルを、MiniMax H3、LTX-2.5、Wan 2.2で比べた。8GBから24GBまでの実測の時間、日本語のセリフを自然にする方法、個人作の高速化LoRA、国や売り上げによる利用の制限（2026年12月）">
+  <link rel="canonical" href="https://atsatshub.github.io/research-notes/articles/local-llm-video-2026.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="雑学アーカイブ">
+  <meta property="og:title" content="ローカルLLMノート⑪ 動画を作るモデル：MiniMax H3・LTX-2.5・Wan 2.2を、GPUごとの実測と日本語のセリフで選ぶ">
+  <meta property="og:description" content="家のGPUで動画を作るモデルを、MiniMax H3、LTX-2.5、Wan 2.2で比べた。8GBから24GBまでの実測の時間、日本語のセリフを自然にする方法、個人作の高速化LoRA、国や売り上げによる利用の制限（2026年12月）">
+  <meta property="og:url" content="https://atsatshub.github.io/research-notes/articles/local-llm-video-2026.html">
+  <meta property="og:image" content="https://atsatshub.github.io/research-notes/articles/images/local-llm-video-2026/camcorder.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" type="application/rss+xml" title="雑学アーカイブ 新着記事" href="../feed.xml">
+  <link rel="stylesheet" href="../assets/style.css">
+  <script src="../assets/site.js"></script>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../assets/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"ローカルLLMノート⑪ 動画を作るモデル：MiniMax H3・LTX-2.5・Wan 2.2を、GPUごとの実測と日本語のセリフで選ぶ","description":"家のGPUで動画を作るモデルを、MiniMax H3、LTX-2.5、Wan 2.2で比べた。8GBから24GBまでの実測の時間、日本語のセリフを自然にする方法、個人作の高速化LoRA、国や売り上げによる利用の制限（2026年12月）","inLanguage":"ja","datePublished":"2026-12-22","dateModified":"2026-12-22","mainEntityOfPage":"https://atsatshub.github.io/research-notes/articles/local-llm-video-2026.html","image":["https://atsatshub.github.io/research-notes/assets/ogp.png","https://atsatshub.github.io/research-notes/articles/images/local-llm-video-2026/camcorder.jpg"],"author":{"@type":"Organization","name":"雑学アーカイブ","url":"https://atsatshub.github.io/research-notes/about.html"},"publisher":{"@type":"Organization","name":"雑学アーカイブ","url":"https://atsatshub.github.io/research-notes/about.html","logo":{"@type":"ImageObject","url":"https://atsatshub.github.io/research-notes/assets/apple-touch-icon.png"}}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://atsatshub.github.io/research-notes/"},{"@type":"ListItem","position":2,"name":"ローカルLLMノート","item":"https://atsatshub.github.io/research-notes/?cat=%E3%83%AD%E3%83%BC%E3%82%AB%E3%83%ABLLM%E3%83%8E%E3%83%BC%E3%83%88"},{"@type":"ListItem","position":3,"name":"ローカルLLMノート⑪ 動画を作るモデル：MiniMax H3・LTX-2.5・Wan 2.2を、GPUごとの実測と日本語のセリフで選ぶ"}]}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">本文へ移動</a>
+  <header class="site-header">
+    <div class="container">
+      <a class="site-title" href="../index.html"><svg class="logo-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" style="fill:var(--accent)"/><rect x="13" y="15" width="38" height="11" rx="3.5" style="fill:var(--accent-ink)"/><path d="M17 30h30v14.5A4.5 4.5 0 0 1 42.5 49h-21A4.5 4.5 0 0 1 17 44.5z" style="fill:var(--accent-ink)"/><rect x="26" y="35" width="12" height="4.5" rx="2.25" style="fill:var(--accent)"/></svg>雑学アーカイブ</a>
+      <nav class="site-nav" aria-label="サイト内"><a class="nav-link" href="../index.html">記事一覧</a><a class="nav-link" href="../about.html">このサイトについて</a></nav>
+    </div>
+  </header>
+
+  <main class="container" id="main">
+    <article>
+      <p class="breadcrumb"><a href="../index.html">トップ</a> › <a href="../index.html?cat=%E3%83%AD%E3%83%BC%E3%82%AB%E3%83%ABLLM%E3%83%8E%E3%83%BC%E3%83%88">ローカルLLMノート</a></p>
+
+      <h1>ローカルLLMノート⑪ 動画を作るモデル：MiniMax H3・LTX-2.5・Wan 2.2を、GPUごとの実測と日本語のセリフで選ぶ</h1>
+
+      <ul class="article-meta">
+        <li>調査日: <time datetime="2026-12-22">2026年12月22日</time></li>
+        <li><span class="tag">ローカルLLMノート 11/13</span></li>
+      </ul>
+
+      <section class="summary" aria-label="要点まとめ">
+        <p class="summary-title">要点まとめ</p>
+        <ul>
+          <li>画の良さは<strong>MiniMax H3</strong>が公開モデルの先頭<a class="ref" href="#src-1">[1]</a></li>
+          <li>速さなら<strong>LTX-2.5</strong>。同じGPUで5分の1以下の時間<a class="ref" href="#src-2">[2]</a></li>
+          <li>8GBのGPUは、音の出ないWan 2.2から<a class="ref" href="#src-3">[3]</a></li>
+          <li>日本語のセリフは、別に作った声を渡すと自然になる<a class="ref" href="#src-4">[4]</a></li>
+          <li>H3は、アメリカやEU、イギリス、韓国では使えない<a class="ref" href="#src-5">[5]</a></li>
+        </ul>
+      </section>
+
+      <nav class="toc" aria-label="この記事の目次">
+        <p class="toc-title">目次</p>
+        <ol>
+          <li><a href="#sec-1">先に結論：GPUとやりたいことで選ぶ</a></li>
+          <li><a href="#sec-2">3つの主役を、同じ条件で比べる</a></li>
+          <li><a href="#sec-3">MiniMax H3：いちばん画がよく、セリフも出る</a></li>
+          <li><a href="#sec-4">LTX-2.5：速い。試す回数で勝負するなら</a></li>
+          <li><a href="#sec-5">Wan 2.2：古いけれど、軽くて条件がゆるい</a></li>
+          <li><a href="#sec-6">個人が作った高速化と、動きの部品</a></li>
+          <li><a href="#sec-7">日本語のセリフを、自然にしゃべらせる</a></li>
+          <li><a href="#sec-8">最初の1本を作る手順</a></li>
+          <li><a href="#sec-9">やめておくこと</a></li>
+          <li><a href="#sources">出典</a></li>
+        </ol>
+      </nav>
+
+      <button type="button" class="expand-all" hidden>くわしくをすべて開く</button>
+
+      <p>絵のモデルに慣れてくると、その1枚を動かしたくなります。動画は、画像よりずっと重い分野です。5秒の短いものでも、GPUによって1分で終わることもあれば、30分以上かかることもあります。</p>
+
+      <p>2026年の夏に、音まで一緒に作るモデルが2つ公開されて、家でできることが大きく変わりました。ここでは、その2つと定番のWan 2.2を中心に、必要なメモリ、実際にかかった時間、使ってよい範囲、個人が作った高速化の部品を並べます。数字は引用した記事のもので、私が測ったものではありません。</p>
+
+      <figure class="photo">
+        <img src="images/local-llm-video-2026/camcorder.jpg" width="1200" height="900" loading="lazy" alt="液晶の画面を開いた、銀色の家庭用ビデオカメラ">
+        <figcaption>カメラがなくても、数秒の映像なら家で作れるようになった</figcaption>
+      </figure>
+
+      <h2 id="sec-1">先に結論：GPUとやりたいことで選ぶ</h2>
+
+      <div class="table-wrap">
+        <table>
+          <caption>やりたいことごとの、最初の1本（選び方は私の考え）</caption>
+          <thead><tr><th scope="col">やりたいこと</th><th scope="col">最初に試すモデル</th><th scope="col">理由</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">短い動画をたくさん試す</th><td>LTX-2.5（蒸留版）</td><td>5秒の動画がRTX 5090で24〜43秒<a class="ref" href="#src-2">[2]</a></td></tr>
+            <tr><th scope="row">セリフのある場面</th><td>MiniMax H3</td><td>日本語を含む11の言語に公式対応<a class="ref" href="#src-6">[6]</a></td></tr>
+            <tr><th scope="row">自分の絵や写真の人物を動かす</th><td>MiniMax H3</td><td>見本の画像、声、動画を渡せる<a class="ref" href="#src-6">[6]</a><a class="ref" href="#src-2">[2]</a></td></tr>
+            <tr><th scope="row">ループする背景、音のいらない映像</th><td>Wan 2.2 TI2V-5B</td><td>8GBに収まり、Apache 2.0<a class="ref" href="#src-3">[3]</a><a class="ref" href="#src-7">[7]</a></td></tr>
+            <tr><th scope="row">踊りや動きを、別の人物に写す</th><td>Wan-Animate-2、SCAIL-2</td><td>動きの元になる動画を渡す専用モデル<a class="ref" href="#src-8">[8]</a><a class="ref" href="#src-9">[9]</a></td></tr>
+            <tr><th scope="row">生配信のように話すキャラクター</th><td>Vidu-S3</td><td>話しかけると、その場で口が動く<a class="ref" href="#src-10">[10]</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <caption>GPUのメモリごとの現実</caption>
+          <thead><tr><th scope="col">VRAM</th><th scope="col">使えるもの</th><th scope="col">かかった時間の例</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">8GB</th><td>Wan 2.2の5B、または14Bをメモリに逃がして</td><td>14Bで、RTX 4060が平均20.9分<a class="ref" href="#src-11">[11]</a></td></tr>
+            <tr><th scope="row">12GB</th><td>上に加えて、LTX-2.5のQ4版</td><td>RTX 3060で1本4.7分<a class="ref" href="#src-12">[12]</a></td></tr>
+            <tr><th scope="row">16GB</th><td>上に加えて、MiniMax H3の軽い版</td><td>RTX 5060 Tiで5秒が約3分<a class="ref" href="#src-13">[13]</a></td></tr>
+            <tr><th scope="row">24GB以上</th><td>どれも。大きいサイズや長さを試せる</td><td>RTX 5090で、H3の5秒が約4分<a class="ref" href="#src-2">[2]</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>時間は、画面の大きさや回数の設定がそろっていないので、縦に比べると誤解します。同じ条件で比べた数字は、次の章にあります。</p>
+
+      <h2 id="sec-2">3つの主役を、同じ条件で比べる</h2>
+
+      <p>2026年12月17日に、同じ写真と同じ指示を3つのモデルに渡して、RTX 5090（32GB）で測った記事がありました<a class="ref" href="#src-2">[2]</a>。1280×704で5秒の動画です。</p>
+
+      <figure class="bar-chart">
+        <figcaption class="chart-title">5秒の動画を1本作る時間 <span class="chart-sub">RTX 5090、2本目以降の値。秒、短いほど速い</span><a class="ref" href="#src-2">[2]</a></figcaption>
+        <div role="img" aria-label="5秒の動画を1本作る時間（RTX 5090、2本目以降）。LTX-2.5 24.1秒、Wan 2.2 5B 137.8秒、MiniMax H3 216.7秒">
+          <div class="bar-row is-key"><span class="bar-label">LTX-2.5</span><span class="bar-track"><span class="bar" style="width:11.1%"></span></span><span class="bar-value">24.1</span></div>
+          <div class="bar-row"><span class="bar-label">Wan 2.2 5B</span><span class="bar-track"><span class="bar" style="width:63.6%"></span></span><span class="bar-value">137.8</span></div>
+          <div class="bar-row"><span class="bar-label">MiniMax H3</span><span class="bar-track"><span class="bar" style="width:100%"></span></span><span class="bar-value">216.7</span></div>
+        </div>
+      </figure>
+
+      <div class="table-wrap">
+        <table>
+          <caption>3つのモデルの違い</caption>
+          <thead><tr><th scope="col"></th><th scope="col">MiniMax H3</th><th scope="col">LTX-2.5</th><th scope="col">Wan 2.2</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">公開</th><td>2026年7〜8月<a class="ref" href="#src-14">[14]</a></td><td>2026年8月<a class="ref" href="#src-15">[15]</a></td><td>2025年7月<a class="ref" href="#src-15">[15]</a></td></tr>
+            <tr><th scope="row">音</th><td>出る（ステレオ）<a class="ref" href="#src-6">[6]</a></td><td>出る<a class="ref" href="#src-2">[2]</a></td><td>出ない<a class="ref" href="#src-2">[2]</a></td></tr>
+            <tr><th scope="row">長さ</th><td>4〜15秒<a class="ref" href="#src-6">[6]</a></td><td>最長20秒ほど<a class="ref" href="#src-15">[15]</a></td><td>約5秒<a class="ref" href="#src-2">[2]</a></td></tr>
+            <tr><th scope="row">落とすファイル</th><td>約40GB<a class="ref" href="#src-2">[2]</a></td><td>約40GB<a class="ref" href="#src-2">[2]</a></td><td>5Bは約18GB<a class="ref" href="#src-2">[2]</a></td></tr>
+            <tr><th scope="row">好みの点数（文章から）</th><td>1161<a class="ref" href="#src-1">[1]</a></td><td>933<a class="ref" href="#src-1">[1]</a></td><td>—</td></tr>
+            <tr><th scope="row">使ってよい範囲</th><td>地域の制限あり<a class="ref" href="#src-5">[5]</a></td><td>年商1,000万ドル未満は無料<a class="ref" href="#src-16">[16]</a></td><td>Apache 2.0<a class="ref" href="#src-7">[7]</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <section class="item-card">
+        <h3>点数はH3が上、でも同じ場面では差が小さいことも</h3>
+        <p class="item-point">人の投票ではH3が200点以上うえ</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>Artificial Analysisの投票では、H3が公開モデルの1位<a class="ref" href="#src-1">[1]</a></li>
+            <li>クラウドを含めた全体でも、上位10位に入る<a class="ref" href="#src-1">[1]</a></li>
+            <li>一方、上の実測では、指示どおりに動いたかは互角だった<a class="ref" href="#src-2">[2]</a></li>
+            <li>1つの場面、1つの種で比べただけなので、好みは試して決める</li>
+          </ul>
+        </details>
+      </section>
+
+      <h2 id="sec-3">MiniMax H3：いちばん画がよく、セリフも出る</h2>
+
+      <p>中国のMiniMaxが7月31日に発表し、8月3日にファイルを公開しました<a class="ref" href="#src-14">[14]</a>。330億パラメータで、そのままだと本体だけで66.28GBあります<a class="ref" href="#src-14">[14]</a>。それでも16GBのGPUで動くのは、使わない部分を外した軽い版があり、入りきらない分をパソコンのメモリに置けるからです。</p>
+
+      <section class="item-card">
+        <h3>16GBのGPUで、8秒の動画まで作れる</h3>
+        <p class="item-point">RTX 5080で約20分、RTX 5060 Tiで約44分</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>1344×768、8秒の動画を、軽い版で測った値<a class="ref" href="#src-14">[14]</a></li>
+            <li>864×480で2.33秒なら、RTX 5080で<strong>66.4秒</strong><a class="ref" href="#src-14">[14]</a></li>
+            <li>1344×768で2.33秒は200秒、8秒は1,291.6秒<a class="ref" href="#src-14">[14]</a></li>
+            <li>長さが約3.4倍で、時間は約6.5倍。長いほど割高になる</li>
+            <li>短い動画の時間から、長い動画の時間は見積もれない<a class="ref" href="#src-14">[14]</a></li>
+            <li>まず864×480の短いもので試して、良ければ大きくする</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>パソコンのメモリは64GBほしい</h3>
+        <p class="item-point">32GBだと、読み込みで止まることがある</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>8月の版のComfyUIは、1本作る間に約44GiBを使った<a class="ref" href="#src-14">[14]</a></li>
+            <li>9月の版では、同じ条件で約13〜16GiBまで下がった<a class="ref" href="#src-14">[14]</a></li>
+            <li>それでも8秒の動画では約24GiBを使う<a class="ref" href="#src-14">[14]</a></li>
+            <li>32GBで足りるかは、測った人も確かめていない<a class="ref" href="#src-14">[14]</a></li>
+            <li>古い版のComfyUIを使っているなら、先に更新する</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>文章だけで人物を作ると、顔が崩れやすい</h3>
+        <p class="item-point">顔のはっきりした画像を渡すほうが早い</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>小さい画面では、文章だけの人物の顔がモザイク状になった例<a class="ref" href="#src-17">[17]</a></li>
+            <li>大きさを上げても直らず、画像を渡すと顔が保てた<a class="ref" href="#src-17">[17]</a></li>
+            <li>胸から上の写真がよく、全身だと別人になりやすい<a class="ref" href="#src-17">[17]</a></li>
+            <li>AMDのRX 9070 XT（16GB）でも、5秒が13分39秒でできた<a class="ref" href="#src-17">[17]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>公開されたのは768pまで</h3>
+        <p class="item-point">2Kにする部品は、公式のサービスだけにある</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>家で出せるのは、短い辺が768画素まで（既定）<a class="ref" href="#src-6">[6]</a></li>
+            <li>2K用の部品と、指示を整える部品は非公開<a class="ref" href="#src-14">[14]</a></li>
+            <li>看板の文字は、読める形にならなかったという<a class="ref" href="#src-14">[14]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <div class="warning">
+        <p class="box-title">使ってよい国と、売り上げの線引きがある</p>
+        <ul>
+          <li>ライセンスは、<strong>EU、イギリス、韓国、アメリカ</strong>を対象から外しています<a class="ref" href="#src-5">[5]</a>。日本は入っていません。海外の会社と一緒に作るときは、相手の国も見ておくと安心です。</li>
+          <li>商売に使うなら、画面に「MiniMax H3」と出す決まりがあります。年2,000万ドルを超える売り上げなら、許可も要ります<a class="ref" href="#src-5">[5]</a>。</li>
+          <li>作った動画を公開するときは、AIで作ったことをはっきり示すように求めています<a class="ref" href="#src-5">[5]</a>。</li>
+          <li>H3を元にした個人のモデルは、配布ページにApache 2.0と書いてあっても、元のこの条件が残ると考えておくほうが安全です。</li>
+        </ul>
+      </div>
+
+      <h2 id="sec-4">LTX-2.5：速い。試す回数で勝負するなら</h2>
+
+      <p>イスラエルのLightricksのモデルで、映像と音を一緒に作ります。220億パラメータで、少ない回数で仕上げる「蒸留版」があり、待ち時間が短いのが強みです。同じ時間でH3の何倍も試せるので、絵コンテ代わりに使うならこちらが向くと思います。</p>
+
+      <section class="item-card">
+        <h3>12GBのGPUでも動く軽い版がある</h3>
+        <p class="item-point">おすすめはUD-Q4_K_XL（14.0GB）</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>もっと小さいGPUなら、UD-Q2_K_XL（9.5GB）<a class="ref" href="#src-18">[18]</a></li>
+            <li>RTX 3060では、Q4版で<strong>1本4.7分</strong><a class="ref" href="#src-12">[12]</a></li>
+            <li>そのとき「--reserve-vram 2」を付けないと止まった<a class="ref" href="#src-12">[12]</a></li>
+            <li>公式の目安は32GB以上なので、軽い版は自己流になる<a class="ref" href="#src-12">[12]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>落とす前に、利用の申請が要る</h3>
+        <p class="item-point">Hugging Faceにログインして、条件に同意する</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>申請が通るまで、ComfyUIからの自動の取得は失敗する<a class="ref" href="#src-19">[19]</a></li>
+            <li>絵に戻すとき、メモリが足りなくなることがある<a class="ref" href="#src-19">[19]</a></li>
+            <li>そのときは「conv」と付いた軽いVAEに替える<a class="ref" href="#src-19">[19]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>年商1,000万ドル未満なら、仕事にも無料</h3>
+        <p class="item-point">グループ会社の売り上げも合わせて数える</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>条件を満たせば、目的を問わず使える<a class="ref" href="#src-16">[16]</a></li>
+            <li>H3のような、国による制限は書かれていない</li>
+            <li>禁止の使い方の一覧（Attachment A）は守る必要がある<a class="ref" href="#src-16">[16]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <h2 id="sec-5">Wan 2.2：古いけれど、軽くて条件がゆるい</h2>
+
+      <p>Alibabaが2025年7月に公開したモデルです。音は出ませんが、Apache 2.0で条件がゆるく、LoRAや派生がいちばん多くそろっています。</p>
+
+      <section class="item-card">
+        <h3>5Bは8GBに収まり、14Bは画がよい</h3>
+        <p class="item-point">8GBのGPUでも、75台が14Bを動かせた</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>5BのQ8版は5.4GB。ComfyUIは8GBで足りるという<a class="ref" href="#src-20">[20]</a><a class="ref" href="#src-3">[3]</a></li>
+            <li>14Bは2つのファイルを順に使うので、合計で約28GB<a class="ref" href="#src-2">[2]</a></li>
+            <li>127台の集計では、8GBの75台が1本以上を完成させた<a class="ref" href="#src-11">[11]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <figure class="bar-chart">
+        <figcaption class="chart-title">Wan 2.2（14B）で1本にかかった平均の時間 <span class="chart-sub">各家庭のパソコン。設定は人によって違う。分</span><a class="ref" href="#src-11">[11]</a></figcaption>
+        <div role="img" aria-label="Wan 2.2の14Bで1本にかかった平均の時間。RTX 5070 12GB 12.0分、RTX 5060 8GB 13.3分、RTX 5070 Ti 16GB 16.3分、RTX 4060 8GB 20.9分、RTX 4060ノート 26.7分、RTX 3060 12GB 36.9分">
+          <div class="bar-row"><span class="bar-label">RTX 5070 12GB</span><span class="bar-track"><span class="bar" style="width:32.5%"></span></span><span class="bar-value">12.0</span></div>
+          <div class="bar-row is-key"><span class="bar-label">RTX 5060 8GB</span><span class="bar-track"><span class="bar" style="width:36%"></span></span><span class="bar-value">13.3</span></div>
+          <div class="bar-row"><span class="bar-label">RTX 5070 Ti 16GB</span><span class="bar-track"><span class="bar" style="width:44.2%"></span></span><span class="bar-value">16.3</span></div>
+          <div class="bar-row"><span class="bar-label">RTX 4060 8GB</span><span class="bar-track"><span class="bar" style="width:56.6%"></span></span><span class="bar-value">20.9</span></div>
+          <div class="bar-row"><span class="bar-label">RTX 4060 ノート</span><span class="bar-track"><span class="bar" style="width:72.4%"></span></span><span class="bar-value">26.7</span></div>
+          <div class="bar-row"><span class="bar-label">RTX 3060 12GB</span><span class="bar-track"><span class="bar" style="width:100%"></span></span><span class="bar-value">36.9</span></div>
+        </div>
+      </figure>
+
+      <p>この集計で意外だったのは、VRAMの多いRTX 3060 12GBより、新しいRTX 5060 8GBのほうが3倍近く速かったことです<a class="ref" href="#src-11">[11]</a>。文章のモデルではVRAMの量がものを言いますが、動画では世代の新しさも効きます。</p>
+
+      <h2 id="sec-6">個人が作った高速化と、動きの部品</h2>
+
+      <p>動画のモデルは、公開された直後から個人が部品を作り始めます。ここが、家で動かすときの実用度を決めていると言ってもいいくらいです。</p>
+
+      <div class="table-wrap">
+        <table>
+          <caption>個人や小さなチームが作った部品（Hugging Face。2026年12月の調査時点）</caption>
+          <thead><tr><th scope="col">名前（作者）</th><th scope="col">できること</th><th scope="col">配布ページの条件</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">MiniMax-H3 Turbo LoRA（larryvrh）<a class="ref" href="#src-21">[21]</a></th><td>H3を4〜8回の計算で仕上げる。約5倍速い</td><td>Apache 2.0</td></tr>
+            <tr><th scope="row">Turbo LoRAのComfyUI版（drbaph）<a class="ref" href="#src-22">[22]</a></th><td>上のような高速化を、ComfyUI用にまとめたもの</td><td>Apache 2.0</td></tr>
+            <tr><th scope="row">MiniMax-H3-Tiny（H3-Tiny）<a class="ref" href="#src-23">[23]</a></th><td>H3を170億に削った版。INT8で18.1GB</td><td>H3と同じ</td></tr>
+            <tr><th scope="row">Singularity（WarmBloodAban）<a class="ref" href="#src-24">[24]</a></th><td>アクションや3DCG風を強めた調整版</td><td>V2までApache 2.0の表示</td></tr>
+            <tr><th scope="row">Temporal Upscaler 4x（BobMcoy）<a class="ref" href="#src-25">[25]</a></th><td>速い動きの残像を直す</td><td>非商用のみ</td></tr>
+            <tr><th scope="row">AnimateDiff motion LoRAs（kentskooking）<a class="ref" href="#src-26">[26]</a></th><td>形が次々に変わる、独特の動きを足す</td><td>MIT</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <section class="item-card">
+        <h3>Turbo LoRAは、まず6〜8回で使う</h3>
+        <p class="item-point">4回だと、速い動きで残像が出やすい</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>作者のおすすめは「v4」の600回版<a class="ref" href="#src-21">[21]</a></li>
+            <li>強さは1.0のまま。8回より増やしても良くならない<a class="ref" href="#src-21">[21]</a></li>
+            <li>別のTurbo LoRAの例では、10秒の動画が830秒から375秒に<a class="ref" href="#src-27">[27]</a></li>
+            <li>声の質は、12回以上でないと落ちやすい<a class="ref" href="#src-28">[28]</a></li>
+            <li>つまり、下書きはTurbo、セリフの本番は回数を増やす</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>Singularityは、最新のV3だけ条件が書かれていない</h3>
+        <p class="item-point">V3は別のチームの置き場に移った</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>12月19日に出たV3の置き場には、ライセンスの表示がない<a class="ref" href="#src-29">[29]</a></li>
+            <li>表示がないものは、使ってよいと書いてあるわけではない</li>
+            <li>ひとまず、表示のあるV2を選ぶのが無難だと思います</li>
+          </ul>
+        </details>
+      </section>
+
+      <h2 id="sec-7">日本語のセリフを、自然にしゃべらせる</h2>
+
+      <p>H3は日本語に対応していて、指示の中に日本語のセリフを書けば、口の動きまで合わせてくれます。短い文なら、そのままでも「かなり自然」という感想がありました<a class="ref" href="#src-30">[30]</a>。ただ、いつもうまくいくわけではありません。</p>
+
+      <section class="item-card">
+        <h3>「雨が」が「飴が」になる</h3>
+        <p class="item-point">漢字をひらがなにしても、直らなかった</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>読みやアクセントが、作るたびに変わってしまう<a class="ref" href="#src-4">[4]</a></li>
+            <li>ひらがな書き、ふりがな、別の漢字は、ほとんど失敗<a class="ref" href="#src-4">[4]</a></li>
+            <li>効いたのは、同じセリフの音声を先に作って渡すこと<a class="ref" href="#src-4">[4]</a></li>
+            <li>声を作るのに使われていたのは、個人作のIrodori-TTS<a class="ref" href="#src-4">[4]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>渡した音声に、口を合わせる</h3>
+        <p class="item-point">ComfyUIに最初からある部品だけでできる</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>音声を読み込み、MiniMaxH3AddGuideにつなぐ<a class="ref" href="#src-31">[31]</a></li>
+            <li>RTX 5060 Ti（16GB）で、約6秒の動画が約12分<a class="ref" href="#src-31">[31]</a></li>
+            <li>セリフを文章で書くだけでは、口は合わなかった<a class="ref" href="#src-31">[31]</a></li>
+            <li>アニメでも実写でも、同じ設定で通ったという<a class="ref" href="#src-31">[31]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <p>声の作り方と、日本語の読み上げモデルの比べ方は、<a href="local-llm-audio-2026.html">⑫音声のモデル</a>にまとめています。</p>
+
+      <h2 id="sec-8">最初の1本を作る手順</h2>
+
+      <ol class="timeline">
+        <li><span class="timeline-day">1</span><p class="timeline-title">パソコンのメモリと、空き容量を見る</p><p class="timeline-note">H3とLTX-2.5は、ファイルだけで約40GBです。メモリは64GBあると安心で、32GBならWan 2.2かLTX-2.5の軽い版から。</p></li>
+        <li><span class="timeline-day">2</span><p class="timeline-title">ComfyUIを新しくする</p><p class="timeline-note">H3は0.30.0から、LTX-2.5は0.32.0から動きます<a class="ref" href="#src-2">[2]</a>。9月より前の版は、メモリを余分に使います。</p></li>
+        <li><span class="timeline-day">3</span><p class="timeline-title">元になる1枚を用意する</p><p class="timeline-note">文章だけより、画像からのほうが崩れません。人物なら胸から上で、顔がはっきりしたもの。</p></li>
+        <li><span class="timeline-day">4</span><p class="timeline-title">864×480、3〜5秒で作る</p><p class="timeline-note">まず動きだけを見ます。気に入るまで、指示と種を変えて何本か作ります。</p></li>
+        <li><span class="timeline-day">5</span><p class="timeline-title">良かった1本だけ、大きく作り直す</p><p class="timeline-note">回数を20に戻し、1344×768へ。寝る前や外出前に走らせるのが楽です。</p></li>
+        <li><span class="timeline-day">6</span><p class="timeline-title">長くしたいときは、つなぐ</p><p class="timeline-note">最後の1コマから続きを作れます。ただ、つなぐほど顔の質感が落ちていきます<a class="ref" href="#src-28">[28]</a>。</p></li>
+      </ol>
+
+      <h2 id="sec-9">やめておくこと</h2>
+
+      <section class="item-card">
+        <h3>本人の許しがない人の動画と声は作らない</h3>
+        <p class="item-point">声まで付くので、写真より害が大きい</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>H3の条件でも、同意なく他人になりすますことは禁止<a class="ref" href="#src-5">[5]</a></li>
+            <li>家族や友人でも、公開するなら先に聞く</li>
+            <li>有名人の顔や声に似せる部品は、ここでは取り上げません</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>公開するときは「AIで作った」と書く</h3>
+        <p class="item-point">H3は条件にもなっている</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>人やボットが投稿する場所では、はっきり示すこと<a class="ref" href="#src-5">[5]</a></li>
+            <li>YouTubeなどの投稿先にも、それぞれの決まりがある</li>
+          </ul>
+        </details>
+      </section>
+
+      <div class="note">
+        <p class="box-title">調べきれなかったこと</p>
+        <p>Macで何分かかるかを測った、信頼できる記事は見つかりませんでした。LTX-2.5の日本語のセリフを、H3と同じ文で聞き比べたものも見当たりません。Vidu-S3は12月2日に公開されたばかりで、家庭用のGPU1枚で動かした記録を探しましたが、公式の説明は「複数のGPUで」というものでした<a class="ref" href="#src-10">[10]</a>。</p>
+      </div>
+
+      <details class="sources-box" id="sources">
+        <summary>出典（31件）</summary>
+        <p class="sources-note">閲覧日はいずれも2026年12月22日</p>
+        <ol class="sources">
+          <li id="src-1"><a href="https://artificialanalysis.ai/video/leaderboard/text-to-video" target="_blank" rel="noopener">AA-Video-T2V v2.1 Leaderboard</a>（Artificial Analysis）</li>
+          <li id="src-2"><a href="https://dev.to/furkangozukara/best-local-ai-video-model-2026-minimax-h3-vs-ltx-25-vs-wan-22-3hp1" target="_blank" rel="noopener">Best Local AI Video Model 2026: MiniMax H3 vs LTX-2.5 vs Wan 2.2（2026年12月17日）</a>（Furkan Gözükara（DEV Community））</li>
+          <li id="src-3"><a href="https://docs.comfy.org/tutorials/video/wan/wan2_2" target="_blank" rel="noopener">Wan2.2 in ComfyUI</a>（ComfyUI）</li>
+          <li id="src-4"><a href="https://www.hkmc-ailab.com/minimax-h3-naturalpronunciation/" target="_blank" rel="noopener">MiniMax H3の日本語セリフ・音声を改善する方法！</a>（HKMC-AILab）</li>
+          <li id="src-5"><a href="https://huggingface.co/MiniMaxAI/MiniMax-H3/blob/main/LICENSE" target="_blank" rel="noopener">MiniMax-H3 LICENSE</a>（MiniMax（Hugging Face））</li>
+          <li id="src-6"><a href="https://huggingface.co/MiniMaxAI/MiniMax-H3" target="_blank" rel="noopener">MiniMax-H3（モデルカード）</a>（MiniMaxAI（Hugging Face））</li>
+          <li id="src-7"><a href="https://huggingface.co/Wan-AI/Wan2.2-TI2V-5B" target="_blank" rel="noopener">Wan2.2-TI2V-5B（モデルカード）</a>（Wan-AI（Hugging Face））</li>
+          <li id="src-8"><a href="https://huggingface.co/Comfy-Org/Wan-Animate-2" target="_blank" rel="noopener">Wan-Animate-2（配布ファイル）</a>（Comfy-Org（Hugging Face））</li>
+          <li id="src-9"><a href="https://huggingface.co/zai-org/SCAIL-2" target="_blank" rel="noopener">SCAIL-2（モデルカード）</a>（zai-org（Hugging Face））</li>
+          <li id="src-10"><a href="https://huggingface.co/GensPI/Vidu-S3" target="_blank" rel="noopener">Vidu-S3（モデルカード）</a>（GensPI（Hugging Face））</li>
+          <li id="src-11"><a href="https://dev.to/loomance_app/real-world-wan-22-render-times-from-127-consumer-pcs-rtx-3060-to-5090-190f" target="_blank" rel="noopener">Real-world Wan 2.2 render times from 127 consumer PCs（2026年12月4日）</a>（Loomance（DEV Community））</li>
+          <li id="src-12"><a href="https://insiderllm.com/guides/local-ai-video-generation/" target="_blank" rel="noopener">Best Local AI Video: Wan 2.2 vs LTX-2.5 &amp; More</a>（InsiderLLM）</li>
+          <li id="src-13"><a href="https://note.com/mayu_hiraizumi/n/nd66cfebfe5d0" target="_blank" rel="noopener">ComfyUIでMiniMax H3の動画生成（T2V）をテスト</a>（まゆひらa（note））</li>
+          <li id="src-14"><a href="https://ai-hardware-zukan.com/minimax-h3-vram-16gb-comfyui-rtx5080-5060ti-benchmark/" target="_blank" rel="noopener">MiniMax H3をVRAM 16GBで動かす｜RTX 5080・5060 Ti実測</a>（AIハードウェア図鑑）</li>
+          <li id="src-15"><a href="https://www.helpfultiger.com/open-video-models-three/" target="_blank" rel="noopener">H3 vs LTX-2.5 vs Wan 2.2 for Local Video</a>（Helpful Tiger）</li>
+          <li id="src-16"><a href="https://ltx.io/model/license" target="_blank" rel="noopener">LTX AI Video Model Commercial License</a>（Lightricks）</li>
+          <li id="src-17"><a href="https://note.com/taka_friday549/n/nc0178dbbe7f3" target="_blank" rel="noopener">【第14回・最終回】MiniMax H3をローカルPCで試して分かったこと</a>（ひろ（note））</li>
+          <li id="src-18"><a href="https://huggingface.co/unsloth/LTX-2.5-GGUF" target="_blank" rel="noopener">LTX-2.5-GGUF（配布ファイル）</a>（unsloth（Hugging Face））</li>
+          <li id="src-19"><a href="https://docs.comfy.org/tutorials/video/ltx/ltx-2-5" target="_blank" rel="noopener">LTX-2.5 in ComfyUI: Video, Audio, and Multishot Workflows</a>（ComfyUI）</li>
+          <li id="src-20"><a href="https://huggingface.co/QuantStack/Wan2.2-TI2V-5B-GGUF" target="_blank" rel="noopener">Wan2.2-TI2V-5B-GGUF（配布ファイル）</a>（QuantStack（Hugging Face））</li>
+          <li id="src-21"><a href="https://huggingface.co/larryvrh/MiniMax-H3-Turbo-Lora" target="_blank" rel="noopener">MiniMax-H3-Turbo-Lora（モデルカード）</a>（larryvrh（Hugging Face））</li>
+          <li id="src-22"><a href="https://huggingface.co/drbaph/MiniMax-H3-Turbo-Lora-ComfyUI" target="_blank" rel="noopener">MiniMax-H3-Turbo-Lora-ComfyUI（モデルカード）</a>（drbaph（Hugging Face））</li>
+          <li id="src-23"><a href="https://huggingface.co/H3-Tiny/MiniMax-H3-Tiny-ComfyUI" target="_blank" rel="noopener">MiniMax-H3-Tiny-ComfyUI（モデルカード）</a>（H3-Tiny（Hugging Face））</li>
+          <li id="src-24"><a href="https://huggingface.co/WarmBloodAban/Minimax-h3_Singularity" target="_blank" rel="noopener">Minimax-h3_Singularity（モデルカード）</a>（WarmBloodAban（Hugging Face））</li>
+          <li id="src-25"><a href="https://huggingface.co/BobMcoy/MinimaxH3_Temporal_Upscaler4x" target="_blank" rel="noopener">MinimaxH3_Temporal_Upscaler4x（モデルカード）</a>（BobMcoy（Hugging Face））</li>
+          <li id="src-26"><a href="https://huggingface.co/kentskooking/MiniMax-H3-AnimateDiff-LoRAs" target="_blank" rel="noopener">MiniMax-H3-AnimateDiff-LoRAs（モデルカード）</a>（kentskooking（Hugging Face））</li>
+          <li id="src-27"><a href="https://zenn.dev/lumichy/articles/minimax-h3-turbo-speedup-comfyui-2026" target="_blank" rel="noopener">MiniMax-H3動画生成を50%以上高速化！Turbo LoRA×ComfyUI</a>（lumichy（Zenn））</li>
+          <li id="src-28"><a href="https://docs.comfy.org/tutorials/video/minimax/minimax-h3" target="_blank" rel="noopener">MiniMax H3 in ComfyUI: Open-Weights Video Generation</a>（ComfyUI）</li>
+          <li id="src-29"><a href="https://huggingface.co/DataifyResearch/Minimax-h3_Singularity_V3" target="_blank" rel="noopener">Minimax-h3_Singularity_V3（モデルカード）</a>（DataifyResearch（Hugging Face））</li>
+          <li id="src-30"><a href="https://note.com/sepiablue/n/nda9ad75b17e7" target="_blank" rel="noopener">【MiniMax H3】プロンプトだけで日本語を話させてみた</a>（かみもと（note））</li>
+          <li id="src-31"><a href="https://note.com/gakushiai/n/n05b95dff9dfe" target="_blank" rel="noopener">音声に口を合わせる方法｜H3同梱ノード1個でリップシンクできました</a>（ガクシ（note））</li>
+        </ol>
+      </details>
+
+      <details class="sources-box" id="photo-credits">
+        <summary>写真・画像の出典（1件）</summary>
+        <ol class="sources">
+          <li>家庭用のビデオカメラ。縮小・トリミング<br>写真: Amazing Boris／<a href="https://commons.wikimedia.org/wiki/File:CANON_LEGRIA_FS306.jpg" target="_blank" rel="noopener">Wikimedia Commons</a>（<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>）</li>
+        </ol>
+      </details>
+
+      <nav class="series-nav" aria-label="ローカルLLMノート シリーズ">
+        <p class="series-nav-title">ローカルLLMノート（全13回）</p>
+        <ol>
+          <li><a href="local-llm-hajimekata.html">ローカルLLMの始め方（入門）</a></li>
+          <li><a href="local-llm-pc.html">パソコンの選び方：メモリ・VRAMの計算</a></li>
+          <li><a href="local-llm-tools.html">ツールの選び方と設定</a></li>
+          <li><a href="local-llm-strata.html">Strata：大きなMoEを家庭のGPUで</a></li>
+          <li><a href="local-llm-model-kihon.html">モデルの基本と保存・バックアップ</a></li>
+          <li><a href="local-llm-models-2026.html">モデル一覧（2026年12月）</a></li>
+          <li><a href="local-llm-uncensored.html">制限を外したモデル（Uncensored）</a></li>
+          <li><a href="local-llm-katsuyou.html">活用と安全</a></li>
+          <li><a href="local-llm-models-home-2026.html">家庭向けモデルの詳しい比較</a></li>
+          <li><a href="local-llm-image-2026.html">画像を作る・直すモデル</a></li>
+          <li><span aria-current="page">動画を作るモデル</span></li>
+          <li><a href="local-llm-audio-2026.html">音声のモデル：文字起こし・読み上げ・音楽</a></li>
+          <li><a href="local-llm-other-2026.html">そのほかの分野：OCR・翻訳・検索・3D</a></li>
+        </ol>
+      </nav>
+
+      <aside class="disclaimer">
+        <p>
+          調査日の時点の情報です。モデルの公開や点数、ライセンスの条件、ソフトの対応は、そのあと変わったり取り下げられたりすることがあります。
+        </p>
+      </aside>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <a class="footer-brand" href="../index.html"><svg class="logo-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" style="fill:var(--accent)"/><rect x="13" y="15" width="38" height="11" rx="3.5" style="fill:var(--accent-ink)"/><path d="M17 30h30v14.5A4.5 4.5 0 0 1 42.5 49h-21A4.5 4.5 0 0 1 17 44.5z" style="fill:var(--accent-ink)"/><rect x="26" y="35" width="12" height="4.5" rx="2.25" style="fill:var(--accent)"/></svg>雑学アーカイブ</a>
+      <p class="footer-tagline">調べたことを、書きためているノートです。</p>
+      <ul class="footer-nav">
+        <li><a href="../index.html">記事一覧</a></li>
+        <li><a href="../about.html">このサイトについて</a></li>
+        <li><a href="../privacy.html">プライバシーポリシー</a></li>
+        <li><a href="../feed.xml">RSS（新着記事）</a></li>
+        <li><a href="https://github.com/atsatshub/research-notes/issues" target="_blank" rel="noopener">お問い合わせ（GitHub）</a></li>
+      </ul>
+      <p>掲載情報は各記事の調査日時点のものです。正確性には注意していますが、内容を保証するものではありません。</p>
+      <p class="copyright">© 2026 雑学アーカイブ</p>
+    </div>
+  </footer>
+  <script src="../assets/article.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,527 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#2f55c9">
+  <title>ローカルLLMノート⑬ そのほかの分野のモデル：文字の読み取り・翻訳・検索・3D・予測を、小さな専用モデルで｜雑学アーカイブ</title>
+  <meta name="description" content="レシートや手書きのOCR（YomiToku、NDLOCR-Lite）、翻訳（PLaMo 3 Translate、Hy-MT3）、文書と写真の検索（Ruri、EmbeddingGemma 2）、3D（TRELLIS.2、Direct3D-V3）、予測（Chronos-3）のおすすめと商用の条件（2026年12月）">
+  <link rel="canonical" href="https://atsatshub.github.io/research-notes/articles/local-llm-other-2026.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="雑学アーカイブ">
+  <meta property="og:title" content="ローカルLLMノート⑬ そのほかの分野のモデル：文字の読み取り・翻訳・検索・3D・予測を、小さな専用モデルで">
+  <meta property="og:description" content="レシートや手書きのOCR（YomiToku、NDLOCR-Lite）、翻訳（PLaMo 3 Translate、Hy-MT3）、文書と写真の検索（Ruri、EmbeddingGemma 2）、3D（TRELLIS.2、Direct3D-V3）、予測（Chronos-3）のおすすめと商用の条件（2026年12月）">
+  <meta property="og:url" content="https://atsatshub.github.io/research-notes/articles/local-llm-other-2026.html">
+  <meta property="og:image" content="https://atsatshub.github.io/research-notes/articles/images/local-llm-other-2026/3d-printer.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" type="application/rss+xml" title="雑学アーカイブ 新着記事" href="../feed.xml">
+  <link rel="stylesheet" href="../assets/style.css">
+  <script src="../assets/site.js"></script>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../assets/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"ローカルLLMノート⑬ そのほかの分野のモデル：文字の読み取り・翻訳・検索・3D・予測を、小さな専用モデルで","description":"レシートや手書きのOCR（YomiToku、NDLOCR-Lite）、翻訳（PLaMo 3 Translate、Hy-MT3）、文書と写真の検索（Ruri、EmbeddingGemma 2）、3D（TRELLIS.2、Direct3D-V3）、予測（Chronos-3）のおすすめと商用の条件（2026年12月）","inLanguage":"ja","datePublished":"2026-12-22","dateModified":"2026-12-22","mainEntityOfPage":"https://atsatshub.github.io/research-notes/articles/local-llm-other-2026.html","image":["https://atsatshub.github.io/research-notes/assets/ogp.png","https://atsatshub.github.io/research-notes/articles/images/local-llm-other-2026/3d-printer.jpg"],"author":{"@type":"Organization","name":"雑学アーカイブ","url":"https://atsatshub.github.io/research-notes/about.html"},"publisher":{"@type":"Organization","name":"雑学アーカイブ","url":"https://atsatshub.github.io/research-notes/about.html","logo":{"@type":"ImageObject","url":"https://atsatshub.github.io/research-notes/assets/apple-touch-icon.png"}}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://atsatshub.github.io/research-notes/"},{"@type":"ListItem","position":2,"name":"ローカルLLMノート","item":"https://atsatshub.github.io/research-notes/?cat=%E3%83%AD%E3%83%BC%E3%82%AB%E3%83%ABLLM%E3%83%8E%E3%83%BC%E3%83%88"},{"@type":"ListItem","position":3,"name":"ローカルLLMノート⑬ そのほかの分野のモデル：文字の読み取り・翻訳・検索・3D・予測を、小さな専用モデルで"}]}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">本文へ移動</a>
+  <header class="site-header">
+    <div class="container">
+      <a class="site-title" href="../index.html"><svg class="logo-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" style="fill:var(--accent)"/><rect x="13" y="15" width="38" height="11" rx="3.5" style="fill:var(--accent-ink)"/><path d="M17 30h30v14.5A4.5 4.5 0 0 1 42.5 49h-21A4.5 4.5 0 0 1 17 44.5z" style="fill:var(--accent-ink)"/><rect x="26" y="35" width="12" height="4.5" rx="2.25" style="fill:var(--accent)"/></svg>雑学アーカイブ</a>
+      <nav class="site-nav" aria-label="サイト内"><a class="nav-link" href="../index.html">記事一覧</a><a class="nav-link" href="../about.html">このサイトについて</a></nav>
+    </div>
+  </header>
+
+  <main class="container" id="main">
+    <article>
+      <p class="breadcrumb"><a href="../index.html">トップ</a> › <a href="../index.html?cat=%E3%83%AD%E3%83%BC%E3%82%AB%E3%83%ABLLM%E3%83%8E%E3%83%BC%E3%83%88">ローカルLLMノート</a></p>
+
+      <h1>ローカルLLMノート⑬ そのほかの分野のモデル：文字の読み取り・翻訳・検索・3D・予測を、小さな専用モデルで</h1>
+
+      <ul class="article-meta">
+        <li>調査日: <time datetime="2026-12-22">2026年12月22日</time></li>
+        <li><span class="tag">ローカルLLMノート 13/13</span></li>
+      </ul>
+
+      <section class="summary" aria-label="要点まとめ">
+        <p class="summary-title">要点まとめ</p>
+        <ul>
+          <li>文字の読み取りは、個人作の<strong>YomiToku</strong>が強い（非商用）<a class="ref" href="#src-1">[1]</a></li>
+          <li>仕事で使うなら、国会図書館の<strong>NDLOCR-Lite</strong><a class="ref" href="#src-2">[2]</a></li>
+          <li>翻訳は<strong>PLaMo 3 Translate</strong>。0.57GBの小型もある<a class="ref" href="#src-3">[3]</a></li>
+          <li>自分の文書探しは、日本語専用のRuri v3が軽い<a class="ref" href="#src-4">[4]</a></li>
+          <li>どれも、メモリ8GBのパソコンで試せるものがある</li>
+        </ul>
+      </section>
+
+      <nav class="toc" aria-label="この記事の目次">
+        <p class="toc-title">目次</p>
+        <ol>
+          <li><a href="#sec-1">先に結論：分野ごとの最初の1本</a></li>
+          <li><a href="#sec-2">文字の読み取り（OCR）</a></li>
+          <li><a href="#sec-3">翻訳</a></li>
+          <li><a href="#sec-4">探す：自分の文書や写真を、意味で検索</a></li>
+          <li><a href="#sec-5">立体（3D）を作る</a></li>
+          <li><a href="#sec-6">先を読む：売り上げ、電力、来客</a></li>
+          <li><a href="#sec-7">パソコンの操作、図、そのほか</a></li>
+          <li><a href="#sec-8">自分の目的に合うモデルの探し方</a></li>
+          <li><a href="#sources">出典</a></li>
+        </ol>
+      </nav>
+
+      <button type="button" class="expand-all" hidden>くわしくをすべて開く</button>
+
+      <p>AIのモデルというと、おしゃべりするものを思い浮かべます。でも、家で役に立つのは、1つの仕事だけをする小さなモデルかもしれません。紙を文字にする、訳す、探す、立体にする、先を読む。どれも専用のモデルがあり、大きなAIよりずっと軽く動きます。</p>
+
+      <p>ここでは、画像、動画、音声のほかの分野から、使い道がはっきりしているものを選びました。個人や小さなチームが作ったものも入れています。</p>
+
+      <figure class="photo">
+        <img src="images/local-llm-other-2026/3d-printer.jpg" width="1200" height="900" loading="lazy" alt="3Dプリンターの中で、緑色の平たい部品が作られているところ">
+        <figcaption>写真から立体を作るモデルは、3Dプリンターの下ごしらえに使える</figcaption>
+      </figure>
+
+      <h2 id="sec-1">先に結論：分野ごとの最初の1本</h2>
+
+      <div class="table-wrap">
+        <table>
+          <caption>やりたいことと、最初に試すモデル（選び方は私の考え）</caption>
+          <thead><tr><th scope="col">やりたいこと</th><th scope="col">最初に試すもの</th><th scope="col">大きさ</th><th scope="col">使ってよい範囲</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">レシートや書類を文字に</th><td>YomiToku<a class="ref" href="#src-1">[1]</a></td><td>メモリ4GBほど</td><td>非商用のみ</td></tr>
+            <tr><th scope="row">本や雑誌、縦書きを文字に</th><td>NDLOCR-Lite<a class="ref" href="#src-2">[2]</a></td><td>メモリ1.1GB<a class="ref" href="#src-1">[1]</a></td><td>CC BY 4.0</td></tr>
+            <tr><th scope="row">手書きの金額や日付を読む</th><td>GLM-OCR<a class="ref" href="#src-5">[5]</a></td><td>2.65GB</td><td>MIT</td></tr>
+            <tr><th scope="row">漫画の吹き出しを読む</th><td>manga-ocr（個人）<a class="ref" href="#src-6">[6]</a></td><td>0.44GB</td><td>Apache 2.0</td></tr>
+            <tr><th scope="row">英語と日本語を訳す</th><td>PLaMo 3 Translate<a class="ref" href="#src-3">[3]</a></td><td>0.57GBから</td><td>売上10億円まで無料</td></tr>
+            <tr><th scope="row">102の言語を訳す</th><td>Hy-MT3<a class="ref" href="#src-7">[7]</a></td><td>3.6GBから</td><td>Apache 2.0</td></tr>
+            <tr><th scope="row">自分の文書を探す</th><td>Ruri v3<a class="ref" href="#src-8">[8]</a></td><td>1.26GB</td><td>Apache 2.0</td></tr>
+            <tr><th scope="row">写真を言葉で探す</th><td>EmbeddingGemma 2<a class="ref" href="#src-9">[9]</a></td><td>1.5GB</td><td>Apache 2.0</td></tr>
+            <tr><th scope="row">写真から立体を作る</th><td>TRELLIS.2、Direct3D-V3<a class="ref" href="#src-10">[10]</a><a class="ref" href="#src-11">[11]</a></td><td>15〜16GB</td><td>MIT</td></tr>
+            <tr><th scope="row">売り上げや電力の先を読む</th><td>Chronos-3<a class="ref" href="#src-12">[12]</a></td><td>0.05GBから</td><td>Apache 2.0</td></tr>
+            <tr><th scope="row">絵を、線で描いた図に直す</th><td>Unlimited-SVG<a class="ref" href="#src-13">[13]</a></td><td>6.7GB</td><td>MIT</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="sec-2">文字の読み取り（OCR）</h2>
+
+      <p>スマホの無料アプリでも、写真の文字は読めます。それでも家で動かす理由は2つあります。名前や金額の入った紙を外に送らずに済むことと、何百枚でもまとめて処理できることです。</p>
+
+      <figure class="bar-chart">
+        <figcaption class="chart-title">レシートの商品名が、どれだけ合っていたか <span class="chart-sub">本物のレシート11枚、43点での測定（11月）。1が満点</span><a class="ref" href="#src-1">[1]</a></figcaption>
+        <div role="img" aria-label="レシート11枚での商品名の一致度。YomiTokuの2段読み 0.992、NDLOCR-Lite 0.957、PP-OCRv6 0.925、HunyuanOCR 0.861、GLM-OCR 0.754、EasyOCR 0.591、Tesseract 0.551">
+          <div class="bar-row is-key"><span class="bar-label">YomiToku（2段読み）</span><span class="bar-track"><span class="bar" style="width:100%"></span></span><span class="bar-value">0.992</span></div>
+          <div class="bar-row"><span class="bar-label">NDLOCR-Lite</span><span class="bar-track"><span class="bar" style="width:96.5%"></span></span><span class="bar-value">0.957</span></div>
+          <div class="bar-row"><span class="bar-label">PP-OCRv6</span><span class="bar-track"><span class="bar" style="width:93.2%"></span></span><span class="bar-value">0.925</span></div>
+          <div class="bar-row"><span class="bar-label">HunyuanOCR</span><span class="bar-track"><span class="bar" style="width:86.8%"></span></span><span class="bar-value">0.861</span></div>
+          <div class="bar-row"><span class="bar-label">GLM-OCR</span><span class="bar-track"><span class="bar" style="width:76%"></span></span><span class="bar-value">0.754</span></div>
+          <div class="bar-row"><span class="bar-label">EasyOCR</span><span class="bar-track"><span class="bar" style="width:59.6%"></span></span><span class="bar-value">0.591</span></div>
+          <div class="bar-row"><span class="bar-label">Tesseract</span><span class="bar-track"><span class="bar" style="width:55.5%"></span></span><span class="bar-value">0.551</span></div>
+        </div>
+      </figure>
+
+      <section class="item-card">
+        <h3>YomiToku：日本語の書類なら一番手</h3>
+        <p class="item-point">個人が開発。GPUのないパソコンでも動く</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>軽い版と丁寧な版の組み合わせで、<strong>1枚約1.8秒</strong><a class="ref" href="#src-1">[1]</a></li>
+            <li>金額は、印字された分をすべて拾えた<a class="ref" href="#src-1">[1]</a></li>
+            <li>手書きのメモは公開モデルで最上位、金額は苦手<a class="ref" href="#src-14">[14]</a><a class="ref" href="#src-1">[1]</a></li>
+            <li>会社の仕事を楽にする使い方も「商用」。別に契約が要る<a class="ref" href="#src-1">[1]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>NDLOCR-Lite：仕事にも使える、無料の本命</h3>
+        <p class="item-point">国立国会図書館が2月に公開した</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>GPUのいらない軽い版で、図書や雑誌の画像向け<a class="ref" href="#src-2">[2]</a></li>
+            <li>使うメモリは<strong>1.1GB</strong>。1枚1秒を切る<a class="ref" href="#src-1">[1]</a></li>
+            <li>CC BY 4.0なので、名前を書けば商用でも使える<a class="ref" href="#src-1">[1]</a></li>
+            <li>手書きは苦手。メモのテストでは0.443点だった<a class="ref" href="#src-14">[14]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>手書きの領収書は、順位がひっくり返る</h3>
+        <p class="item-point">金額と日付は、画像の読めるAIのほうが強い</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>2枚とも正しく読めたのは、Qwen3-VL 4BとGLM-OCR<a class="ref" href="#src-1">[1]</a></li>
+            <li>「￥40,000」を「440,000」と読む間違いが複数で起きた<a class="ref" href="#src-1">[1]</a></li>
+            <li>経費の計算に使うなら、金額だけは目で見直す</li>
+            <li>長いレシートでは、逆に同じ文字を繰り返して止まりにくい<a class="ref" href="#src-1">[1]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>見積書のような表は、GLM-OCRが安定</h3>
+        <p class="item-point">1枚の見積書で、99%の文字を拾えた</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>7つのモデルを、同じ見積書で比べた結果<a class="ref" href="#src-15">[15]</a></li>
+            <li>0.9Bと小さく、MITライセンスで仕事にも使える<a class="ref" href="#src-15">[15]</a></li>
+            <li>試したのは1枚だけなので、自分の書類でも見る</li>
+          </ul>
+        </details>
+      </section>
+
+      <div class="warning">
+        <p class="box-title">古い定番のTesseractは、日本語では避けたい</p>
+        <p>歴史が長く、よく名前の挙がるTesseractですが、レシートの商品名は0.551までしか合わず<a class="ref" href="#src-1">[1]</a>、見積書でも約4割の文字を落としていました<a class="ref" href="#src-15">[15]</a>。昔の解説記事を見て選ぶと、遠回りになります。</p>
+      </div>
+
+      <h2 id="sec-3">翻訳</h2>
+
+      <section class="item-card">
+        <h3>PLaMo 3 Translate：日本の会社の、翻訳専用</h3>
+        <p class="item-point">11月5日公開。0.8B、2B、8B、31Bの4サイズ</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>0.8Bの軽い版は<strong>0.57GB</strong>。スマホでも動く大きさ<a class="ref" href="#src-3">[3]</a></li>
+            <li>「です・ます」と「だ・である」を選べる<a class="ref" href="#src-16">[16]</a></li>
+            <li>用語集を渡して、社名や製品名の訳をそろえられる<a class="ref" href="#src-16">[16]</a></li>
+            <li>0.8Bでも、GoogleのTranslateGemmaを上回るという<a class="ref" href="#src-16">[16]</a></li>
+            <li>ただし、この比較は開発したPreferred Networksのもの<a class="ref" href="#src-16">[16]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <div class="table-wrap">
+        <table>
+          <caption>PLaMo 3 Translateのサイズの選び方<a class="ref" href="#src-17">[17]</a>（向く使い方は私の考え）</caption>
+          <thead><tr><th scope="col">サイズ</th><th scope="col">元のファイル</th><th scope="col">英日と日英の点数</th><th scope="col">向く使い方</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">0.8B</th><td>1.78GB</td><td>0.5862</td><td>スマホ、古いパソコン</td></tr>
+            <tr><th scope="row">2B</th><td>5.76GB</td><td>0.6061</td><td>ふだんの翻訳</td></tr>
+            <tr><th scope="row">8B</th><td>17.06GB</td><td>0.6119</td><td>長い文書。軽い版なら8GBのGPUでも</td></tr>
+            <tr><th scope="row">31B</th><td>63.51GB</td><td>0.6244</td><td>24GB以上のGPUがある人</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>点数は、0.8Bと2Bの間がいちばん開き、その上はゆるやかです。まず2Bを使い、物足りなければ8Bにするのがよさそうです。軽くした版は、Q4_K_M以上なら元に近い正確さを保てるといいます<a class="ref" href="#src-17">[17]</a>。</p>
+
+      <section class="item-card">
+        <h3>商用は、売上10億円までなら登録して無料</h3>
+        <p class="item-point">個人の趣味や学習なら、登録もいらない</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>10億円は、関係会社も含めた直近1年の売り上げ<a class="ref" href="#src-18">[18]</a></li>
+            <li>仕事で使うなら、先に専用のフォームで登録する<a class="ref" href="#src-18">[18]</a></li>
+            <li>10億円を超える会社は、別に契約する<a class="ref" href="#src-18">[18]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>Hy-MT3：言語の数と、条件のゆるさなら</h3>
+        <p class="item-point">Tencentが11月に公開。102の言語に対応</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>1.8B、7B、30Bの3サイズで、どれもApache 2.0<a class="ref" href="#src-7">[7]</a></li>
+            <li>前の世代より、誤訳のある文が43%減ったという<a class="ref" href="#src-7">[7]</a></li>
+            <li>日本語でPLaMoと比べた記録は、見つからなかった</li>
+          </ul>
+        </details>
+      </section>
+
+      <p>画面の文字を訳すだけなら、ブラウザの翻訳機能で足ります。家で動かす意味があるのは、契約書や社内の資料のように、外に出せない文章を訳すときです。</p>
+
+      <h2 id="sec-4">探す：自分の文書や写真を、意味で検索</h2>
+
+      <p>「埋め込みモデル」は、文章や写真を数字の並びに変えて、意味の近いものを探すためのモデルです。返事はしません。自分のメモを読ませて答えさせる仕組み（RAG）の、裏方にあたります。</p>
+
+      <figure class="bar-chart">
+        <figcaption class="chart-title">日本語の検索や分類の点数（JMTEB） <span class="chart-sub">集計の方法をそろえた値（8月）。高いほど良い</span><a class="ref" href="#src-4">[4]</a></figcaption>
+        <div role="img" aria-label="日本語の埋め込みモデルの点数、JMTEB。ruri-v3-310m 77.24、PLaMo-Embedding-1B 76.10、ruri-v3-30m 74.52、OpenAIのtext-embedding-3-large 74.05、multilingual-e5-large 70.90">
+          <div class="bar-row is-key"><span class="bar-label">ruri-v3-310m</span><span class="bar-track"><span class="bar" style="width:100%"></span></span><span class="bar-value">77.24</span></div>
+          <div class="bar-row"><span class="bar-label">PLaMo-Embedding-1B</span><span class="bar-track"><span class="bar" style="width:98.5%"></span></span><span class="bar-value">76.10</span></div>
+          <div class="bar-row"><span class="bar-label">ruri-v3-30m</span><span class="bar-track"><span class="bar" style="width:96.5%"></span></span><span class="bar-value">74.52</span></div>
+          <div class="bar-row"><span class="bar-label">OpenAIの有料版（large）</span><span class="bar-track"><span class="bar" style="width:95.9%"></span></span><span class="bar-value">74.05</span></div>
+          <div class="bar-row"><span class="bar-label">multilingual-e5-large</span><span class="bar-track"><span class="bar" style="width:91.8%"></span></span><span class="bar-value">70.90</span></div>
+        </div>
+      </figure>
+
+      <section class="item-card">
+        <h3>Ruri v3：名古屋大学の、日本語専用モデル</h3>
+        <p class="item-point">いちばん小さい30mは、ラズパイでも動く</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>Raspberry Pi 5で、1つの質問が35.1ミリ秒<a class="ref" href="#src-4">[4]</a></li>
+            <li>40問のうち87.5%で、正しい文書を選べた<a class="ref" href="#src-4">[4]</a></li>
+            <li>4サイズとも、仕事に使えるApache 2.0<a class="ref" href="#src-4">[4]</a></li>
+            <li>大きい310mは、同じ機械だと530.7ミリ秒かかる<a class="ref" href="#src-4">[4]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>EmbeddingGemma 2：写真も音声も、言葉で探せる</h3>
+        <p class="item-point">Googleが10月6日に公開した<a class="ref" href="#src-19">[19]</a></p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>Mac miniで写真200枚を試した人がいる<a class="ref" href="#src-19">[19]</a></li>
+            <li>「雪の中で遊ぶ犬」で、その写真が一番上に出た<a class="ref" href="#src-19">[19]</a></li>
+            <li>日本語の文章探しは、ふつうの単語検索に負けた<a class="ref" href="#src-19">[19]</a></li>
+            <li>両方の結果を合わせると、実用に近づいたという<a class="ref" href="#src-19">[19]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <p>つまり、文書はRuri、写真はEmbeddingGemma 2、と分けるのが今のところ無難です。自分の文書を読ませる手順は、<a href="local-llm-tools.html">③ツール</a>に書きました。</p>
+
+      <h2 id="sec-5">立体（3D）を作る</h2>
+
+      <p>写真1枚から、3Dプリンターやゲームで使える立体を作るモデルです。2026年の終わりに、細部の再現がぐっと良くなりました。</p>
+
+      <div class="table-wrap">
+        <table>
+          <caption>写真から立体を作る、おもなモデル</caption>
+          <thead><tr><th scope="col">名前</th><th scope="col">得意なこと</th><th scope="col">必要なGPU</th><th scope="col">使ってよい範囲</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">TRELLIS.2（Microsoft）<a class="ref" href="#src-10">[10]</a></th><td>色や質感まで一度に作る</td><td>24GB以上。公式の動作確認はLinuxだけ</td><td>MIT。描画の部品は別の条件<a class="ref" href="#src-20">[20]</a></td></tr>
+            <tr><th scope="row">Direct3D-V3<a class="ref" href="#src-11">[11]</a></th><td>粗い立体を、細かく彫り直す。色は付かない</td><td>16GBで7.7GBを使った例<a class="ref" href="#src-21">[21]</a></td><td>MIT。標準の手順は非商用のQwenを使う</td></tr>
+            <tr><th scope="row">Hunyuan3D 2.1（Tencent）<a class="ref" href="#src-22">[22]</a></th><td>形と色を別々に作れる。使う人が多い</td><td>形だけなら10GB<a class="ref" href="#src-20">[20]</a></td><td>EU、英国、韓国では不可</td></tr>
+            <tr><th scope="row">TripoSR<a class="ref" href="#src-20">[20]</a></th><td>速さと軽さ。形は簡単なものになる</td><td>6GBほど</td><td>MIT</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <section class="item-card">
+        <h3>いまの組み合わせは「粗く作って、彫り直す」</h3>
+        <p class="item-point">形はHunyuan3D、仕上げはDirect3D-V3</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>Direct3D-V3は、色や質感を作れない<a class="ref" href="#src-21">[21]</a></li>
+            <li>ComfyUIは、12月9日の0.48.0から標準で対応<a class="ref" href="#src-21">[21]</a></li>
+            <li>粗い立体を作るVecShapeも、同じ作者から出ている<a class="ref" href="#src-11">[11]</a></li>
+            <li>仕事に使うなら「--no-enhance」でQwenを通さない<a class="ref" href="#src-11">[11]</a></li>
+            <li>3Dプリントなら色はいらないので、形に集中できる</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>3Dプリントの前に、穴をふさぐ</h3>
+        <p class="item-point">できた立体に、小さな穴が残ることがある</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>TRELLIS.2の説明にも、穴があくことがあると書かれている<a class="ref" href="#src-10">[10]</a></li>
+            <li>穴をふさぐ道具が、一緒に配られている<a class="ref" href="#src-10">[10]</a></li>
+            <li>寸法の要る部品には向かない。飾りや人形向き</li>
+          </ul>
+        </details>
+      </section>
+
+      <h2 id="sec-6">先を読む：売り上げ、電力、来客</h2>
+
+      <p>数字の並びを渡すと、その続きを出すモデルがあります。昔は、自分のデータで学習させる必要がありました。いまは渡すだけで、そこそこの予測が返ってきます。</p>
+
+      <section class="item-card">
+        <h3>Chronos-3：言葉で事情を伝えられる</h3>
+        <p class="item-point">Amazonが12月に公開。いちばん小さい版は50MB</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>小さい版は、GPUのないパソコン向けに作られている<a class="ref" href="#src-12">[12]</a></li>
+            <li>「次の月曜は祝日」と伝えると、誤差が53%減った例<a class="ref" href="#src-23">[23]</a></li>
+            <li>上の例は、オーストリアの電力の使用量<a class="ref" href="#src-23">[23]</a></li>
+            <li>使うにはPythonが要る。アプリはまだ少ない</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>似た名前でも、仕事に使えないものがある</h3>
+        <p class="item-point">点数が高くても、非商用のものが多い</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>GoogleのTimesFM 3.0は、公開版が非商用のみ<a class="ref" href="#src-24">[24]</a></li>
+            <li>表のデータを扱うTabPFN 3.5も、仕事では使えない<a class="ref" href="#src-25">[25]</a></li>
+            <li>同じ用途なら、NVIDIAのKumo Tabularが条件はゆるい<a class="ref" href="#src-26">[26]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <div class="warning">
+        <p class="box-title">株の予測に使うのは、おすすめしません</p>
+        <p>Kronosという、株価のグラフ専用のモデルがあります。45を超える取引所のデータで学習していて、MITライセンスです<a class="ref" href="#src-27">[27]</a>。ただ、続きを「それらしく」描くことと、もうかることは別の話です。仕組みを知る教材としては面白い、というくらいに見ておくのがよいと思います。</p>
+      </div>
+
+      <h2 id="sec-7">パソコンの操作、図、そのほか</h2>
+
+      <section class="item-card">
+        <h3>Dexter-1：言われたとおりに、マウスを動かす</h3>
+        <p class="item-point">0.8Bの小さなモデル。12月10日公開</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>画面を動画として見て、クリックやドラッグをする<a class="ref" href="#src-28">[28]</a></li>
+            <li>考える役のAIと組む前提で作られている<a class="ref" href="#src-28">[28]</a></li>
+            <li>推奨はRTX 4090級のGPU。Macでも動くが失敗が増える<a class="ref" href="#src-28">[28]</a></li>
+            <li>買い物や送金の画面では使わない。間違えると戻せない</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>Unlimited-SVG：絵を、直せる図に描き直す</h3>
+        <p class="item-point">拡大してもぼやけない形（SVG）にする</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>百度が公開したMITのモデルで、6.7GB<a class="ref" href="#src-13">[13]</a></li>
+            <li>開発元の採点では、8つのAIの中で3番目<a class="ref" href="#src-13">[13]</a></li>
+            <li>ロゴや図表の下書きに向く。他人のロゴを写すのは別の話</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>医療のモデルは、診断の道具ではない</h3>
+        <p class="item-point">GoogleのMedGemma 2は、開発者向け</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>医療のソフトを作る人が、手を加えて使うためのもの<a class="ref" href="#src-29">[29]</a></li>
+            <li>評価に使われたのは、おもに英語<a class="ref" href="#src-29">[29]</a></li>
+            <li>自分の症状を聞く相手には向かない。受診を先に</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>小説やなりきりの会話は、個人作が主役</h3>
+        <p class="item-point">元のモデルの条件も、一緒に確かめる</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>たとえばTheDrummerのArtemis 31Bは、Gemma 4が元<a class="ref" href="#src-30">[30]</a></li>
+            <li>配布ページに、ライセンスの表示がないものもある<a class="ref" href="#src-30">[30]</a></li>
+            <li>制限を外したモデルは、<a href="local-llm-uncensored.html">⑦</a>に詳しく書いた</li>
+          </ul>
+        </details>
+      </section>
+
+      <p>プログラムを書くモデルは、文章のモデルと同じものが使えます。大きさごとのおすすめは、<a href="local-llm-models-2026.html">⑥モデル一覧</a>と<a href="local-llm-models-home-2026.html">⑨家のパソコンで選ぶモデル</a>をどうぞ。</p>
+
+      <h2 id="sec-8">自分の目的に合うモデルの探し方</h2>
+
+      <ol class="timeline">
+        <li><span class="timeline-day">1</span><p class="timeline-title">Hugging Faceで、仕事の種類から絞る</p><p class="timeline-note">Modelsの画面の左に「Tasks」があり、翻訳や画像から文字などで絞れます。並び順を「Trending」にすると、いま使われているものが上に来ます。</p></li>
+        <li><span class="timeline-day">2</span><p class="timeline-title">ライセンスを先に見る</p><p class="timeline-note">名前の下のタグに出ます。「other」とあれば本文を読みます。「nc」や「non-commercial」は、仕事に使えません。</p></li>
+        <li><span class="timeline-day">3</span><p class="timeline-title">ファイルの大きさを見る</p><p class="timeline-note">「Files」の合計が、だいたい必要なメモリの目安です。軽い版は「GGUF」や「INT8」で探します。</p></li>
+        <li><span class="timeline-day">4</span><p class="timeline-title">日本語で試した人を探す</p><p class="timeline-note">モデルの名前と「日本語」で検索します。開発元の点数だけで決めないためです。</p></li>
+        <li><span class="timeline-day">5</span><p class="timeline-title">手元のデータ10件で試す</p><p class="timeline-note">レシート10枚、文章10本で十分に差が見えます。間違いの数を数えて比べます。</p></li>
+      </ol>
+
+      <div class="note">
+        <p class="box-title">調べきれなかったこと</p>
+        <p>PLaMo 3 TranslateとHy-MT3を、同じ日本語の文章で比べた第三者の記録は見つかりませんでした。40の翻訳の仕組みを比べたという英語の記事はありましたが、ページを開けず、数字を確かめられなかったので載せていません。Dexter-1やUnlimited-SVGは公開から日が浅く、日本語の画面や図で試した記録がまだありません。</p>
+      </div>
+
+      <details class="sources-box" id="sources">
+        <summary>出典（30件）</summary>
+        <p class="sources-note">閲覧日はいずれも2026年12月22日</p>
+        <ol class="sources">
+          <li id="src-1"><a href="https://zenn.dev/chaki/articles/4545be3475fdb4" target="_blank" rel="noopener">日本のレシートを自宅PCでOCRする：15構成を実レシート11枚で比べた（2026年11月20日）</a>（chaki（Zenn））</li>
+          <li id="src-2"><a href="https://lab.ndl.go.jp/news/2025/2026-02-24/" target="_blank" rel="noopener">NDLOCR-Liteの公開について（2026年2月24日）</a>（国立国会図書館 NDLラボ）</li>
+          <li id="src-3"><a href="https://huggingface.co/pfnet/plamo-3-translate-0.8b-GGUF" target="_blank" rel="noopener">plamo-3-translate-0.8b-GGUF（モデルカード）</a>（pfnet（Hugging Face））</li>
+          <li id="src-4"><a href="https://zenn.dev/shogo_h/articles/japanese-embedding-benchmark-2026" target="_blank" rel="noopener">日本語の埋め込みモデルって結局どれが良いの？JMTEBのスコアと実測で比べてみた</a>（shogo_h（Zenn））</li>
+          <li id="src-5"><a href="https://huggingface.co/zai-org/GLM-OCR" target="_blank" rel="noopener">GLM-OCR（モデルカード）</a>（zai-org（Hugging Face））</li>
+          <li id="src-6"><a href="https://huggingface.co/kha-white/manga-ocr-base" target="_blank" rel="noopener">manga-ocr-base（モデルカード）</a>（kha-white（Hugging Face））</li>
+          <li id="src-7"><a href="https://huggingface.co/tencent/Hy-MT3-1.8B" target="_blank" rel="noopener">Hy-MT3-1.8B（モデルカード）</a>（tencent（Hugging Face））</li>
+          <li id="src-8"><a href="https://huggingface.co/cl-nagoya/ruri-v3-310m" target="_blank" rel="noopener">ruri-v3-310m（モデルカード）</a>（cl-nagoya（Hugging Face））</li>
+          <li id="src-9"><a href="https://huggingface.co/google/embeddinggemma-2" target="_blank" rel="noopener">embeddinggemma-2（モデルカード）</a>（google（Hugging Face））</li>
+          <li id="src-10"><a href="https://huggingface.co/microsoft/TRELLIS.2-4B" target="_blank" rel="noopener">TRELLIS.2-4B（モデルカード）</a>（microsoft（Hugging Face））</li>
+          <li id="src-11"><a href="https://huggingface.co/wushuang98/Direct3D-V3" target="_blank" rel="noopener">Direct3D-V3（モデルカード）</a>（wushuang98（Hugging Face））</li>
+          <li id="src-12"><a href="https://huggingface.co/amazon/chronos-3-base" target="_blank" rel="noopener">chronos-3-base（モデルカード）</a>（amazon（Hugging Face））</li>
+          <li id="src-13"><a href="https://huggingface.co/baidu/Unlimited-SVG" target="_blank" rel="noopener">Unlimited-SVG（モデルカード）</a>（baidu（Hugging Face））</li>
+          <li id="src-14"><a href="https://nyosegawa.com/posts/japanese-handwriting-ocr-comparison/" target="_blank" rel="noopener">日本語の手書きメモを書き起こせるOCRを探すために26モデルを片っ端から試した話</a>（逆瀬川ちゃんのブログ）</li>
+          <li id="src-15"><a href="https://zenn.dev/epicai_techblog/articles/a28272a83c24d0" target="_blank" rel="noopener">オンプレRAGの第一歩 日本語OCR 7モデルを実機で定量比較（2026年3月10日）</a>（EpicAI Tech Blog（Zenn））</li>
+          <li id="src-16"><a href="https://translate.preferredai.jp/news/20261105-2-plamo3-translate-open-weight/" target="_blank" rel="noopener">翻訳特化モデル「PLaMo 3 Translate」をオープンウェイトで公開しました（2026年11月5日）</a>（Preferred Networks）</li>
+          <li id="src-17"><a href="https://labmemo.com/plamo-3-translate-open-weights-2026-11/" target="_blank" rel="noopener">PLaMo 3 Translate重み公開 0.8B〜31B 10億円以下は商用可</a>（LabMemo）</li>
+          <li id="src-18"><a href="https://gihyo.jp/article/2026/11/plamo-3-translate-open-weights" target="_blank" rel="noopener">PFN、翻訳特化LLM「PLaMo 3 Translate」のモデル重みを公開</a>（gihyo.jp）</li>
+          <li id="src-19"><a href="https://note.com/masa_wunder/n/n8aae5035c0f8" target="_blank" rel="noopener">Google「EmbeddingGemma 2」が登場したので試してみた！（2026年10月7日）</a>（まさお（note））</li>
+          <li id="src-20"><a href="https://triposr.org/blog/hunyuan3d-vs-trellis" target="_blank" rel="noopener">Hunyuan3D 2.1 vs TRELLIS.2 vs TripoSR (2026)</a>（triposr.org）</li>
+          <li id="src-21"><a href="https://freakyjolly.com/direct3d-v3-comfyui/" target="_blank" rel="noopener">Direct3D-V3 in ComfyUI: Refine Rough 3D Meshes（2026年12月14日）</a>（FreakyJolly）</li>
+          <li id="src-22"><a href="https://huggingface.co/tencent/Hunyuan3D-2.1/blob/main/LICENSE" target="_blank" rel="noopener">Hunyuan3D-2.1 LICENSE</a>（tencent（Hugging Face））</li>
+          <li id="src-23"><a href="https://aws.amazon.com/jp/blogs/news/introducing-chronos-3/" target="_blank" rel="noopener">Chronos-3 の紹介：自然言語で予測をステアリングする（2026年12月8日）</a>（Amazon Web Services ブログ）</li>
+          <li id="src-24"><a href="https://huggingface.co/google/timesfm-3.0-pytorch" target="_blank" rel="noopener">timesfm-3.0-pytorch（モデルカード）</a>（google（Hugging Face））</li>
+          <li id="src-25"><a href="https://huggingface.co/Prior-Labs/tabpfn_3_5" target="_blank" rel="noopener">tabpfn_3_5（モデルカード）</a>（Prior-Labs（Hugging Face））</li>
+          <li id="src-26"><a href="https://huggingface.co/nvidia/Kumo-Tabular" target="_blank" rel="noopener">Kumo-Tabular（モデルカード）</a>（nvidia（Hugging Face））</li>
+          <li id="src-27"><a href="https://huggingface.co/NeoQuasar/Kronos-base" target="_blank" rel="noopener">Kronos-base（モデルカード）</a>（NeoQuasar（Hugging Face））</li>
+          <li id="src-28"><a href="https://huggingface.co/SteelmanLabs/Dexter-1-0.8B" target="_blank" rel="noopener">Dexter-1-0.8B（モデルカード）</a>（SteelmanLabs（Hugging Face））</li>
+          <li id="src-29"><a href="https://developers.google.com/health-ai-developer-foundations/medgemma/model-card" target="_blank" rel="noopener">MedGemma 2 model card</a>（Google for Developers）</li>
+          <li id="src-30"><a href="https://huggingface.co/TheDrummer/Artemis-31B-v1.2" target="_blank" rel="noopener">Artemis-31B-v1.2（モデルカード）</a>（TheDrummer（Hugging Face））</li>
+        </ol>
+      </details>
+
+      <details class="sources-box" id="photo-credits">
+        <summary>写真・画像の出典（1件）</summary>
+        <ol class="sources">
+          <li>緑色の部品を作っている3Dプリンター。縮小・トリミング<br>写真: Shixart1985／<a href="https://commons.wikimedia.org/wiki/File:3D_printer_working_on_green_model_parts.jpg" target="_blank" rel="noopener">Wikimedia Commons</a>（<a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener">CC BY 2.0</a>）</li>
+        </ol>
+      </details>
+
+      <nav class="series-nav" aria-label="ローカルLLMノート シリーズ">
+        <p class="series-nav-title">ローカルLLMノート（全13回）</p>
+        <ol>
+          <li><a href="local-llm-hajimekata.html">ローカルLLMの始め方（入門）</a></li>
+          <li><a href="local-llm-pc.html">パソコンの選び方：メモリ・VRAMの計算</a></li>
+          <li><a href="local-llm-tools.html">ツールの選び方と設定</a></li>
+          <li><a href="local-llm-strata.html">Strata：大きなMoEを家庭のGPUで</a></li>
+          <li><a href="local-llm-model-kihon.html">モデルの基本と保存・バックアップ</a></li>
+          <li><a href="local-llm-models-2026.html">モデル一覧（2026年12月）</a></li>
+          <li><a href="local-llm-uncensored.html">制限を外したモデル（Uncensored）</a></li>
+          <li><a href="local-llm-katsuyou.html">活用と安全</a></li>
+          <li><a href="local-llm-models-home-2026.html">家庭向けモデルの詳しい比較</a></li>
+          <li><a href="local-llm-image-2026.html">画像を作る・直すモデル</a></li>
+          <li><a href="local-llm-video-2026.html">動画を作るモデル</a></li>
+          <li><a href="local-llm-audio-2026.html">音声のモデル：文字起こし・読み上げ・音楽</a></li>
+          <li><span aria-current="page">そのほかの分野：OCR・翻訳・検索・3D</span></li>
+        </ol>
+      </nav>
+
+      <aside class="disclaimer">
+        <p>
+          調査日の時点の情報です。モデルの公開や点数、ライセンスの条件、ソフトの対応は、そのあと変わったり取り下げられたりすることがあります。
+        </p>
+      </aside>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <a class="footer-brand" href="../index.html"><svg class="logo-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" style="fill:var(--accent)"/><rect x="13" y="15" width="38" height="11" rx="3.5" style="fill:var(--accent-ink)"/><path d="M17 30h30v14.5A4.5 4.5 0 0 1 42.5 49h-21A4.5 4.5 0 0 1 17 44.5z" style="fill:var(--accent-ink)"/><rect x="26" y="35" width="12" height="4.5" rx="2.25" style="fill:var(--accent)"/></svg>雑学アーカイブ</a>
+      <p class="footer-tagline">調べたことを、書きためているノートです。</p>
+      <ul class="footer-nav">
+        <li><a href="../index.html">記事一覧</a></li>
+        <li><a href="../about.html">このサイトについて</a></li>
+        <li><a href="../privacy.html">プライバシーポリシー</a></li>
+        <li><a href="../feed.xml">RSS（新着記事）</a></li>
+        <li><a href="https://github.com/atsatshub/research-notes/issues" target="_blank" rel="noopener">お問い合わせ（GitHub）</a></li>
+      </ul>
+      <p>掲載情報は各記事の調査日時点のものです。正確性には注意していますが、内容を保証するものではありません。</p>
+      <p class="copyright">© 2026 雑学アーカイブ</p>
+    </div>
+  </footer>
+  <script src="../assets/article.js" defer></script>
+</body>
+</html>
