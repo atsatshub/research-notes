@@ -6,7 +6,31 @@
   <description>税や年金の手続き、買い物の値段、出かける先、仕事で使う言葉など、気になって調べたことを1本ずつ記事にしている個人のノートです。数字や決まりごとには出典を付けています。</description>
   <language>ja</language>
   <atom:link href="https://atsatshub.github.io/research-notes/feed.xml" rel="self" type="application/rss+xml"/>
-  <lastBuildDate>Sun, 20 Dec 2026 00:00:00 +0900</lastBuildDate>
+  <lastBuildDate>Tue, 22 Dec 2026 00:00:00 +0900</lastBuildDate>
+  <item>
+    <title>パソコンのコスパのよい買い方：新品・整備済み・中古を1年あたりの値段で比べる（2026年12月）</title>
+    <link>https://atsatshub.github.io/research-notes/articles/pc-kosupa-kaikata-2026.html</link>
+    <guid isPermaLink="true">https://atsatshub.github.io/research-notes/articles/pc-kosupa-kaikata-2026.html</guid>
+    <pubDate>Tue, 22 Dec 2026 00:00:00 +0900</pubDate>
+    <category>パソコン・ネット・AI</category>
+    <description>2026年12月の相場、1年あたりの値段、整備済みと中古の選び方、買う時期、使い道別の予算</description>
+  </item>
+  <item>
+    <title>出張で使える中国語：まず覚える12個と場面ごとの言い方、意味が違う漢字（2026年版）</title>
+    <link>https://atsatshub.github.io/research-notes/articles/shuccho-chugokugo.html</link>
+    <guid isPermaLink="true">https://atsatshub.github.io/research-notes/articles/shuccho-chugokugo.html</guid>
+    <pubDate>Tue, 22 Dec 2026 00:00:00 +0900</pubDate>
+    <category>資格・語学・学び直し</category>
+    <description>まず覚える12個、数字、タクシー・ホテル・食事、会議と宴会、工場の言葉、意味が違う漢字</description>
+  </item>
+  <item>
+    <title>プラントに関わる法律の地図：保安四法と環境・電気の法律を、対象・届け先・事故の通報先で整理（2026年12月）</title>
+    <link>https://atsatshub.github.io/research-notes/articles/plant-houritsu-chizu.html</link>
+    <guid isPermaLink="true">https://atsatshub.github.io/research-notes/articles/plant-houritsu-chizu.html</guid>
+    <pubDate>Tue, 22 Dec 2026 00:00:00 +0900</pubDate>
+    <category>プラント・工場設備</category>
+    <description>保安四法の対象と窓口、設備ごとの分かれ方、着工前に待つ日数、事故の通報先、最近の改正</description>
+  </item>
   <item>
     <title>ローカルLLMノート⑧ 活用と安全：要約・文書への質問・プログラムでの使い方、読ませた文に混ざる命令、モデルのファイルの危なさ、個人情報・著作権・電気代</title>
     <link>https://atsatshub.github.io/research-notes/articles/local-llm-katsuyou.html</link>
@@ -222,30 +246,6 @@
     <pubDate>Mon, 23 Nov 2026 00:00:00 +0900</pubDate>
     <category>おでかけ・旅行</category>
     <description>東京・神奈川を中心に埼玉・千葉・茨城・群馬も少し。キリン横浜工場（2026年10月から1,000円）・YEBISUの試飲つきツアー、森永・味の素・崎陽軒の無料の工場見学、乗り物の博物館、国会・迎賓館・日本銀行・お札の工場・皇居・最高裁の見学、予約の時期と年齢の条件</description>
-  </item>
-  <item>
-    <title>付き合ってから結婚するまでの流れ：顔合わせ・婚姻届・結婚後の手続きと、期間・お金の目安</title>
-    <link>https://atsatshub.github.io/research-notes/articles/kekkon-made-no-nagare.html</link>
-    <guid isPermaLink="true">https://atsatshub.github.io/research-notes/articles/kekkon-made-no-nagare.html</guid>
-    <pubDate>Mon, 23 Nov 2026 00:00:00 +0900</pubDate>
-    <category>年代・人生の節目</category>
-    <description>交際期間（国の調査で平均4.3年）と婚姻件数・平均初婚年齢、出会いから新生活までの流れの図、プロポーズ・両家の顔合わせ・結納の実施率、婚約の法律上の扱い、婚姻届の条件とチェックリスト、結婚後の手続きと期限、結婚式の費用と新婚世帯の補助・贈与の非課税、2024〜2026年の変更</description>
-  </item>
-  <item>
-    <title>仕事でのAIの使い方の例：メール・要約・議事録・Excelなど場面別の指示文、書き方の型、使う前の決まりと確かめ方（2026年版）</title>
-    <link>https://atsatshub.github.io/research-notes/articles/ai-shigoto-tsukaikata.html</link>
-    <guid isPermaLink="true">https://atsatshub.github.io/research-notes/articles/ai-shigoto-tsukaikata.html</guid>
-    <pubDate>Fri, 20 Nov 2026 00:00:00 +0900</pubDate>
-    <category>パソコン・ネット・AI</category>
-    <description>生成AIの仕事での利用状況（令和8年版情報通信白書）、メール・要約・議事録・Excel・アイデア出し・翻訳・校正など場面別の使い方と指示文の例、指示文の書き方の型、社内ルールと入れてはいけない情報、出力の確かめ方、Office・Google Workspaceに組み込まれたAI、2025〜2026年の変化</description>
-  </item>
-  <item>
-    <title>危険物取扱者乙4とは：できること、試験の中身と合格率、合格後の手続きと保安講習（2026年版）</title>
-    <link>https://atsatshub.github.io/research-notes/articles/kikenbutsu-otsu4.html</link>
-    <guid isPermaLink="true">https://atsatshub.github.io/research-notes/articles/kikenbutsu-otsu4.html</guid>
-    <pubDate>Thu, 19 Nov 2026 00:00:00 +0900</pubDate>
-    <category>資格・語学・学び直し</category>
-    <description>乙4で扱える第4類の危険物（ガソリン・灯油など）と指定数量、甲・乙・丙の違いと立会い・危険物保安監督者、試験の科目と合格基準・手数料・電子申請、乙4の合格率の推移（令和元〜7年度）、免状の申請と保安講習、事故の傾向、2025〜2026年の変更</description>
   </item>
 </channel>
 </rss>
