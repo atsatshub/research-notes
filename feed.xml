@@ -8,6 +8,38 @@
   <atom:link href="https://atsatshub.github.io/research-notes/feed.xml" rel="self" type="application/rss+xml"/>
   <lastBuildDate>Tue, 22 Dec 2026 00:00:00 +0900</lastBuildDate>
   <item>
+    <title>ローカルLLMノート⑬ そのほかの分野のモデル：文字の読み取り・翻訳・検索・3D・予測を、小さな専用モデルで</title>
+    <link>https://atsatshub.github.io/research-notes/articles/local-llm-other-2026.html</link>
+    <guid isPermaLink="true">https://atsatshub.github.io/research-notes/articles/local-llm-other-2026.html</guid>
+    <pubDate>Tue, 22 Dec 2026 00:00:00 +0900</pubDate>
+    <category>ローカルLLMノート</category>
+    <description>レシートのOCR、翻訳、自分の文書や写真を探す、写真から3D、売り上げの予測。仕事に使えるかも書いた</description>
+  </item>
+  <item>
+    <title>ローカルLLMノート⑫ 音声のモデル：文字起こし・読み上げ・声の変換・音楽を、日本語の実測で選ぶ</title>
+    <link>https://atsatshub.github.io/research-notes/articles/local-llm-audio-2026.html</link>
+    <guid isPermaLink="true">https://atsatshub.github.io/research-notes/articles/local-llm-audio-2026.html</guid>
+    <pubDate>Tue, 22 Dec 2026 00:00:00 +0900</pubDate>
+    <category>ローカルLLMノート</category>
+    <description>Haas-ja、VOICEVOX、Irodori-TTS、Beatrice、ACE Musicなどを、日本語で測った記録と、声の権利の指針から選ぶ</description>
+  </item>
+  <item>
+    <title>ローカルLLMノート⑪ 動画を作るモデル：MiniMax H3・LTX-2.5・Wan 2.2を、GPUごとの実測と日本語のセリフで選ぶ</title>
+    <link>https://atsatshub.github.io/research-notes/articles/local-llm-video-2026.html</link>
+    <guid isPermaLink="true">https://atsatshub.github.io/research-notes/articles/local-llm-video-2026.html</guid>
+    <pubDate>Tue, 22 Dec 2026 00:00:00 +0900</pubDate>
+    <category>ローカルLLMノート</category>
+    <description>8GBから24GBまでのGPUで何分かかるか。日本語のセリフを自然にする方法、個人作の高速化LoRA、使ってはいけない国</description>
+  </item>
+  <item>
+    <title>ローカルLLMノート⑩ 画像を作る・直すモデル：FLUX 3・Anima・Qwen-Image、個人作のモデルまで、必要なVRAMと絵を売れるかで選ぶ</title>
+    <link>https://atsatshub.github.io/research-notes/articles/local-llm-image-2026.html</link>
+    <guid isPermaLink="true">https://atsatshub.github.io/research-notes/articles/local-llm-image-2026.html</guid>
+    <pubDate>Tue, 22 Dec 2026 00:00:00 +0900</pubDate>
+    <category>ローカルLLMノート</category>
+    <description>FLUX 3 Image Klein、Anima、Qwen-Image、個人作のアニメ用モデルを、必要なVRAM、日本語の文字、絵を売ってよいかで選ぶ</description>
+  </item>
+  <item>
     <title>ローカルLLMノート⑨ 家庭向けモデルの詳しい比較：日本語の出来・速さ・必要なメモリ・弱点を、実測の記事から読む</title>
     <link>https://atsatshub.github.io/research-notes/articles/local-llm-models-home-2026.html</link>
     <guid isPermaLink="true">https://atsatshub.github.io/research-notes/articles/local-llm-models-home-2026.html</guid>
@@ -214,38 +246,6 @@
     <pubDate>Wed, 25 Nov 2026 00:00:00 +0900</pubDate>
     <category>資格・語学・学び直し</category>
     <description>研究と公式資料をもとに、AIを資格試験の勉強に使う流れを紹介。過去問を自分で解き、AIにはヒントを頼み、公式の解答で確かめ、暗記カードで間隔を空けて解き直す手順と指示文の例、本番の問題を漏らさない決まり、入力の設定と著作権</description>
-  </item>
-  <item>
-    <title>プラントの仕事に役立つ資格：法律で必要な資格の見分け方、試験・合格率・受験料と取る順番（2026年版）</title>
-    <link>https://atsatshub.github.io/research-notes/articles/plant-shikaku-2026.html</link>
-    <guid isPermaLink="true">https://atsatshub.github.io/research-notes/articles/plant-shikaku-2026.html</guid>
-    <pubDate>Wed, 25 Nov 2026 00:00:00 +0900</pubDate>
-    <category>資格・語学・学び直し</category>
-    <description>プラントで働く人向けに、法律で必要な資格と、あると評価される資格を分けて整理。ボイラー技士・高圧ガス・電験三種などの試験と合格率、技能講習の費用、施工管理技士の受検資格の見直し、溶接・非破壊試験・技術士、仕事別の取る順番の例</description>
-  </item>
-  <item>
-    <title>会社員の確定申告（令和8年分）：申告が要る人・得する人、書類、スマホとe-Taxでの出し方</title>
-    <link>https://atsatshub.github.io/research-notes/articles/kakutei-shinkoku-2026.html</link>
-    <guid isPermaLink="true">https://atsatshub.github.io/research-notes/articles/kakutei-shinkoku-2026.html</guid>
-    <pubDate>Wed, 25 Nov 2026 00:00:00 +0900</pubDate>
-    <category>お金・税金</category>
-    <description>会社員が令和8年分（2027年2月16日〜3月15日）の確定申告を自分で出すための手引き。申告が必要な人と得する人、令和8年分の改正、医療費・ふるさと納税・株・副業、マイナポータル連携、スマホでのe-Tax、還付と納付、間違えたとき</description>
-  </item>
-  <item>
-    <title>謎解きのコツと練習法：よく出る謎の型、覚えておきたい表、行き詰まったときの考え方（2026年版）</title>
-    <link>https://atsatshub.github.io/research-notes/articles/nazotoki-kotsu-2026.html</link>
-    <guid isPermaLink="true">https://atsatshub.github.io/research-notes/articles/nazotoki-kotsu-2026.html</guid>
-    <pubDate>Wed, 25 Nov 2026 00:00:00 +0900</pubDate>
-    <category>趣味・アウトドア</category>
-    <description>謎検の公式の出題予告と出版社の説明、ローマ字・十二支などの公的な表、ひらめきの心理学の研究から、謎解きのコツと練習法を紹介。よく出る謎の型と自作の例題4問、行き詰まったときの考え方、チームでの進め方、公式の練習教材と価格</description>
-  </item>
-  <item>
-    <title>ふるさと納税のおすすめ返礼品：人気の分類と、届く時期・保存・量で選ぶ（2026年版）</title>
-    <link>https://atsatshub.github.io/research-notes/articles/furusato-henreihin-2026.html</link>
-    <guid isPermaLink="true">https://atsatshub.github.io/research-notes/articles/furusato-henreihin-2026.html</guid>
-    <pubDate>Tue, 24 Nov 2026 00:00:00 +0900</pubDate>
-    <category>お金・税金</category>
-    <description>ポータル各社の2025年ランキングと民間調査から、よく選ばれる返礼品を紹介。米・肉・魚介・果物・日用品・宿泊・体験の代表17品の寄附額・量・届く時期・保存方法、今申し込むといつ届くか、返礼品のルールと一時所得、偽サイトの注意</description>
   </item>
 </channel>
 </rss>

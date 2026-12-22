@@ -1,0 +1,573 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#2f55c9">
+  <title>ローカルLLMノート⑫ 音声のモデル：文字起こし・読み上げ・声の変換・音楽を、日本語の実測で選ぶ｜雑学アーカイブ</title>
+  <meta name="description" content="日本語の文字起こし（Haas-ja、Whisper、Cohere）、読み上げ（VOICEVOX、Irodori-TTS）、声の変換（Beatrice、RVC）、音楽（ACE Music V1 Flash）を実測の記事から比べた。商用の条件と、声の権利の指針も（2026年12月）">
+  <link rel="canonical" href="https://atsatshub.github.io/research-notes/articles/local-llm-audio-2026.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="雑学アーカイブ">
+  <meta property="og:title" content="ローカルLLMノート⑫ 音声のモデル：文字起こし・読み上げ・声の変換・音楽を、日本語の実測で選ぶ">
+  <meta property="og:description" content="日本語の文字起こし（Haas-ja、Whisper、Cohere）、読み上げ（VOICEVOX、Irodori-TTS）、声の変換（Beatrice、RVC）、音楽（ACE Music V1 Flash）を実測の記事から比べた。商用の条件と、声の権利の指針も（2026年12月）">
+  <meta property="og:url" content="https://atsatshub.github.io/research-notes/articles/local-llm-audio-2026.html">
+  <meta property="og:image" content="https://atsatshub.github.io/research-notes/articles/images/local-llm-audio-2026/microphone.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" type="application/rss+xml" title="雑学アーカイブ 新着記事" href="../feed.xml">
+  <link rel="stylesheet" href="../assets/style.css">
+  <script src="../assets/site.js"></script>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../assets/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"ローカルLLMノート⑫ 音声のモデル：文字起こし・読み上げ・声の変換・音楽を、日本語の実測で選ぶ","description":"日本語の文字起こし（Haas-ja、Whisper、Cohere）、読み上げ（VOICEVOX、Irodori-TTS）、声の変換（Beatrice、RVC）、音楽（ACE Music V1 Flash）を実測の記事から比べた。商用の条件と、声の権利の指針も（2026年12月）","inLanguage":"ja","datePublished":"2026-12-22","dateModified":"2026-12-22","mainEntityOfPage":"https://atsatshub.github.io/research-notes/articles/local-llm-audio-2026.html","image":["https://atsatshub.github.io/research-notes/assets/ogp.png","https://atsatshub.github.io/research-notes/articles/images/local-llm-audio-2026/microphone.jpg"],"author":{"@type":"Organization","name":"雑学アーカイブ","url":"https://atsatshub.github.io/research-notes/about.html"},"publisher":{"@type":"Organization","name":"雑学アーカイブ","url":"https://atsatshub.github.io/research-notes/about.html","logo":{"@type":"ImageObject","url":"https://atsatshub.github.io/research-notes/assets/apple-touch-icon.png"}}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://atsatshub.github.io/research-notes/"},{"@type":"ListItem","position":2,"name":"ローカルLLMノート","item":"https://atsatshub.github.io/research-notes/?cat=%E3%83%AD%E3%83%BC%E3%82%AB%E3%83%ABLLM%E3%83%8E%E3%83%BC%E3%83%88"},{"@type":"ListItem","position":3,"name":"ローカルLLMノート⑫ 音声のモデル：文字起こし・読み上げ・声の変換・音楽を、日本語の実測で選ぶ"}]}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">本文へ移動</a>
+  <header class="site-header">
+    <div class="container">
+      <a class="site-title" href="../index.html"><svg class="logo-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" style="fill:var(--accent)"/><rect x="13" y="15" width="38" height="11" rx="3.5" style="fill:var(--accent-ink)"/><path d="M17 30h30v14.5A4.5 4.5 0 0 1 42.5 49h-21A4.5 4.5 0 0 1 17 44.5z" style="fill:var(--accent-ink)"/><rect x="26" y="35" width="12" height="4.5" rx="2.25" style="fill:var(--accent)"/></svg>雑学アーカイブ</a>
+      <nav class="site-nav" aria-label="サイト内"><a class="nav-link" href="../index.html">記事一覧</a><a class="nav-link" href="../about.html">このサイトについて</a></nav>
+    </div>
+  </header>
+
+  <main class="container" id="main">
+    <article>
+      <p class="breadcrumb"><a href="../index.html">トップ</a> › <a href="../index.html?cat=%E3%83%AD%E3%83%BC%E3%82%AB%E3%83%ABLLM%E3%83%8E%E3%83%BC%E3%83%88">ローカルLLMノート</a></p>
+
+      <h1>ローカルLLMノート⑫ 音声のモデル：文字起こし・読み上げ・声の変換・音楽を、日本語の実測で選ぶ</h1>
+
+      <ul class="article-meta">
+        <li>調査日: <time datetime="2026-12-22">2026年12月22日</time></li>
+        <li><span class="tag">ローカルLLMノート 12/13</span></li>
+      </ul>
+
+      <section class="summary" aria-label="要点まとめ">
+        <p class="summary-title">要点まとめ</p>
+        <ul>
+          <li>文字起こしは、日本語専用の<strong>Haas-ja-v1.5</strong>が有力<a class="ref" href="#src-1">[1]</a></li>
+          <li>読み間違いを避けるなら、VOICEVOXが堅い<a class="ref" href="#src-2">[2]</a></li>
+          <li>声や演技まで作るなら、個人作の<strong>Irodori-TTS</strong><a class="ref" href="#src-3">[3]</a></li>
+          <li>歌は<strong>ACE Music V1 Flash</strong>。8GBのGPUから<a class="ref" href="#src-4">[4]</a></li>
+          <li>似せた声を無断で使うと、権利侵害になりうる<a class="ref" href="#src-5">[5]</a></li>
+        </ul>
+      </section>
+
+      <nav class="toc" aria-label="この記事の目次">
+        <p class="toc-title">目次</p>
+        <ol>
+          <li><a href="#sec-1">先に結論：やりたいことで選ぶ</a></li>
+          <li><a href="#sec-2">文字起こし：日本語専用が追いついた</a></li>
+          <li><a href="#sec-3">読み上げ：正確さと、表現のどちらを取るか</a></li>
+          <li><a href="#sec-4">Irodori-TTS：個人が作った、日本語の本命</a></li>
+          <li><a href="#sec-5">声を変える、雑音を消す</a></li>
+          <li><a href="#sec-6">音楽：8GBのGPUで、歌入りの曲ができる</a></li>
+          <li><a href="#sec-7">AIと、声で話す</a></li>
+          <li><a href="#sec-8">声の権利：2026年8月に、国の考え方が出た</a></li>
+          <li><a href="#sources">出典</a></li>
+        </ol>
+      </nav>
+
+      <button type="button" class="expand-all" hidden>くわしくをすべて開く</button>
+
+      <p>会議の録音を文字にする。原稿を読み上げさせる。歌詞に曲を付ける。どれも、もう家のパソコンでできます。画像や動画よりずっと軽く、文字起こしならGPUがなくても始められます。</p>
+
+      <p>音声の分野は、日本語に限ると顔ぶれが大きく変わります。海外で評判のモデルが、日本語では漢字を読み違えたり、同じ言葉を繰り返したりするからです。ここでは、日本語で測った記録のあるものを中心に選びました。12月に出たばかりのものも入れています。</p>
+
+      <figure class="photo">
+        <img src="images/local-llm-audio-2026/microphone.jpg" width="1200" height="900" loading="lazy" alt="アームに取り付けた録音用のマイク。背景に青い光がぼけて写っている">
+        <figcaption>声をまねるモデルでは、お手本の録音の質が仕上がりを決める</figcaption>
+      </figure>
+
+      <h2 id="sec-1">先に結論：やりたいことで選ぶ</h2>
+
+      <div class="table-wrap">
+        <table>
+          <caption>やりたいことごとの、最初の1本（選び方は私の考え）</caption>
+          <thead><tr><th scope="col">やりたいこと</th><th scope="col">最初に試すもの</th><th scope="col">使ってよい範囲</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">録音を文字にする</th><td>Haas-ja-v1.5<a class="ref" href="#src-1">[1]</a></td><td>Apache 2.0</td></tr>
+            <tr><th scope="row">だれが話したかを分ける</th><td>Nemotron 3 Diarization<a class="ref" href="#src-6">[6]</a></td><td>OpenMDW 1.1</td></tr>
+            <tr><th scope="row">話した言葉を、その場で入力する</th><td>Handy（無料のアプリ）<a class="ref" href="#src-7">[7]</a></td><td>オープンソース</td></tr>
+            <tr><th scope="row">原稿を、間違えずに読ませる</th><td>VOICEVOX<a class="ref" href="#src-8">[8]</a></td><td>無料。商用も可、表記が必要</td></tr>
+            <tr><th scope="row">声の感じや演技を、言葉で指定する</th><td>Irodori-TTS-v5-Small<a class="ref" href="#src-3">[3]</a></td><td>MIT。なりすましは禁止</td></tr>
+            <tr><th scope="row">歌や曲を作る</th><td>ACE Music V1 Flash<a class="ref" href="#src-9">[9]</a></td><td>年50万ドルまで無料</td></tr>
+            <tr><th scope="row">効果音を作る</th><td>Stable Audio 3 small sfx<a class="ref" href="#src-10">[10]</a></td><td>独自の条件（申請が必要）</td></tr>
+            <tr><th scope="row">録音の雑音を消す</th><td>Inworld Voice Isolator<a class="ref" href="#src-11">[11]</a></td><td>Apache 2.0</td></tr>
+            <tr><th scope="row">自分の声を、その場で別の声に</th><td>Beatrice 2<a class="ref" href="#src-12">[12]</a></td><td>無料。声ごとの条件に従う</td></tr>
+            <tr><th scope="row">AIと、電話のように話す</th><td>Haru-4B<a class="ref" href="#src-13">[13]</a></td><td>Apache 2.0</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="sec-2">文字起こし：日本語専用が追いついた</h2>
+
+      <p>長いあいだ、家で文字起こしといえばOpenAIのWhisperでした。2026年は、日本の会社が作った日本語専用のモデルが続けて出て、選び方が変わっています。</p>
+
+      <section class="item-card">
+        <h3>Haas-ja-v1.5：公開モデルでいちばん正確</h3>
+        <p class="item-point">間違いは、100文字に約5文字</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>開発は日本のThird Intelligence。12月11日に公開された</li>
+            <li>36のモデルの比較で4位。有料のサービスも含めた順位<a class="ref" href="#src-1">[1]</a></li>
+            <li>ただし、測ったのは開発元。第三者の比較はまだ少ない</li>
+            <li>「えーと」を残す書き方と、省く書き方を選べる<a class="ref" href="#src-1">[1]</a></li>
+            <li>人名や専門用語を、読みと一緒に登録できる<a class="ref" href="#src-1">[1]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>ファイルは小さく、GPUがなくても動く</h3>
+        <p class="item-point">軽い版なら0.36GB</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>Windows、Mac、Androidなどで動く形で配られている<a class="ref" href="#src-1">[1]</a></li>
+            <li>GGUF版は、Q4で0.36GB、Q8で0.66GB<a class="ref" href="#src-14">[14]</a></li>
+            <li>話しながら文字にする使い方もできる。遅れは0.8秒ほど<a class="ref" href="#src-1">[1]</a></li>
+            <li>決まった1人の声だけを追う「フォーカス」もある<a class="ref" href="#src-1">[1]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>Whisperも、まだ現役</h3>
+        <p class="item-point">対応するアプリが多いのが強み</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>large-v3-turboは1.62GBで、MITライセンス<a class="ref" href="#src-15">[15]</a></li>
+            <li>同じ言葉を延々と繰り返す失敗が、今も起きる<a class="ref" href="#src-16">[16]</a></li>
+            <li>日本語用に調整した、Kotoba-Whisperもある<a class="ref" href="#src-17">[17]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <figure class="bar-chart">
+        <figcaption class="chart-title">読み上げた日本語を文字にしたときの間違い <span class="chart-sub">HEROZの測定（8月）。FLEURSの46文、%、短いほど正確</span><a class="ref" href="#src-16">[16]</a></figcaption>
+        <div role="img" aria-label="HEROZが8月に測った、FLEURSの46文での文字の間違い率。Cohere Transcribe 2.89%、Whisper large-v3-turbo 3.88%、Whisper large-v3 4.24%、Qwen3-ASR 1.7B 5.28%、Parakeet 日本語 5.56%、Kotoba-Whisper v2 5.88%">
+          <div class="bar-row is-key"><span class="bar-label">Cohere Transcribe</span><span class="bar-track"><span class="bar" style="width:49.1%"></span></span><span class="bar-value">2.89</span></div>
+          <div class="bar-row"><span class="bar-label">Whisper large-v3-turbo</span><span class="bar-track"><span class="bar" style="width:66%"></span></span><span class="bar-value">3.88</span></div>
+          <div class="bar-row"><span class="bar-label">Whisper large-v3</span><span class="bar-track"><span class="bar" style="width:72.1%"></span></span><span class="bar-value">4.24</span></div>
+          <div class="bar-row"><span class="bar-label">Qwen3-ASR 1.7B</span><span class="bar-track"><span class="bar" style="width:89.8%"></span></span><span class="bar-value">5.28</span></div>
+          <div class="bar-row"><span class="bar-label">Parakeet（日本語）</span><span class="bar-track"><span class="bar" style="width:94.6%"></span></span><span class="bar-value">5.56</span></div>
+          <div class="bar-row"><span class="bar-label">Kotoba-Whisper v2</span><span class="bar-track"><span class="bar" style="width:100%"></span></span><span class="bar-value">5.88</span></div>
+        </div>
+      </figure>
+
+      <p>ところが、お笑いやドラマの音声を使った別の測定では、順位がひっくり返りました。いちばん良かったのはQwen3-ASR 1.7Bで、Cohereは5番目です<a class="ref" href="#src-18">[18]</a>。きれいな朗読と、複数の人がかぶって話す場面では、得意なモデルが違います。どちらの比較にも、12月のHaas-ja-v1.5とCohere Transcribe 2は入っていません。</p>
+
+      <section class="item-card">
+        <h3>自分の録音で、2つを比べるのが早い</h3>
+        <p class="item-point">10分の録音があれば、差は見える</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>会議ならHaas-jaとQwen3-ASR、朗読ならCohereも候補</li>
+            <li>名前と数字の間違いだけを数えると、違いが出やすい</li>
+            <li>Cohere Transcribe 2は、言葉ごとの時刻も出せる<a class="ref" href="#src-19">[19]</a></li>
+            <li>だれが話したかは、別のモデルと組み合わせて付ける<a class="ref" href="#src-1">[1]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <h2 id="sec-3">読み上げ：正確さと、表現のどちらを取るか</h2>
+
+      <p>読み上げには、2つの流れがあります。決まった声で正確に読む昔ながらのアプリと、声そのものを作れる新しいモデルです。どちらが上というより、向く仕事が違います。</p>
+
+      <figure class="bar-chart">
+        <figcaption class="chart-title">最初の音が出るまでの時間（GPUあり） <span class="chart-sub">RTX 5070 Tiでの測定（10月）。秒、短いほど速い</span><a class="ref" href="#src-2">[2]</a></figcaption>
+        <div role="img" aria-label="最初の音が出るまでの時間。RTX 5070 Tiで、COEIROINK 0.11秒、VOICEVOX 0.24秒、AivisSpeech 0.32秒、Kokoro 0.36秒、Irodori-TTS 1.29秒、Qwen3-TTS 8.2秒">
+          <div class="bar-row"><span class="bar-label">COEIROINK</span><span class="bar-track"><span class="bar" style="width:1.3%"></span></span><span class="bar-value">0.11</span></div>
+          <div class="bar-row is-key"><span class="bar-label">VOICEVOX</span><span class="bar-track"><span class="bar" style="width:2.9%"></span></span><span class="bar-value">0.24</span></div>
+          <div class="bar-row"><span class="bar-label">AivisSpeech</span><span class="bar-track"><span class="bar" style="width:3.9%"></span></span><span class="bar-value">0.32</span></div>
+          <div class="bar-row"><span class="bar-label">Kokoro</span><span class="bar-track"><span class="bar" style="width:4.4%"></span></span><span class="bar-value">0.36</span></div>
+          <div class="bar-row"><span class="bar-label">Irodori-TTS</span><span class="bar-track"><span class="bar" style="width:15.7%"></span></span><span class="bar-value">1.29</span></div>
+          <div class="bar-row"><span class="bar-label">Qwen3-TTS</span><span class="bar-track"><span class="bar" style="width:100%"></span></span><span class="bar-value">8.2</span></div>
+        </div>
+      </figure>
+
+      <div class="table-wrap">
+        <table>
+          <caption>読み間違いのくせ（同じ6つの文を読ませた結果）<a class="ref" href="#src-2">[2]</a></caption>
+          <thead><tr><th scope="col">名前</th><th scope="col">外し方</th><th scope="col">声を作れるか</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">VOICEVOX</th><td>外さなかった</td><td>できない</td></tr>
+            <tr><th scope="row">AivisSpeech</th><td>「十時」を「ととき」。「10時」なら正しい</td><td>できない</td></tr>
+            <tr><th scope="row">COEIROINK</th><td>「生の魚」を「せいのさかな」</td><td>できない</td></tr>
+            <tr><th scope="row">Kokoro</th><td>英字が読めず、音が崩れる</td><td>できない</td></tr>
+            <tr><th scope="row">Irodori-TTS</th><td>「今月」を「こんげ」と読むことがある</td><td>言葉で作れる</td></tr>
+            <tr><th scope="row">Qwen3-TTS</th><td>目立つ間違いなし。ただ確認の方法がない</td><td>お手本をまねる</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>このIrodori-TTSは、12月に出たv5より前の版です。GPUがないと、下の2つは1文に20〜30秒かかりました<a class="ref" href="#src-2">[2]</a>。GPUのないパソコンなら、VOICEVOXかCOEIROINK、AivisSpeechから選ぶことになります。</p>
+
+      <section class="item-card">
+        <h3>VOICEVOX：動画のナレーションの定番</h3>
+        <p class="item-point">無料で商用も可。使ったことの表記が必要</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>声ごとに、別の利用条件がある<a class="ref" href="#src-8">[8]</a></li>
+            <li>会社の宣伝に使うなら、キャラクターの条件も読む</li>
+            <li>Mac版もある。ただし、CPUで動く版だけ<a class="ref" href="#src-2">[2]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>AivisSpeech：感情のある声を、追加で入れられる</h3>
+        <p class="item-point">声の多くは、共通のライセンスで配られている</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>「ACML」なら、生成も改変も自由<a class="ref" href="#src-20">[20]</a></li>
+            <li>本人や公式と誤解させる使い方は禁止<a class="ref" href="#src-20">[20]</a></li>
+            <li>批判や攻撃を目的にした使い方も禁止<a class="ref" href="#src-20">[20]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <h2 id="sec-4">Irodori-TTS：個人が作った、日本語の本命</h2>
+
+      <p>Aratakoさんが1人で公開しているモデルです。12月7日に出たv5-Smallは約12億パラメータで、重さは4.75GB。前の世代の、3倍近く大きいモデルを、漢字の読みでも声のまねでも上回りました<a class="ref" href="#src-21">[21]</a>。ライセンスはMITです。</p>
+
+      <section class="item-card">
+        <h3>声、話し方、その場の演技を別々に指定できる</h3>
+        <p class="item-point">「低めの落ち着いた男性」のように文章で頼む</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>声の説明と、話し方の説明が分かれた<a class="ref" href="#src-3">[3]</a></li>
+            <li>[soft inhale]のような印で、息や笑いを入れられる<a class="ref" href="#src-3">[3]</a></li>
+            <li>印は英語で書く。印がないと、平坦に読みやすい<a class="ref" href="#src-3">[3]</a></li>
+            <li>1回で60秒まで。録音の続きを読ませることもできる<a class="ref" href="#src-3">[3]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>常用漢字の読みは95%。人名はまだ間違える</h3>
+        <p class="item-point">読みが怪しい言葉は、ひらがなで渡す</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>常用漢字のテストで<strong>95.09%</strong>。前のLargeは92.80%<a class="ref" href="#src-21">[21]</a></li>
+            <li>珍しい名前、専門用語は外すことがあると作者も書く<a class="ref" href="#src-3">[3]</a></li>
+            <li>1文字だけイントネーションを直す機能はない<a class="ref" href="#src-21">[21]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>声をまねるなら、お手本は30秒以上</h3>
+        <p class="item-point">短い1本だけだと、似方がかなり落ちる</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>雑音の少ない録音を、30秒以上用意する<a class="ref" href="#src-3">[3]</a></li>
+            <li>お手本の話し方と、録音の環境も一緒にうつる<a class="ref" href="#src-3">[3]</a></li>
+            <li>怒った声が出ないときは、お手本を変えると直った例<a class="ref" href="#src-22">[22]</a></li>
+            <li>言葉だけで作った声は、毎回少し別の人になる<a class="ref" href="#src-2">[2]</a></li>
+            <li>気に入った1本を保存して、それをお手本にする</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>4回の計算で済む、速い版もある</h3>
+        <p class="item-point">DeNAが公開。正確さは元とほぼ同じ</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>元の40回を4回に減らした<a class="ref" href="#src-23">[23]</a></li>
+            <li>漢字の間違いは、元が4.53%、4回版が4.57%<a class="ref" href="#src-23">[23]</a></li>
+            <li>2回版もあるが、間違いが少し増える<a class="ref" href="#src-23">[23]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <div class="note">
+        <p class="box-title">ほかの候補</p>
+        <ul>
+          <li>英語も混ぜるなら、Qwen3-TTS（Apache 2.0）が10の言語に対応しています<a class="ref" href="#src-22">[22]</a>。ただ、「二〇二四年」を「にせんにいよねん」と読んだ例がありました<a class="ref" href="#src-22">[22]</a>。</li>
+          <li>芝居の掛け合いなら、Fish AudioのDrama 3が1つの文章で16人まで話し分けます<a class="ref" href="#src-24">[24]</a>。研究用のライセンスで、重さも41.5GBあります<a class="ref" href="#src-24">[24]</a>。</li>
+        </ul>
+      </div>
+
+      <h2 id="sec-5">声を変える、雑音を消す</h2>
+
+      <section class="item-card">
+        <h3>Beatrice 2：GPUなしで、遅れがほとんどない</h3>
+        <p class="item-point">個人が作った、無料の声変換ソフト</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>CPUだけで動き、遅れは<strong>約0.05秒</strong>という<a class="ref" href="#src-12">[12]</a></li>
+            <li>別の人の実測でも、設定が合えば50.7ミリ秒<a class="ref" href="#src-25">[25]</a></li>
+            <li>配信や通話で使うなら、まずこれを試す</li>
+            <li>Windows向け。Mac版は、動作の確認が十分ではない<a class="ref" href="#src-12">[12]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <figure class="bar-chart">
+        <figcaption class="chart-title">自分の声が、変わって聞こえるまで <span class="chart-sub">個人の実測。機器の遅れも含む。ミリ秒、短いほど速い</span><a class="ref" href="#src-25">[25]</a></figcaption>
+        <div role="img" aria-label="声が変わって聞こえるまでの遅れ。Beatrice 2のVST 50.7ミリ秒、Beatriceの専用アプリ 138.7ミリ秒、RVCの0.25秒の設定 817.5ミリ秒、RVCの0.5秒の設定 1609ミリ秒">
+          <div class="bar-row is-key"><span class="bar-label">Beatrice 2（VST）</span><span class="bar-track"><span class="bar" style="width:3.2%"></span></span><span class="bar-value">50.7</span></div>
+          <div class="bar-row"><span class="bar-label">Beatrice（専用アプリ）</span><span class="bar-track"><span class="bar" style="width:8.6%"></span></span><span class="bar-value">138.7</span></div>
+          <div class="bar-row"><span class="bar-label">RVC（0.25秒の設定）</span><span class="bar-track"><span class="bar" style="width:50.8%"></span></span><span class="bar-value">817.5</span></div>
+          <div class="bar-row"><span class="bar-label">RVC（0.5秒の設定）</span><span class="bar-track"><span class="bar" style="width:100%"></span></span><span class="bar-value">1609</span></div>
+        </div>
+      </figure>
+
+      <section class="item-card">
+        <h3>RVC：録音したものを変えるなら、まだ定番</h3>
+        <p class="item-point">その場の会話には、遅れが大きい</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>自分で用意した声を学習させられる。MITライセンス<a class="ref" href="#src-26">[26]</a></li>
+            <li>今年の7月にも、新しいWindows用の一式が出ている<a class="ref" href="#src-26">[26]</a></li>
+            <li>出回っている声には、本人の許しがないものが多い</li>
+            <li>使うのは、自分の声か、許しを得た声だけにする</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>録音の掃除は、専用の小さなモデルで</h3>
+        <p class="item-point">ファイルは合わせて0.5GB</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>Voice Isolatorは、人の声だけを残して雑音を消す<a class="ref" href="#src-11">[11]</a></li>
+            <li>録音用と、通話中に使う用の2つがある<a class="ref" href="#src-11">[11]</a></li>
+            <li>個人作のOvertoneは、MP3で失われた高い音を補う<a class="ref" href="#src-27">[27]</a></li>
+            <li>Overtoneはまだ試作で、変な音が残ることもある<a class="ref" href="#src-27">[27]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <h2 id="sec-6">音楽：8GBのGPUで、歌入りの曲ができる</h2>
+
+      <p>12月11日に公開されたACE Music V1 Flashで、家で作れる曲の質が一段上がりました。歌詞と曲の説明を書くと、最長10分、48kHzのステレオで返ってきます<a class="ref" href="#src-4">[4]</a>。30の言語で歌えて、日本語も入っています。</p>
+
+      <section class="item-card">
+        <h3>4分の曲が、1分40秒でできる</h3>
+        <p class="item-point">RTX 4070（12GB）で試した人の記録</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>6曲で約1分6秒〜1分40秒。VRAMは<strong>9.1GB以内</strong><a class="ref" href="#src-28">[28]</a></li>
+            <li>ComfyUI用のファイルは約6.4GB<a class="ref" href="#src-28">[28]</a></li>
+            <li>曲の説明は英語で、歌詞は日本語で書いている<a class="ref" href="#src-28">[28]</a></li>
+            <li>楽譜を書き出して、直してから作り直せる<a class="ref" href="#src-4">[4]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>日本語の発音は良い。静かな高い声は苦手</h3>
+        <p class="item-point">「サーッ」という音が残ることがある</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>発音は公開モデルの中で一番という感想<a class="ref" href="#src-29">[29]</a></li>
+            <li>声の高い、静かな歌では雑音が出やすい<a class="ref" href="#src-29">[29]</a></li>
+            <li>開発元の採点でも、有料のMureka V9には少し届かない<a class="ref" href="#src-4">[4]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>売り上げが年50万ドルまでは、仕事にも使える</h3>
+        <p class="item-point">約8,000万円。会社全体の売り上げで数える</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>作った曲を、収益のある動画に使ってもよい<a class="ref" href="#src-29">[29]</a></li>
+            <li>超えたら、30日以内に知らせる必要がある<a class="ref" href="#src-4">[4]</a></li>
+            <li>他の人に曲を作らせるサービスは、額に関係なく契約が要る<a class="ref" href="#src-4">[4]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <div class="table-wrap">
+        <table>
+          <caption>ほかの音楽、効果音のモデル</caption>
+          <thead><tr><th scope="col">名前</th><th scope="col">向いていること</th><th scope="col">使ってよい範囲</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">ACE-Step 1.5<a class="ref" href="#src-30">[30]</a></th><td>前の世代。条件がゆるく、部品が多い</td><td>MIT</td></tr>
+            <tr><th scope="row">YuE2-RS-FTW（goldhub。個人）<a class="ref" href="#src-31">[31]</a></th><td>YuE2を歌向けに調整したもの</td><td>非商用のみ</td></tr>
+            <tr><th scope="row">MiniMax Music 3<a class="ref" href="#src-32">[32]</a></th><td>大きなモデル。約57GB</td><td>商用は、名前の表示が要る</td></tr>
+            <tr><th scope="row">Magenta RealTime 3（Google）<a class="ref" href="#src-33">[33]</a></th><td>演奏しながら、その場で音を変える</td><td>CC BY 4.0</td></tr>
+            <tr><th scope="row">Stable Audio 3 small sfx<a class="ref" href="#src-10">[10]</a></th><td>効果音専用の小さい版</td><td>独自の条件</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="sec-7">AIと、声で話す</h2>
+
+      <section class="item-card">
+        <h3>Haru-4B：相づちを打ちながら話せる</h3>
+        <p class="item-point">聞くのと話すのを、同時にする</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>日本語を含む9つの言語。約12GBのVRAMが目安<a class="ref" href="#src-13">[13]</a></li>
+            <li>キャラクターの説明と、声のお手本を渡して使う<a class="ref" href="#src-13">[13]</a></li>
+            <li>Mac用のアプリもある<a class="ref" href="#src-13">[13]</a></li>
+            <li>正しい情報を答えるのは苦手だと、開発元も書いている<a class="ref" href="#src-13">[13]</a></li>
+            <li>有線のイヤホンがよい。無線だと0.1秒以上遅れる<a class="ref" href="#src-13">[13]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>正しい答えがほしいなら、3つをつなぐ</h3>
+        <p class="item-point">文字起こし→文章のAI→読み上げ</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>返事は遅くなるが、好きな文章のモデルを使える</li>
+            <li>たとえばHaas-ja、いつものモデル、VOICEVOXの組み合わせ</li>
+            <li>文章のモデルは、<a href="local-llm-models-home-2026.html">⑨家のパソコンで選ぶモデル</a>から</li>
+          </ul>
+        </details>
+      </section>
+
+      <h2 id="sec-8">声の権利：2026年8月に、国の考え方が出た</h2>
+
+      <p>法務省は8月7日、声優などの「声」も法的に守られるという指針を公表しました<a class="ref" href="#src-5">[5]</a>。声は、名前や顔と同じく、その人の人格の象徴だという考え方です。</p>
+
+      <section class="item-card">
+        <h3>お金を取らなくても、問題になりうる</h3>
+        <p class="item-point">似せた声で、再生数を集めることも含む</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>声優の声に似せた歌の動画で収益を得るのは、侵害の例<a class="ref" href="#src-5">[5]</a></li>
+            <li>収益がなくても、相手に不利益を与えれば可能性がある<a class="ref" href="#src-5">[5]</a></li>
+            <li>似せた声でわいせつな文を読ませるのも、対象になる<a class="ref" href="#src-5">[5]</a></li>
+            <li>「あの声が作れる」と売るサービス側の責任にも触れた<a class="ref" href="#src-5">[5]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>家族の声でも、先に聞く</h3>
+        <p class="item-point">まねしてよいのは、許しを得た声だけ</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>Irodori-TTSも、同意のない声のまねを禁じている<a class="ref" href="#src-3">[3]</a></li>
+            <li>作った声には、聞こえない「透かし」が入る<a class="ref" href="#src-3">[3]</a></li>
+            <li>声だけの電話は、もう本人の証拠にならない</li>
+            <li>家族の間で、合言葉を決めておくのも手</li>
+          </ul>
+        </details>
+      </section>
+
+      <div class="note">
+        <p class="box-title">調べきれなかったこと</p>
+        <p>Haas-ja-v1.5とCohere Transcribe 2を、同じ日本語の会議で比べた第三者の記録は、見つかりませんでした。Irodori-TTS v5とVOICEVOXの読み間違いを直接比べたものも同じです。どちらも12月に出たばかりなので、数か月たてば出てくると思います。法務省の指針は、産経新聞の記事（ITmedia掲載）で読みました。法務省のページは、調べた環境からは開けませんでした。</p>
+      </div>
+
+      <details class="sources-box" id="sources">
+        <summary>出典（33件）</summary>
+        <p class="sources-note">閲覧日はいずれも2026年12月22日</p>
+        <ol class="sources">
+          <li id="src-1"><a href="https://huggingface.co/third-intelligence/Haas-ja-v1.5" target="_blank" rel="noopener">Haas-ja-v1.5（モデルカード）</a>（third-intelligence（Hugging Face））</li>
+          <li id="src-2"><a href="https://note.com/teketeke_14293/n/nc5e0d47aa7f9" target="_blank" rel="noopener">日本語TTS 6つ比較 VOICEVOX・COEIROINK・Irodori-TTS など（2026年10月21日）</a>（sumikaapp（note））</li>
+          <li id="src-3"><a href="https://huggingface.co/Aratako/Irodori-TTS-v5-Small" target="_blank" rel="noopener">Irodori-TTS-v5-Small（モデルカード）</a>（Aratako（Hugging Face））</li>
+          <li id="src-4"><a href="https://pc.watch.impress.co.jp/docs/news/2164501.html" target="_blank" rel="noopener">歌入り10分の曲をVRAM 8GBで作れる、ACE Music V1 Flash公開</a>（PC Watch）</li>
+          <li id="src-5"><a href="https://www.itmedia.co.jp/news/article/2608/07/2000000454/" target="_blank" rel="noopener">「声」の権利明記　生成AIで無断利用、法務省が民事責任の解釈指針を公表（2026年8月7日）</a>（ITmedia NEWS（産経新聞））</li>
+          <li id="src-6"><a href="https://huggingface.co/nvidia/Nemotron-3-Diarization" target="_blank" rel="noopener">Nemotron-3-Diarization（モデルカード）</a>（nvidia（Hugging Face））</li>
+          <li id="src-7"><a href="https://handy.computer/" target="_blank" rel="noopener">Handy</a>（Handy）</li>
+          <li id="src-8"><a href="https://voicevox.hiroshiba.jp/term/" target="_blank" rel="noopener">VOICEVOX ソフトウェア利用規約</a>（VOICEVOX）</li>
+          <li id="src-9"><a href="https://huggingface.co/ACE-Music/ACE-Music-V1-Flash" target="_blank" rel="noopener">ACE-Music-V1-Flash（モデルカード）</a>（ACE-Music（Hugging Face））</li>
+          <li id="src-10"><a href="https://huggingface.co/stabilityai/stable-audio-3-small-sfx" target="_blank" rel="noopener">stable-audio-3-small-sfx（モデルカード）</a>（stabilityai（Hugging Face））</li>
+          <li id="src-11"><a href="https://huggingface.co/inworld/voice-isolator" target="_blank" rel="noopener">voice-isolator（モデルカード）</a>（inworld（Hugging Face））</li>
+          <li id="src-12"><a href="https://prj-beatrice.com/" target="_blank" rel="noopener">Beatrice</a>（Project Beatrice）</li>
+          <li id="src-13"><a href="https://huggingface.co/higurashi-ai/Haru-4B" target="_blank" rel="noopener">Haru-4B（モデルカード）</a>（higurashi-ai（Hugging Face））</li>
+          <li id="src-14"><a href="https://huggingface.co/third-intelligence/Haas-ja-v1.5-GGUF" target="_blank" rel="noopener">Haas-ja-v1.5-GGUF（配布ファイル）</a>（third-intelligence（Hugging Face））</li>
+          <li id="src-15"><a href="https://huggingface.co/openai/whisper-large-v3-turbo" target="_blank" rel="noopener">whisper-large-v3-turbo（モデルカード）</a>（openai（Hugging Face））</li>
+          <li id="src-16"><a href="https://techblog.heroz.jp/entry/2026/08/18/120000" target="_blank" rel="noopener">日本語ASRモデル11種を比較（2026年8月18日）</a>（HEROZ Tech Blog）</li>
+          <li id="src-17"><a href="https://huggingface.co/kotoba-tech/kotoba-whisper-v2.2" target="_blank" rel="noopener">kotoba-whisper-v2.2（モデルカード）</a>（kotoba-tech（Hugging Face））</li>
+          <li id="src-18"><a href="https://neosophie.com/ja/blog/20260226-japanese-asr-benchmark" target="_blank" rel="noopener">日本語音声認識（ASR / STT）モデル比較（2026年4月30日更新）</a>（Neosophie）</li>
+          <li id="src-19"><a href="https://huggingface.co/CohereLabs/cohere-transcribe-2.0" target="_blank" rel="noopener">cohere-transcribe-2.0（モデルカード）</a>（CohereLabs（Hugging Face））</li>
+          <li id="src-20"><a href="https://github.com/Aivis-Project/ACML/blob/master/ACML-1.0.md" target="_blank" rel="noopener">Aivis Common Model License (ACML) 1.0</a>（Aivis Project（GitHub））</li>
+          <li id="src-21"><a href="https://note.com/thegadget/n/n2732ab713cd2" target="_blank" rel="noopener">日本語ローカル音声AI、Irodori-TTS-v5-Smallが普通に強い（2026年12月9日）</a>（theGadget（note））</li>
+          <li id="src-22"><a href="https://geekoyaji.com/tech/qwen3-tts-vs-irodori-tts-japanese-comparison/" target="_blank" rel="noopener">Qwen3-TTSからIrodori-TTSに乗り換えたら、感情表現の正体は「参照音声」だった</a>（Geekなオヤジブログ）</li>
+          <li id="src-23"><a href="https://huggingface.co/dena-ai/Irodori-TTS-v5-Small-PDD-4step" target="_blank" rel="noopener">Irodori-TTS-v5-Small-PDD-4step（モデルカード）</a>（dena-ai（Hugging Face））</li>
+          <li id="src-24"><a href="https://huggingface.co/fishaudio/drama-3" target="_blank" rel="noopener">drama-3（モデルカード）</a>（fishaudio（Hugging Face））</li>
+          <li id="src-25"><a href="https://zenn.dev/gokrack/articles/621a2872fd9ccd" target="_blank" rel="noopener">色々なボイチェンの遅延を実測した話</a>（gokrack（Zenn））</li>
+          <li id="src-26"><a href="https://huggingface.co/lj1995/VoiceConversionWebUI" target="_blank" rel="noopener">VoiceConversionWebUI（配布ファイル）</a>（lj1995（Hugging Face））</li>
+          <li id="src-27"><a href="https://huggingface.co/mrfakename/overtone" target="_blank" rel="noopener">overtone（モデルカード）</a>（mrfakename（Hugging Face））</li>
+          <li id="src-28"><a href="https://note.com/sepiablue/n/ne16dbe8f5ea5" target="_blank" rel="noopener">【ACE-Music-V1-Flash】4分フル尺の歌入り楽曲を1分40秒で生成してみた（RTX4070 12GB）</a>（かみもと（note））</li>
+          <li id="src-29"><a href="https://note.com/comfylab/n/n4342b34dd823" target="_blank" rel="noopener">ACE Music V1 Flashで曲を作る！デスクトップアプリとComfyUIでの導入まで</a>（快適AI実験室（note））</li>
+          <li id="src-30"><a href="https://huggingface.co/ACE-Music/Ace-Step1.5" target="_blank" rel="noopener">Ace-Step1.5（モデルカード）</a>（ACE-Music（Hugging Face））</li>
+          <li id="src-31"><a href="https://huggingface.co/goldhub/YuE2-RS-FTW-4.6B" target="_blank" rel="noopener">YuE2-RS-FTW-4.6B（モデルカード）</a>（goldhub（Hugging Face））</li>
+          <li id="src-32"><a href="https://huggingface.co/MiniMaxAI/MiniMax-Music3" target="_blank" rel="noopener">MiniMax-Music3（モデルカード）</a>（MiniMaxAI（Hugging Face））</li>
+          <li id="src-33"><a href="https://huggingface.co/google/magenta-realtime-3" target="_blank" rel="noopener">magenta-realtime-3（モデルカード）</a>（google（Hugging Face））</li>
+        </ol>
+      </details>
+
+      <details class="sources-box" id="photo-credits">
+        <summary>写真・画像の出典（1件）</summary>
+        <ol class="sources">
+          <li>録音用のマイク。縮小・トリミング<br>写真: Ben Koorengevel／<a href="https://commons.wikimedia.org/wiki/File:Ben_Koorengevel_2017-03-17_(Unsplash).jpg" target="_blank" rel="noopener">Wikimedia Commons</a>（<a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0</a>）</li>
+        </ol>
+      </details>
+
+      <nav class="series-nav" aria-label="ローカルLLMノート シリーズ">
+        <p class="series-nav-title">ローカルLLMノート（全13回）</p>
+        <ol>
+          <li><a href="local-llm-hajimekata.html">ローカルLLMの始め方（入門）</a></li>
+          <li><a href="local-llm-pc.html">パソコンの選び方：メモリ・VRAMの計算</a></li>
+          <li><a href="local-llm-tools.html">ツールの選び方と設定</a></li>
+          <li><a href="local-llm-strata.html">Strata：大きなMoEを家庭のGPUで</a></li>
+          <li><a href="local-llm-model-kihon.html">モデルの基本と保存・バックアップ</a></li>
+          <li><a href="local-llm-models-2026.html">モデル一覧（2026年12月）</a></li>
+          <li><a href="local-llm-uncensored.html">制限を外したモデル（Uncensored）</a></li>
+          <li><a href="local-llm-katsuyou.html">活用と安全</a></li>
+          <li><a href="local-llm-models-home-2026.html">家庭向けモデルの詳しい比較</a></li>
+          <li><a href="local-llm-image-2026.html">画像を作る・直すモデル</a></li>
+          <li><a href="local-llm-video-2026.html">動画を作るモデル</a></li>
+          <li><span aria-current="page">音声のモデル：文字起こし・読み上げ・音楽</span></li>
+          <li><a href="local-llm-other-2026.html">そのほかの分野：OCR・翻訳・検索・3D</a></li>
+        </ol>
+      </nav>
+
+      <aside class="disclaimer">
+        <p>
+          調査日の時点の情報です。モデルの公開や点数、ライセンスの条件、ソフトの対応は、そのあと変わったり取り下げられたりすることがあります。
+        </p>
+      </aside>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <a class="footer-brand" href="../index.html"><svg class="logo-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" style="fill:var(--accent)"/><rect x="13" y="15" width="38" height="11" rx="3.5" style="fill:var(--accent-ink)"/><path d="M17 30h30v14.5A4.5 4.5 0 0 1 42.5 49h-21A4.5 4.5 0 0 1 17 44.5z" style="fill:var(--accent-ink)"/><rect x="26" y="35" width="12" height="4.5" rx="2.25" style="fill:var(--accent)"/></svg>雑学アーカイブ</a>
+      <p class="footer-tagline">調べたことを、書きためているノートです。</p>
+      <ul class="footer-nav">
+        <li><a href="../index.html">記事一覧</a></li>
+        <li><a href="../about.html">このサイトについて</a></li>
+        <li><a href="../privacy.html">プライバシーポリシー</a></li>
+        <li><a href="../feed.xml">RSS（新着記事）</a></li>
+        <li><a href="https://github.com/atsatshub/research-notes/issues" target="_blank" rel="noopener">お問い合わせ（GitHub）</a></li>
+      </ul>
+      <p>掲載情報は各記事の調査日時点のものです。正確性には注意していますが、内容を保証するものではありません。</p>
+      <p class="copyright">© 2026 雑学アーカイブ</p>
+    </div>
+  </footer>
+  <script src="../assets/article.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,644 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#2f55c9">
+  <title>ローカルLLMノート⑩ 画像を作る・直すモデル：FLUX 3・Anima・Qwen-Image、個人作のモデルまで、必要なVRAMと絵を売れるかで選ぶ｜雑学アーカイブ</title>
+  <meta name="description" content="家のパソコンで画像を作るモデルを、FLUX 3 Image Klein、Anima、Qwen-Image-2.1、Z-Image-Turbo、個人作のアニメ用モデルまで比べた。必要なVRAM、日本語の文字、絵を売ってよいか、拡大と背景の切り抜き、ComfyUIの安全な使い方（2026年12月）">
+  <link rel="canonical" href="https://atsatshub.github.io/research-notes/articles/local-llm-image-2026.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="雑学アーカイブ">
+  <meta property="og:title" content="ローカルLLMノート⑩ 画像を作る・直すモデル：FLUX 3・Anima・Qwen-Image、個人作のモデルまで、必要なVRAMと絵を売れるかで選ぶ">
+  <meta property="og:description" content="家のパソコンで画像を作るモデルを、FLUX 3 Image Klein、Anima、Qwen-Image-2.1、Z-Image-Turbo、個人作のアニメ用モデルまで比べた。必要なVRAM、日本語の文字、絵を売ってよいか、拡大と背景の切り抜き、ComfyUIの安全な使い方（2026年12月）">
+  <meta property="og:url" content="https://atsatshub.github.io/research-notes/articles/local-llm-image-2026.html">
+  <meta property="og:image" content="https://atsatshub.github.io/research-notes/articles/images/local-llm-image-2026/pen-tablet.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" type="application/rss+xml" title="雑学アーカイブ 新着記事" href="../feed.xml">
+  <link rel="stylesheet" href="../assets/style.css">
+  <script src="../assets/site.js"></script>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../assets/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"ローカルLLMノート⑩ 画像を作る・直すモデル：FLUX 3・Anima・Qwen-Image、個人作のモデルまで、必要なVRAMと絵を売れるかで選ぶ","description":"家のパソコンで画像を作るモデルを、FLUX 3 Image Klein、Anima、Qwen-Image-2.1、Z-Image-Turbo、個人作のアニメ用モデルまで比べた。必要なVRAM、日本語の文字、絵を売ってよいか、拡大と背景の切り抜き、ComfyUIの安全な使い方（2026年12月）","inLanguage":"ja","datePublished":"2026-12-22","dateModified":"2026-12-22","mainEntityOfPage":"https://atsatshub.github.io/research-notes/articles/local-llm-image-2026.html","image":["https://atsatshub.github.io/research-notes/assets/ogp.png","https://atsatshub.github.io/research-notes/articles/images/local-llm-image-2026/pen-tablet.jpg"],"author":{"@type":"Organization","name":"雑学アーカイブ","url":"https://atsatshub.github.io/research-notes/about.html"},"publisher":{"@type":"Organization","name":"雑学アーカイブ","url":"https://atsatshub.github.io/research-notes/about.html","logo":{"@type":"ImageObject","url":"https://atsatshub.github.io/research-notes/assets/apple-touch-icon.png"}}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://atsatshub.github.io/research-notes/"},{"@type":"ListItem","position":2,"name":"ローカルLLMノート","item":"https://atsatshub.github.io/research-notes/?cat=%E3%83%AD%E3%83%BC%E3%82%AB%E3%83%ABLLM%E3%83%8E%E3%83%BC%E3%83%88"},{"@type":"ListItem","position":3,"name":"ローカルLLMノート⑩ 画像を作る・直すモデル：FLUX 3・Anima・Qwen-Image、個人作のモデルまで、必要なVRAMと絵を売れるかで選ぶ"}]}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">本文へ移動</a>
+  <header class="site-header">
+    <div class="container">
+      <a class="site-title" href="../index.html"><svg class="logo-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" style="fill:var(--accent)"/><rect x="13" y="15" width="38" height="11" rx="3.5" style="fill:var(--accent-ink)"/><path d="M17 30h30v14.5A4.5 4.5 0 0 1 42.5 49h-21A4.5 4.5 0 0 1 17 44.5z" style="fill:var(--accent-ink)"/><rect x="26" y="35" width="12" height="4.5" rx="2.25" style="fill:var(--accent)"/></svg>雑学アーカイブ</a>
+      <nav class="site-nav" aria-label="サイト内"><a class="nav-link" href="../index.html">記事一覧</a><a class="nav-link" href="../about.html">このサイトについて</a></nav>
+    </div>
+  </header>
+
+  <main class="container" id="main">
+    <article>
+      <p class="breadcrumb"><a href="../index.html">トップ</a> › <a href="../index.html?cat=%E3%83%AD%E3%83%BC%E3%82%AB%E3%83%ABLLM%E3%83%8E%E3%83%BC%E3%83%88">ローカルLLMノート</a></p>
+
+      <h1>ローカルLLMノート⑩ 画像を作る・直すモデル：FLUX 3・Anima・Qwen-Image、個人作のモデルまで、必要なVRAMと絵を売れるかで選ぶ</h1>
+
+      <ul class="article-meta">
+        <li>調査日: <time datetime="2026-12-22">2026年12月22日</time></li>
+        <li><span class="tag">ローカルLLMノート 10/13</span></li>
+      </ul>
+
+      <section class="summary" aria-label="要点まとめ">
+        <p class="summary-title">要点まとめ</p>
+        <ul>
+          <li>写真風も編集も1本でなら<strong>FLUX 3 Image Klein</strong>。8GBから動く<a class="ref" href="#src-1">[1]</a></li>
+          <li>アニメ・イラストはAnima Turbo。絵は売ってもよい<a class="ref" href="#src-2">[2]</a></li>
+          <li>日本語の文字が目的なら、商用不可のQwen-Image-2.1<a class="ref" href="#src-3">[3]</a></li>
+          <li>仕事に使うなら、絵ではなくモデルの条件を先に読む</li>
+          <li>個人作の派生モデルは、元より条件が厳しいことがある<a class="ref" href="#src-4">[4]</a></li>
+        </ul>
+      </section>
+
+      <nav class="toc" aria-label="この記事の目次">
+        <p class="toc-title">目次</p>
+        <ol>
+          <li><a href="#sec-1">先に結論：作りたいものごとの1本</a></li>
+          <li><a href="#sec-2">公開モデルの順位と、家で動くかどうか</a></li>
+          <li><a href="#sec-3">1本で済ませるなら：FLUX 3 Image Klein</a></li>
+          <li><a href="#sec-4">アニメとイラスト：Animaと、個人が作った派生モデル</a></li>
+          <li><a href="#sec-5">SDXL系：古いけれど、部品がいちばん多い</a></li>
+          <li><a href="#sec-6">日本語の文字を絵に入れる</a></li>
+          <li><a href="#sec-7">写真を直す・大きくする・背景を消す</a></li>
+          <li><a href="#sec-8">動かし方：ComfyUIをそのまま使う</a></li>
+          <li><a href="#sec-9">気をつけること：追加の部品と、人の権利</a></li>
+          <li><a href="#sources">出典</a></li>
+        </ol>
+      </nav>
+
+      <button type="button" class="expand-all" hidden>くわしくをすべて開く</button>
+
+      <p>文章のモデルが動くようになると、次に気になるのは絵です。ところが画像のモデルは、強さの順位と、家のGPUで動くかと、絵を売ってよいかがばらばらで、評判のいいものを落としたのに自分には使えない、ということが起きます。</p>
+
+      <p>ここでは、公開されているモデルを「何を作るか」で分けて、必要なメモリ、かかる時間、使ってよい範囲を並べます。会社や研究所のものだけでなく、個人が作って配っているモデルも、配布ページの条件を1つずつ見ました。速さや点数は引用した記事の値で、私が測ったものではありません。</p>
+
+      <figure class="photo">
+        <img src="images/local-llm-image-2026/pen-tablet.jpg" width="1200" height="900" loading="lazy" alt="液晶ペンタブレットの画面に、ペンで人物の下描きをしている手元。奥にキーボードがある">
+        <figcaption>下描きから仕上げまで、家のパソコンに頼めることが増えた</figcaption>
+      </figure>
+
+      <h2 id="sec-1">先に結論：作りたいものごとの1本</h2>
+
+      <div class="table-wrap">
+        <table>
+          <caption>作りたいものごとの、最初の1本（選び方は私の考え）</caption>
+          <thead><tr><th scope="col">作りたいもの</th><th scope="col">最初に試すモデル</th><th scope="col">要るVRAMの目安</th><th scope="col">絵を売る・仕事に使う</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">写真風、いろいろな絵</th><td>FLUX 3 Image Klein</td><td>8GBから（INT8版）<a class="ref" href="#src-1">[1]</a></td><td>年商500万ドル未満なら可<a class="ref" href="#src-5">[5]</a></td></tr>
+            <tr><th scope="row">アニメ、イラスト</th><td>Anima Turbo</td><td>8GB前後<a class="ref" href="#src-6">[6]</a></td><td>絵は可、モデルを商売に使うのは不可<a class="ref" href="#src-2">[2]</a></td></tr>
+            <tr><th scope="row">条件の少ないもの</th><td>Z-Image-Turbo</td><td>16GB<a class="ref" href="#src-7">[7]</a></td><td>可（Apache 2.0）<a class="ref" href="#src-7">[7]</a></td></tr>
+            <tr><th scope="row">ポスター、画面の下書き</th><td>Ming-Image-0.2-Design</td><td>16GB以上<a class="ref" href="#src-8">[8]</a></td><td>可（MIT）<a class="ref" href="#src-9">[9]</a></td></tr>
+            <tr><th scope="row">日本語の文字入り</th><td>Qwen-Image-2.1</td><td>12〜16GB<a class="ref" href="#src-10">[10]</a></td><td>不可（非商用のみ）<a class="ref" href="#src-11">[11]</a></td></tr>
+            <tr><th scope="row">手持ちの写真を直す</th><td>FLUX 3 Image Klein、Qwen-Image-Edit-2511</td><td>8GBから、24GBから</td><td>上と同じ、可（Apache 2.0）<a class="ref" href="#src-12">[12]</a></td></tr>
+            <tr><th scope="row">小さい画像を大きくする</th><td>Kandinsky ImageSR 2.0</td><td>10GB前後（H100で9.35GiB）<a class="ref" href="#src-13">[13]</a></td><td>可（MIT）<a class="ref" href="#src-13">[13]</a></td></tr>
+            <tr><th scope="row">背景を消す</th><td>BiRefNet</td><td>少なくてよい<a class="ref" href="#src-14">[14]</a></td><td>可（MIT）<a class="ref" href="#src-14">[14]</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>VRAMの目安のうち、公式の数字があるのはFLUX 3 Image KleinとZ-Image-Turboだけです。ほかは、配られているファイルの大きさから私が見積もりました。</p>
+
+      <figure class="diagram">
+        <svg viewBox="0 0 340 300" width="340" height="300" role="img" aria-label="画像を作るモデルの中身の図。上から順に、文字を読む部品（指示の文を数値に変える）、絵を作る本体（ノイズを何度も減らして絵にする。いちばん大きい）、絵に戻す部品（数値を画像に変える。小さい）の3つ。文字を読む部品は、読み終わったらメモリから下ろせる">
+          <g font-size="13" fill="currentColor" stroke="none">
+            <rect x="30" y="16" width="280" height="62" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/>
+            <text x="44" y="40" font-weight="700">1. 文字を読む部品</text>
+            <text x="44" y="62" font-size="12">指示の文を数値に変える。終わったら下ろせる</text>
+            <path d="M170 80v22m-6-7l6 7l6-7" fill="none" stroke="currentColor" stroke-width="1.5"/>
+            <rect x="30" y="106" width="280" height="82" rx="8" fill="none" stroke="currentColor" stroke-width="3"/>
+            <text x="44" y="131" font-weight="700">2. 絵を作る本体</text>
+            <text x="44" y="153" font-size="12">ノイズを少しずつ減らして絵にする（4〜50回）</text>
+            <text x="44" y="174" font-size="12">ここがVRAMに入るかで、速さが決まる</text>
+            <path d="M170 190v22m-6-7l6 7l6-7" fill="none" stroke="currentColor" stroke-width="1.5"/>
+            <rect x="30" y="216" width="280" height="62" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/>
+            <text x="44" y="240" font-weight="700">3. 絵に戻す部品（VAE）</text>
+            <text x="44" y="262" font-size="12">数値を画像に変える。小さい</text>
+          </g>
+        </svg>
+        <figcaption>画像を作るモデルは、3つの部品の組み合わせ（ComfyUI向けの配布ファイルをもとに作図）</figcaption>
+      </figure>
+
+      <section class="item-card">
+        <h3>ファイルの大きさと、要るVRAMは同じではない</h3>
+        <p class="item-point">本体が入れば動く。文字を読む部品は後で下ろせる</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>本体と作業分がVRAMに入れば、速さは落ちにくい<a class="ref" href="#src-15">[15]</a></li>
+            <li>文字を読む部品は、指示を読む間だけ入ればよい<a class="ref" href="#src-15">[15]</a></li>
+            <li>入りきらない分はパソコンのメモリに逃がせるが、遅くなる</li>
+            <li>FLUX.2 [dev]のFP8版は本体だけで35.46GBある<a class="ref" href="#src-15">[15]</a></li>
+            <li>これをVRAM 32GBで動かすと、1枚68〜145秒かかった例も<a class="ref" href="#src-15">[15]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>ステップ数の少ない「Turbo」や「蒸留版」から試す</h3>
+        <p class="item-point">4〜16回で仕上がるので、同じGPUでも数倍速い</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>Anima Turboは8〜12ステップ、Baseは30〜50ステップ<a class="ref" href="#src-6">[6]</a></li>
+            <li>RTX 5090での例は、Turboが約1.7秒、Baseが約7秒<a class="ref" href="#src-6">[6]</a></li>
+            <li>そのかわり、絵柄の幅は少し狭くなる<a class="ref" href="#src-6">[6]</a></li>
+            <li>Turboでは「入れたくないもの」の指定が効きにくい<a class="ref" href="#src-6">[6]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <h2 id="sec-2">公開モデルの順位と、家で動くかどうか</h2>
+
+      <p>Artificial Analysisは、2枚の絵を見せて人に良いほうを選んでもらい、その勝ち負けから点数（Elo）を出しています。公開モデルだけを抜き出すと、こうなります。</p>
+
+      <figure class="bar-chart">
+        <figcaption class="chart-title">絵の好みの点数（公開モデル） <span class="chart-sub">AA-Image-T2I v2.1のElo（12月）。高いほど好まれた</span><a class="ref" href="#src-16">[16]</a></figcaption>
+        <div role="img" aria-label="絵の好みの点数（Elo）。Ming-Image-0.2-Design 1093、H3-Image 1064、Qwen-Image-2.1 1045、FLUX 3 Image Klein 1038、HiDream-O1-Image 979、Z-Image Turbo 935、FLUX.2 klein 4B 835、FLUX.1 dev 812">
+          <div class="bar-row"><span class="bar-label">Ming-Image-0.2</span><span class="bar-track"><span class="bar" style="width:100%"></span></span><span class="bar-value">1093</span></div>
+          <div class="bar-row"><span class="bar-label">H3-Image</span><span class="bar-track"><span class="bar" style="width:97.3%"></span></span><span class="bar-value">1064</span></div>
+          <div class="bar-row"><span class="bar-label">Qwen-Image-2.1</span><span class="bar-track"><span class="bar" style="width:95.6%"></span></span><span class="bar-value">1045</span></div>
+          <div class="bar-row is-key"><span class="bar-label">FLUX 3 Klein</span><span class="bar-track"><span class="bar" style="width:95%"></span></span><span class="bar-value">1038</span></div>
+          <div class="bar-row"><span class="bar-label">HiDream-O1</span><span class="bar-track"><span class="bar" style="width:89.6%"></span></span><span class="bar-value">979</span></div>
+          <div class="bar-row"><span class="bar-label">Z-Image Turbo</span><span class="bar-track"><span class="bar" style="width:85.5%"></span></span><span class="bar-value">935</span></div>
+          <div class="bar-row"><span class="bar-label">FLUX.2 klein 4B</span><span class="bar-track"><span class="bar" style="width:76.4%"></span></span><span class="bar-value">835</span></div>
+          <div class="bar-row"><span class="bar-label">FLUX.1 [dev]</span><span class="bar-track"><span class="bar" style="width:74.3%"></span></span><span class="bar-value">812</span></div>
+        </div>
+      </figure>
+
+      <p>クラウドの一番上はGPT Image 2.6 Sunburstの1266点なので、公開モデルの先頭とはまだ173点の開きがあります<a class="ref" href="#src-16">[16]</a>。一方で、2024年に家庭用の定番だったFLUX.1 [dev]は812点。2年で、家で動くものの水準は大きく上がりました。</p>
+
+      <p>ただし、上の2つは家ではつらいモデルです。H3-Imageは331億パラメータで、本体だけで68.65GBあります<a class="ref" href="#src-15">[15]</a>。しかもライセンスが、アメリカ、EU、イギリス、韓国での利用を認めていません<a class="ref" href="#src-17">[17]</a>。順位の高さと、家で使えることは別だと思ったほうがよさそうです。</p>
+
+      <div class="table-wrap">
+        <table>
+          <caption>主な公開モデルの大きさと条件</caption>
+          <thead><tr><th scope="col">モデル</th><th scope="col">大きさ</th><th scope="col">本体のファイル</th><th scope="col">使ってよい範囲</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Ming-Image-0.2-Design</th><td>6B<a class="ref" href="#src-15">[15]</a></td><td>BF16 12.31GB、INT8 6.18GB<a class="ref" href="#src-8">[8]</a></td><td>MIT。商用可<a class="ref" href="#src-9">[9]</a></td></tr>
+            <tr><th scope="row">Qwen-Image-2.1</th><td>7B<a class="ref" href="#src-11">[11]</a></td><td>BF16 14.23GB、INT8 7.26GB<a class="ref" href="#src-10">[10]</a></td><td>非商用のみ<a class="ref" href="#src-11">[11]</a></td></tr>
+            <tr><th scope="row">FLUX 3 Image Klein</th><td>5.6B<a class="ref" href="#src-1">[1]</a></td><td>BF16 11.2GB、FP8 5.6GB<a class="ref" href="#src-1">[1]</a></td><td>年商500万ドル未満は商用可<a class="ref" href="#src-5">[5]</a></td></tr>
+            <tr><th scope="row">Krea 2</th><td>12.9B<a class="ref" href="#src-1">[1]</a></td><td>—</td><td>年商100万ドル未満は商用可<a class="ref" href="#src-18">[18]</a></td></tr>
+            <tr><th scope="row">Z-Image-Turbo</th><td>6B<a class="ref" href="#src-15">[15]</a></td><td>BF16 12.31GB<a class="ref" href="#src-15">[15]</a></td><td>Apache 2.0。商用可<a class="ref" href="#src-7">[7]</a></td></tr>
+            <tr><th scope="row">FLUX.2 [klein] 4B</th><td>4B<a class="ref" href="#src-19">[19]</a></td><td>BF16 7.75GB、Q8 4.3GB<a class="ref" href="#src-20">[20]</a></td><td>Apache 2.0。商用可<a class="ref" href="#src-19">[19]</a></td></tr>
+            <tr><th scope="row">Anima</th><td>2B<a class="ref" href="#src-21">[21]</a></td><td>4.18GB<a class="ref" href="#src-21">[21]</a></td><td>モデルは非商用、絵は商用可<a class="ref" href="#src-2">[2]</a></td></tr>
+            <tr><th scope="row">SDXL系（Animagine XL 4.0）</th><td>—</td><td>6.94GB<a class="ref" href="#src-22">[22]</a></td><td>用途の制限つきで商用可<a class="ref" href="#src-22">[22]</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="sec-3">1本で済ませるなら：FLUX 3 Image Klein</h2>
+
+      <p>ドイツのBlack Forest Labsが2026年10月15日に出した、56億パラメータのモデルです。文章から作るのも、写真を直すのも、最大10枚の見本を渡して合わせるのも、同じモデルでできます<a class="ref" href="#src-1">[1]</a>。</p>
+
+      <section class="item-card">
+        <h3>8GBのGPUでも動く版が公式にある</h3>
+        <p class="item-point">INT8版ならRTX 4070で1枚9秒弱</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>INT8版は、VRAM 8GBのGeForce RTXから動くという<a class="ref" href="#src-1">[1]</a></li>
+            <li>約100万画素の1枚が、RTX 5090で約4秒<a class="ref" href="#src-1">[1]</a></li>
+            <li>16GBのRTX 5060 Tiでは、INT8で6.0秒という実測<a class="ref" href="#src-15">[15]</a></li>
+            <li>同じGPUのNVFP4版は7.8秒。新しい形式が速いとは限らない<a class="ref" href="#src-15">[15]</a></li>
+            <li>RTX 40番台では、NVFP4の速さは出ない<a class="ref" href="#src-15">[15]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>個人と小さな会社なら、商用も無料</h3>
+        <p class="item-point">境目は年商500万ドル。それ以上は契約が要る</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>個人と、<strong>年商500万ドル未満</strong>の会社は商用利用できる<a class="ref" href="#src-5">[5]</a></li>
+            <li>作った絵の商用利用も、同じ範囲で認められている<a class="ref" href="#src-5">[5]</a></li>
+            <li>公式が1位と言うのは自社の評価。第三者の順位では4番目<a class="ref" href="#src-16">[16]</a></li>
+            <li>配布ページは、ログインせずに開くと中が見えない</li>
+          </ul>
+        </details>
+      </section>
+
+      <h2 id="sec-4">アニメとイラスト：Animaと、個人が作った派生モデル</h2>
+
+      <p>絵柄のはっきりしたイラストなら、大きなモデルより20億パラメータのAnimaのほうが向いています。アニメの絵を数百万枚、ほかの美術的な絵を約80万枚学ばせたモデルで、AIが作った絵は学習に使っていないそうです<a class="ref" href="#src-23">[23]</a>。写真のような絵と、長い文字は苦手です<a class="ref" href="#src-21">[21]</a>。</p>
+
+      <section class="item-card">
+        <h3>最初はTurboで、公式の設定どおりに</h3>
+        <p class="item-point">8〜12ステップ、CFGは1。ファイルは約4.2GB</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>置くファイルは本体、文字を読む部品、絵に戻す部品の3つ<a class="ref" href="#src-6">[6]</a></li>
+            <li>832×1216の1枚で、増えたVRAMは約6.2〜6.5GB<a class="ref" href="#src-6">[6]</a></li>
+            <li>指示は英語のタグを並べる。「safe」を入れると全年齢寄りに<a class="ref" href="#src-6">[6]</a></li>
+            <li>絵柄の種類がほしいならBase。LoRAを作るのもBase<a class="ref" href="#src-23">[23]</a></li>
+            <li>Turboの新しい版v1.2bは、2026年12月2日に出た<a class="ref" href="#src-23">[23]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>「非商用ライセンス」でも、作った絵は売れる</h3>
+        <p class="item-point">売ってはいけないのは、モデルそのもの</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>モデルと、それを元にした派生モデルやLoRAは非商用<a class="ref" href="#src-2">[2]</a></li>
+            <li>作った絵は、商用を含めてどんな目的にも使ってよい<a class="ref" href="#src-2">[2]</a></li>
+            <li>「画像を作るサービス」に組み込むのは、別の契約の話になる</li>
+            <li>ただ、特定の作家名のタグで似せた絵は、別の問題になる</li>
+          </ul>
+        </details>
+      </section>
+
+      <p>Civitaiという配布サイトには、Animaを個人が調整したモデルがたくさんあります。そのうち、全年齢の紹介で、絵を売ることについて配布ページに書いてあるものを選びました。</p>
+
+      <div class="table-wrap">
+        <table>
+          <caption>個人が作った、Anima系のモデル（Civitai。2026年12月の調査時点）</caption>
+          <thead><tr><th scope="col">モデル（作者）</th><th scope="col">特徴</th><th scope="col">作った絵を売る</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">WAI-ANIMA（WAI0731）<a class="ref" href="#src-24">[24]</a></th><td>Baseが元の素直な調整。落とした人が10万人を超える</td><td>可の表示</td></tr>
+            <tr><th scope="row">anima_pencil（blue_pen5805）<a class="ref" href="#src-25">[25]</a></th><td>たくさんの派生を混ぜて安定させた。1920×1920まで</td><td>可の表示</td></tr>
+            <tr><th scope="row">susamixEX v4（sanus）<a class="ref" href="#src-26">[26]</a></th><td>LoRAを混ぜたもの。指示なしでも崩れにくい設定</td><td>可と明記</td></tr>
+            <tr><th scope="row">PrismPalette ANIMA（Noginowa）<a class="ref" href="#src-27">[27]</a></th><td>光と質感を強めたもの。説明が日本語</td><td>可の表示</td></tr>
+            <tr><th scope="row">Hassaku (Anima)（Ikena）<a class="ref" href="#src-28">[28]</a></th><td>25ステップ、CFG 3.5が作者の好み</td><td>可。作者名の表示が要る</td></tr>
+            <tr><th scope="row">Nova Anime AM（Crody）<a class="ref" href="#src-29">[29]</a></th><td>アニメから2.5D、3D風まで</td><td>加工せずに売るのは不可</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <section class="item-card">
+        <h3>Nova Anime AMは、印と説明文が食い違う</h3>
+        <p class="item-point">売る前に、説明の本文まで読む</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>Civitaiの印では、絵の販売が「可」になっている<a class="ref" href="#src-29">[29]</a></li>
+            <li>説明文には、加工していない絵の商用利用は不可とある<a class="ref" href="#src-29">[29]</a></li>
+            <li>白黒にしただけでは、加工したことにならないという<a class="ref" href="#src-29">[29]</a></li>
+            <li>迷ったら、厳しいほうに合わせるのが無難です</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>派生モデルの条件は、元より厳しくなることがある</h3>
+        <p class="item-point">混ぜたモデルの、一番厳しい条件が残る</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>商用不可のモデルを混ぜると、派生も商用不可になる<a class="ref" href="#src-4">[4]</a></li>
+            <li>元が禁じていることを、派生が許すことはない<a class="ref" href="#src-4">[4]</a></li>
+            <li>条件は後から変わる。使った日の画面を残しておくと安心</li>
+          </ul>
+        </details>
+      </section>
+
+      <h2 id="sec-5">SDXL系：古いけれど、部品がいちばん多い</h2>
+
+      <p>2023年に出たSDXLは、点数ではもう新しいモデルに届きません。それでも、8GBのGPUで動き、LoRAや姿勢の指定といった追加の部品がたくさんあるので、まだよく使われています。</p>
+
+      <section class="item-card">
+        <h3>Animagine XL 4.0</h3>
+        <p class="item-point">アニメ絵840万枚で学び直した、個人チーム作の定番</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>SDXLを、約2,650 GPU時間かけて調整したもの<a class="ref" href="#src-22">[22]</a></li>
+            <li>学習に使った絵は2025年1月7日まで<a class="ref" href="#src-22">[22]</a></li>
+            <li>ライセンスは元のSDXLと同じで、条件の追加はない<a class="ref" href="#src-22">[22]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>Illustrious-XLとNoobAI-XL</h3>
+        <p class="item-point">派生の多い土台。ただし、売る絵には向かない</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>NoobAI-XL 1.1は、作った絵も含めて<strong>商用が禁止</strong><a class="ref" href="#src-30">[30]</a></li>
+            <li>Illustriousの初期版は、お金もうけに使わないよう求めている<a class="ref" href="#src-31">[31]</a></li>
+            <li>これを元にした個人モデルにも、同じ条件がついて回る</li>
+            <li>派生が多いぶん、成人向けに寄せたものも多く混ざる</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>Chroma1-HD</h3>
+        <p class="item-point">個人開発者がFLUXを作り直した、制限のない土台</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>89億パラメータ。FLUX.1-schnellが元で、Apache 2.0<a class="ref" href="#src-32">[32]</a></li>
+            <li>2,000万枚から選んだ500万枚で学ばせた<a class="ref" href="#src-32">[32]</a></li>
+            <li>そのまま使うより、調整の土台として作られている<a class="ref" href="#src-32">[32]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <h2 id="sec-6">日本語の文字を絵に入れる</h2>
+
+      <p>ポスターや4コマの下書きでは、文字が正しく出るかがいちばん気になります。2026年12月5日の個人の記事が、日本語のお題56個を2枚ずつ作らせ、AIに文字を書き起こさせて数えていました<a class="ref" href="#src-3">[3]</a>。</p>
+
+      <figure class="bar-chart">
+        <figcaption class="chart-title">頼んだ文字が、過不足なく描けた画像の割合 <span class="chart-sub">標準のお題。家で動かせるのは下の2つ</span><a class="ref" href="#src-3">[3]</a></figcaption>
+        <div role="img" aria-label="頼んだ文字が過不足なく描けた画像の割合（標準のお題）。GPT Image 2.6 Flare 96%、Nano Banana 2.1 96%、Seedream 5.5 90%、Qwen-Image-2.1 71%、Z-Image-Turbo 10%">
+          <div class="bar-row"><span class="bar-label">GPT Image 2.6</span><span class="bar-track"><span class="bar" style="width:96%"></span></span><span class="bar-value">96%</span></div>
+          <div class="bar-row"><span class="bar-label">Nano Banana 2.1</span><span class="bar-track"><span class="bar" style="width:96%"></span></span><span class="bar-value">96%</span></div>
+          <div class="bar-row"><span class="bar-label">Seedream 5.5</span><span class="bar-track"><span class="bar" style="width:90%"></span></span><span class="bar-value">90%</span></div>
+          <div class="bar-row is-key"><span class="bar-label">Qwen-Image-2.1</span><span class="bar-track"><span class="bar" style="width:71%"></span></span><span class="bar-value">71%</span></div>
+          <div class="bar-row"><span class="bar-label">Z-Image-Turbo</span><span class="bar-track"><span class="bar" style="width:10%"></span></span><span class="bar-value">10%</span></div>
+        </div>
+      </figure>
+
+      <section class="item-card">
+        <h3>Qwen-Image-2.1は、字は正しいが書きすぎる</h3>
+        <p class="item-point">頼んでいない文を足す癖がある</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>文字の正しさは0.984。クラウドの上位と並ぶ<a class="ref" href="#src-3">[3]</a></li>
+            <li>教科書の表紙のお題で、頼んでいない本文を何行も描いた<a class="ref" href="#src-3">[3]</a></li>
+            <li>縦書きの長い掲示も、列の順番まで正しく描けた<a class="ref" href="#src-3">[3]</a></li>
+            <li>小さい字が16行並ぶお題では、6枚中1枚しか満点がない<a class="ref" href="#src-3">[3]</a></li>
+            <li>ライセンスは非商用だけ。仕事のチラシには使えない<a class="ref" href="#src-11">[11]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>Z-Image-Turboは、日本の字にならないことがある</h3>
+        <p class="item-point">短い看板はよいが、長い日本語には向かない</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>公式がうたう文字の得意分野は、英語と中国語<a class="ref" href="#src-7">[7]</a></li>
+            <li>文字の正しさは0.799。漢字が中国の字体に化けることも<a class="ref" href="#src-3">[3]</a></li>
+            <li>濁点と半濁点の取り違えも目立つ<a class="ref" href="#src-3">[3]</a></li>
+            <li>難しいお題では、満点の画像が1枚もなかった<a class="ref" href="#src-3">[3]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <p>仕事で使う日本語入りの画像なら、文字だけ後から普通のソフトで載せるほうが、私は早いと思います。文字のない背景をAIに作らせれば、モデルも選べます。</p>
+
+      <h2 id="sec-7">写真を直す・大きくする・背景を消す</h2>
+
+      <section class="item-card">
+        <h3>Qwen-Image-Edit-2511：同じ人や物を保って直す</h3>
+        <p class="item-point">Apache 2.0なので、仕事にも使える</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>前の版より、直すたびに絵がずれるのを抑えたという<a class="ref" href="#src-12">[12]</a></li>
+            <li>本体はBF16で40.86GB、軽い版でも20GB前後ある<a class="ref" href="#src-33">[33]</a></li>
+            <li>8GBや12GBのGPUなら、FLUX 3 Image Kleinのほうが現実的</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>Kandinsky ImageSR 2.0：小さい画像を4倍に</h3>
+        <p class="item-point">拡大と、ぼやけの直しの専用モデル。MIT</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>等倍の修復と、2倍、4倍の拡大ができる<a class="ref" href="#src-13">[13]</a></li>
+            <li>本体は7.39GiB。INT8などの軽い版もある<a class="ref" href="#src-13">[13]</a></li>
+            <li>1024角から4096角まで、H100で6.02秒<a class="ref" href="#src-13">[13]</a></li>
+            <li>細部は「それらしく描き足す」もの。元の情報は戻らない</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>SeedVR2：動画にも使える拡大の定番</h3>
+        <p class="item-point">ByteDanceの公開モデル。3Bの軽い版がある</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>Apache 2.0で配られている<a class="ref" href="#src-34">[34]</a></li>
+            <li>ComfyUI用に個人がまとめた版は、3Bが6.78GB<a class="ref" href="#src-35">[35]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>BiRefNet：背景をきれいに抜く</h3>
+        <p class="item-point">大学の研究者が公開。0.44GBと小さい</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>ライセンスはMITなので、商品写真にも使いやすい<a class="ref" href="#src-14">[14]</a></li>
+            <li>似た定番のRMBG-2.0は、非商用のみ<a class="ref" href="#src-36">[36]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <h2 id="sec-8">動かし方：ComfyUIをそのまま使う</h2>
+
+      <p>新しいモデルがいちばん早く動くのはComfyUIです。部品を線でつなぐ画面なので最初は戸惑いますが、公式のひな形を開けば、文を書き換えるだけで1枚目が出ます。</p>
+
+      <ol class="timeline">
+        <li><span class="timeline-day">1</span><p class="timeline-title">Comfy Desktopを入れる</p><p class="timeline-note">Windows 10以降、Apple SiliconのMac、Linuxで動きます<a class="ref" href="#src-37">[37]</a>。初めてなら、持ち運び版よりこちらです。</p></li>
+        <li><span class="timeline-day">2</span><p class="timeline-title">ひな形（テンプレート）を開く</p><p class="timeline-note">使いたいモデルの名前で探します。足りないファイルがあると、何を落とすか表示されます。</p></li>
+        <li><span class="timeline-day">3</span><p class="timeline-title">軽い版のファイルを選ぶ</p><p class="timeline-note">VRAMが8〜12GBなら、INT8かGGUFのQ8から。本体がVRAMより小さいことを見ます。</p></li>
+        <li><span class="timeline-day">4</span><p class="timeline-title">1024角で1枚だけ作る</p><p class="timeline-note">同時に作る枚数は1。動いてから大きさや見本の画像を増やします。</p></li>
+        <li><span class="timeline-day">5</span><p class="timeline-title">気に入った設定を残す</p><p class="timeline-note">ComfyUIは、画像の中に指示や設定を書き込みます<a class="ref" href="#src-38">[38]</a>。そのファイルを画面に戻すと、同じ設定を呼び出せます<a class="ref" href="#src-39">[39]</a>。</p></li>
+      </ol>
+
+      <section class="item-card">
+        <h3>人に渡す画像からは、指示の文を消す</h3>
+        <p class="item-point">「--disable-metadata」で書き込みを止められる</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>ふだんの画像には、指示の文と設定が残っている<a class="ref" href="#src-38">[38]</a></li>
+            <li>止めるには、起動するときに上の文字を付ける<a class="ref" href="#src-38">[38]</a></li>
+            <li>もう作った画像には効かないので、別に消す<a class="ref" href="#src-38">[38]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>MacとAMD、Intelのパソコン</h3>
+        <p class="item-point">動くが、速さと対応の早さはNVIDIAが先</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>公式の対応には、AMDとIntel Arc、M1〜M4のMacもある<a class="ref" href="#src-37">[37]</a></li>
+            <li>GPUなしでも動かせるが、とても遅い<a class="ref" href="#src-37">[37]</a></li>
+            <li>新しい軽い形式（NVFP4）は、NVIDIAの新しいGPU向け</li>
+          </ul>
+        </details>
+      </section>
+
+      <h2 id="sec-9">気をつけること：追加の部品と、人の権利</h2>
+
+      <div class="warning">
+        <p class="box-title">追加の部品（カスタムノード）は、プログラムそのもの</p>
+        <ul>
+          <li>カスタムノードの中には、書いたプログラムを何でも動かせるものがあります<a class="ref" href="#src-40">[40]</a>。便利な反面、悪い人に使われると、パソコンを乗っ取られます。</li>
+          <li>2026年3月には、それを使って他人のパソコンに暗号資産を掘らせる攻撃が見つかりました。誰でもつなげる状態のComfyUIが、ネット上に1,000台以上あったといいます<a class="ref" href="#src-40">[40]</a>。</li>
+          <li>人気のComfyUI-Easy-Useにも、認証なしでファイルを書き換えられる穴がありました。直ったのはv1.4.2からです<a class="ref" href="#src-41">[41]</a>。</li>
+          <li>まずは標準の部品だけで使い、家の外からつながる設定にしないこと。足すなら、公式の一覧にある、更新の続いているものに絞ります。</li>
+        </ul>
+      </div>
+
+      <section class="item-card">
+        <h3>モデルのファイルは「.safetensors」を選ぶ</h3>
+        <p class="item-point">「.ckpt」「.pt」は、開くだけで動く場合がある</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>古い形式（pickle）は、読み込むときにコードを実行できる<a class="ref" href="#src-42">[42]</a></li>
+            <li>safetensorsは、数値だけを入れるために作られた形式<a class="ref" href="#src-42">[42]</a></li>
+            <li>ほかの形式しかないモデルは、作者が確かなときだけにする</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>実在の人の画像は、作らない・直さない</h3>
+        <p class="item-point">家の中で作っても、出せば相手の被害になる</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>本人の同意のない加工は、名誉や肖像の権利の問題になる</li>
+            <li>持っているだけ、友だちに見せるだけでも罪になりうる<a class="ref" href="#src-43">[43]</a></li>
+            <li>2025年の被害は約6割が中学生。相手は同じ学校の人が多い<a class="ref" href="#src-43">[43]</a></li>
+            <li>自分の写真でも、一緒に写った人がいれば別の話になる</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>著作権は「似ているか」と「知っていたか」で見る</h3>
+        <p class="item-point">個人で作ったモデルでも、ここは同じ</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>文化庁が、2024年3月に考え方の文書を出している<a class="ref" href="#src-44">[44]</a></li>
+            <li>作る人、使う人ごとの確認リストは2024年7月に出た<a class="ref" href="#src-44">[44]</a></li>
+            <li>作品名や作家名を入れた絵を公開するのは、避けたほうがいい</li>
+          </ul>
+        </details>
+      </section>
+
+      <div class="note">
+        <p class="box-title">調べきれなかったこと</p>
+        <p>Ming-Image-0.2-Designは公開から1か月ほどで、家庭用のGPUで何秒かかるかの記録が見つかりませんでした。FLUX 3 Image KleinとAnimaの日本語の文字を、上の記事と同じ条件で測ったものも、まだありません。Civitaiの個人モデルは、配布ページの条件と説明を読んだだけで、絵の出来を並べて比べたわけではありません。</p>
+      </div>
+
+      <p>絵を動かすほうは、<a href="local-llm-video-2026.html">⑪動画を作るモデル</a>に分けました。Animaで作った1枚を動かす、といったつなぎ方もそちらに書いています。パソコンの性能が足りないときや、手軽に試したいときは、ウェブのサービスを使う<a href="ai-shumi-sousaku-2026.html">趣味・創作でAIを使う</a>のほうが向いています。</p>
+
+      <details class="sources-box" id="sources">
+        <summary>出典（44件）</summary>
+        <p class="sources-note">閲覧日はいずれも2026年12月22日</p>
+        <ol class="sources">
+          <li id="src-1"><a href="https://bfl.ai/blog/flux-3-image-klein" target="_blank" rel="noopener">FLUX 3 Image Klein: open weights, 5.6B parameters</a>（Black Forest Labs）</li>
+          <li id="src-2"><a href="https://huggingface.co/circlestone-labs/Anima" target="_blank" rel="noopener">Anima（ライセンス）</a>（CircleStone Labs（Hugging Face））</li>
+          <li id="src-3"><a href="https://nyosegawa.com/posts/japanese-text-rendering-benchmark/" target="_blank" rel="noopener">最新の画像生成モデルは日本語をどこまで正しく描けるか？</a>（逆瀬川ちゃんのブログ）</li>
+          <li id="src-4"><a href="https://note.com/ogre/n/nb88b255170f2" target="_blank" rel="noopener">商用利用可能なANIMAモデルまとめ</a>（不可思議ちゃん（note））</li>
+          <li id="src-5"><a href="https://huggingface.co/black-forest-labs/flux-3-image-klein" target="_blank" rel="noopener">flux-3-image-klein（ライセンス）</a>（Black Forest Labs（Hugging Face））</li>
+          <li id="src-6"><a href="https://localai-kobo.com/anima-setup/" target="_blank" rel="noopener">Animaの使い方【2026年版】</a>（KOBO Lab）</li>
+          <li id="src-7"><a href="https://huggingface.co/Tongyi-MAI/Z-Image-Turbo" target="_blank" rel="noopener">Z-Image-Turbo（モデルカード）</a>（Tongyi-MAI（Hugging Face））</li>
+          <li id="src-8"><a href="https://huggingface.co/Comfy-Org/Ming-Image" target="_blank" rel="noopener">Ming-Image（配布ファイル）</a>（Comfy-Org（Hugging Face））</li>
+          <li id="src-9"><a href="https://huggingface.co/inclusionAI/Ming-Image-0.2-Design" target="_blank" rel="noopener">Ming-Image-0.2-Design（モデルカード）</a>（inclusionAI（Hugging Face））</li>
+          <li id="src-10"><a href="https://huggingface.co/Comfy-Org/Qwen-Image-2.1" target="_blank" rel="noopener">Qwen-Image-2.1（配布ファイル）</a>（Comfy-Org（Hugging Face））</li>
+          <li id="src-11"><a href="https://huggingface.co/Qwen/Qwen-Image-2.1" target="_blank" rel="noopener">Qwen-Image-2.1（モデルカード）</a>（Qwen（Hugging Face））</li>
+          <li id="src-12"><a href="https://huggingface.co/Qwen/Qwen-Image-Edit-2511" target="_blank" rel="noopener">Qwen-Image-Edit-2511（モデルカード）</a>（Qwen（Hugging Face））</li>
+          <li id="src-13"><a href="https://huggingface.co/kandinskylab/Kandinsky-ImageSR-2.0" target="_blank" rel="noopener">Kandinsky-ImageSR-2.0（モデルカード）</a>（kandinskylab（Hugging Face））</li>
+          <li id="src-14"><a href="https://huggingface.co/ZhengPeng7/BiRefNet" target="_blank" rel="noopener">BiRefNet（モデルカード）</a>（ZhengPeng7（Hugging Face））</li>
+          <li id="src-15"><a href="https://gpuwerk.com/blog/local-image-generation-models/" target="_blank" rel="noopener">Best local image generation models, Dec 2026: 16 by VRAM</a>（gpuwerk）</li>
+          <li id="src-16"><a href="https://artificialanalysis.ai/image/leaderboard/text-to-image" target="_blank" rel="noopener">AA-Image-T2I v2.1 Leaderboard</a>（Artificial Analysis）</li>
+          <li id="src-17"><a href="https://huggingface.co/MiniMaxAI/MiniMax-H3-Image" target="_blank" rel="noopener">MiniMax-H3-Image（モデルカード）</a>（MiniMaxAI（Hugging Face））</li>
+          <li id="src-18"><a href="https://www.krea.ai/krea-2-licensing" target="_blank" rel="noopener">Krea 2 Community License Agreement</a>（Krea）</li>
+          <li id="src-19"><a href="https://huggingface.co/black-forest-labs/FLUX.2-klein-4B" target="_blank" rel="noopener">FLUX.2-klein-4B（モデルカード）</a>（black-forest-labs（Hugging Face））</li>
+          <li id="src-20"><a href="https://huggingface.co/unsloth/FLUX.2-klein-4B-GGUF" target="_blank" rel="noopener">FLUX.2-klein-4B-GGUF（配布ファイル）</a>（unsloth（Hugging Face））</li>
+          <li id="src-21"><a href="https://huggingface.co/circlestone-labs/Anima" target="_blank" rel="noopener">Anima（モデルカード）</a>（CircleStone Labs（Hugging Face））</li>
+          <li id="src-22"><a href="https://huggingface.co/cagliostrolab/animagine-xl-4.0" target="_blank" rel="noopener">animagine-xl-4.0（モデルカード）</a>（cagliostrolab（Hugging Face））</li>
+          <li id="src-23"><a href="https://civitai.com/models/2458426" target="_blank" rel="noopener">Anima（配布ページ）</a>（Civitai）</li>
+          <li id="src-24"><a href="https://civitai.com/models/2544636" target="_blank" rel="noopener">WAI-ANIMA（配布ページ）</a>（Civitai）</li>
+          <li id="src-25"><a href="https://civitai.com/models/2697089" target="_blank" rel="noopener">anima_pencil（配布ページ）</a>（Civitai）</li>
+          <li id="src-26"><a href="https://civitai.com/models/1125348" target="_blank" rel="noopener">susamixEX（配布ページ）</a>（Civitai）</li>
+          <li id="src-27"><a href="https://civitai.com/models/2750408" target="_blank" rel="noopener">PrismPalette ANIMA（配布ページ）</a>（Civitai）</li>
+          <li id="src-28"><a href="https://civitai.com/models/2641326" target="_blank" rel="noopener">Hassaku (Anima)（配布ページ）</a>（Civitai）</li>
+          <li id="src-29"><a href="https://civitai.com/models/2604424" target="_blank" rel="noopener">Nova Anime AM（配布ページ）</a>（Civitai）</li>
+          <li id="src-30"><a href="https://huggingface.co/Laxhar/noobai-XL-1.1" target="_blank" rel="noopener">noobai-XL-1.1（モデルカード）</a>（Laxhar（Hugging Face））</li>
+          <li id="src-31"><a href="https://huggingface.co/OnomaAIResearch/Illustrious-xl-early-release-v0" target="_blank" rel="noopener">Illustrious-xl-early-release-v0（モデルカード）</a>（OnomaAIResearch（Hugging Face））</li>
+          <li id="src-32"><a href="https://huggingface.co/lodestones/Chroma1-HD" target="_blank" rel="noopener">Chroma1-HD（モデルカード）</a>（lodestones（Hugging Face））</li>
+          <li id="src-33"><a href="https://huggingface.co/Comfy-Org/Qwen-Image-Edit_ComfyUI" target="_blank" rel="noopener">Qwen-Image-Edit_ComfyUI（配布ファイル）</a>（Comfy-Org（Hugging Face））</li>
+          <li id="src-34"><a href="https://huggingface.co/ByteDance-Seed/SeedVR2-7B" target="_blank" rel="noopener">SeedVR2-7B（モデルカード）</a>（ByteDance-Seed（Hugging Face））</li>
+          <li id="src-35"><a href="https://huggingface.co/numz/SeedVR2_comfyUI" target="_blank" rel="noopener">SeedVR2_comfyUI（配布ファイル）</a>（numz（Hugging Face））</li>
+          <li id="src-36"><a href="https://huggingface.co/briaai/RMBG-2.0" target="_blank" rel="noopener">RMBG-2.0（モデルカード）</a>（briaai（Hugging Face））</li>
+          <li id="src-37"><a href="https://docs.comfy.org/installation/system_requirements" target="_blank" rel="noopener">ComfyUI System Requirements</a>（ComfyUI）</li>
+          <li id="src-38"><a href="https://aigentlab.tech/articles/local-gazou-seisei-osusume-2026/" target="_blank" rel="noopener">ローカル画像生成AIおすすめ2選｜PC別【2026年12月】</a>（AIgent Lab）</li>
+          <li id="src-39"><a href="https://docs.comfy.org/basic-concepts/workflow" target="_blank" rel="noopener">Workflow</a>（ComfyUI）</li>
+          <li id="src-40"><a href="https://censys.com/blog/comfyui-servers-cryptomining-proxy-botnet/" target="_blank" rel="noopener">Hackers Are Attempting to Turn ComfyUI Servers Into a Cryptomining Proxy Botnet（2026年4月）</a>（Censys）</li>
+          <li id="src-41"><a href="https://ai-heartland.com/security/comfyui-easy-use/" target="_blank" rel="noopener">ComfyUI-Easy-Use 脆弱性｜CVE-2026-123790はv1.4.2で修正</a>（AIハートランド）</li>
+          <li id="src-42"><a href="https://huggingface.co/docs/hub/security-pickle" target="_blank" rel="noopener">Pickle Scanning</a>（Hugging Face）</li>
+          <li id="src-43"><a href="https://www.pref.saitama.lg.jp/a0314/sainokuni/sainokuni-kensei-202611p03.html" target="_blank" rel="noopener">その生成AI画像加工って犯罪で捕まるかも</a>（埼玉県）</li>
+          <li id="src-44"><a href="https://www.bunka.go.jp/seisaku/chosakuken/aiandcopyright.html" target="_blank" rel="noopener">AIと著作権について</a>（文化庁）</li>
+        </ol>
+      </details>
+
+      <details class="sources-box" id="photo-credits">
+        <summary>写真・画像の出典（1件）</summary>
+        <ol class="sources">
+          <li>液晶ペンタブレットで下描きをする手元。縮小・トリミング<br>写真: David Revoy／<a href="https://commons.wikimedia.org/wiki/File:Penciling_on_Wacom_Cintiq_13HD_by_David_Revoy.jpg" target="_blank" rel="noopener">Wikimedia Commons</a>（<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>）</li>
+        </ol>
+      </details>
+
+      <nav class="series-nav" aria-label="ローカルLLMノート シリーズ">
+        <p class="series-nav-title">ローカルLLMノート（全13回）</p>
+        <ol>
+          <li><a href="local-llm-hajimekata.html">ローカルLLMの始め方（入門）</a></li>
+          <li><a href="local-llm-pc.html">パソコンの選び方：メモリ・VRAMの計算</a></li>
+          <li><a href="local-llm-tools.html">ツールの選び方と設定</a></li>
+          <li><a href="local-llm-strata.html">Strata：大きなMoEを家庭のGPUで</a></li>
+          <li><a href="local-llm-model-kihon.html">モデルの基本と保存・バックアップ</a></li>
+          <li><a href="local-llm-models-2026.html">モデル一覧（2026年12月）</a></li>
+          <li><a href="local-llm-uncensored.html">制限を外したモデル（Uncensored）</a></li>
+          <li><a href="local-llm-katsuyou.html">活用と安全</a></li>
+          <li><a href="local-llm-models-home-2026.html">家庭向けモデルの詳しい比較</a></li>
+          <li><span aria-current="page">画像を作る・直すモデル</span></li>
+          <li><a href="local-llm-video-2026.html">動画を作るモデル</a></li>
+          <li><a href="local-llm-audio-2026.html">音声のモデル：文字起こし・読み上げ・音楽</a></li>
+          <li><a href="local-llm-other-2026.html">そのほかの分野：OCR・翻訳・検索・3D</a></li>
+        </ol>
+      </nav>
+
+      <aside class="disclaimer">
+        <p>
+          調査日の時点の情報です。モデルの公開や点数、ライセンスの条件、ソフトの対応は、そのあと変わったり取り下げられたりすることがあります。
+        </p>
+      </aside>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <a class="footer-brand" href="../index.html"><svg class="logo-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" style="fill:var(--accent)"/><rect x="13" y="15" width="38" height="11" rx="3.5" style="fill:var(--accent-ink)"/><path d="M17 30h30v14.5A4.5 4.5 0 0 1 42.5 49h-21A4.5 4.5 0 0 1 17 44.5z" style="fill:var(--accent-ink)"/><rect x="26" y="35" width="12" height="4.5" rx="2.25" style="fill:var(--accent)"/></svg>雑学アーカイブ</a>
+      <p class="footer-tagline">調べたことを、書きためているノートです。</p>
+      <ul class="footer-nav">
+        <li><a href="../index.html">記事一覧</a></li>
+        <li><a href="../about.html">このサイトについて</a></li>
+        <li><a href="../privacy.html">プライバシーポリシー</a></li>
+        <li><a href="../feed.xml">RSS（新着記事）</a></li>
+        <li><a href="https://github.com/atsatshub/research-notes/issues" target="_blank" rel="noopener">お問い合わせ（GitHub）</a></li>
+      </ul>
+      <p>掲載情報は各記事の調査日時点のものです。正確性には注意していますが、内容を保証するものではありません。</p>
+      <p class="copyright">© 2026 雑学アーカイブ</p>
+    </div>
+  </footer>
+  <script src="../assets/article.js" defer></script>
+</body>
+</html>
