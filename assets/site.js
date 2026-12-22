@@ -8,7 +8,8 @@
      広い画面では本文の横に目次を出し、いま読んでいる章に印を付ける（メニューの目次にも）、
      記事の最後に「関連する記事」を出す（assets/related/記事名.html の4件だけを読む。
      読めないときは index.html を読み、同じカテゴリの記事。サムネイルの写真の出典も添える）
-  4. トップページ: 記事の検索（空白で区切ると、すべてを含む記事）・カテゴリ絞り込み、
+  4. トップページ: 記事の検索（空白か助詞で区切った言葉を、すべて含む記事。言い換え（SYNONYMS）でも当て、
+     関連の高い順に並べる。ぴったりの記事がないときは近い記事を出す）・カテゴリ絞り込み、
      カテゴリごとの「残りを表示」、調査日からの経過。
      検索は、カードの題名・説明に加えて、記事の中の見出し・要点まで探す
      （assets/search-index.json を、検索欄を使うときに読む。一致した章へのリンクをカードの下に出す）。
@@ -26,7 +27,7 @@
      - 例外として、閲覧者が自分の GitHub の非公開リポジトリと鍵を設定したときだけ、
        読んだ記事の記録とお気に入りをそのリポジトリ（api.github.com）と揃え、ほかの端末でも印を出す
        （設定の入口は「#sync-setup」を付けて開いたメニュー。くわしくは下の「GitHub と揃える」）
-  6. 記事ページの道具: 見出しへのリンクのコピー、横に長い表の「横にスクロールできます」、
+  6. 記事ページの道具: 指示文の箱（.note.prompt）のコピーボタン、見出しへのリンクのコピー、横に長い表の「横にスクロールできます」、
      誤りを知らせるリンク（GitHub の Issue）。検索結果から章へ移るときは、検索語を記事の中で目立たせる
   7. 期限のある記事（セール・催しなど）: 期限（data-ends="YYYY-MM-DD"、その日まで）を過ぎたら、
      記事の冒頭の知らせ（p.ended-note）を出し、記事カードに「終了」の印を付ける。
@@ -1800,6 +1801,54 @@
       disclaimer.appendChild(report);
     }
 
+    // 指示文の箱（.note.prompt）に「コピー」ボタンを付ける
+    Array.prototype.forEach.call(article.querySelectorAll(".note.prompt"), function (note) {
+      var title = note.querySelector(".box-title");
+      var paras = Array.prototype.filter.call(note.querySelectorAll("p, li"), function (x) {
+        return x !== title;
+      });
+      if (!title || !paras.length) return;
+      var btn = el("button", { type: "button", class: "copy-btn" }, "コピー");
+      btn.setAttribute("aria-label", title.textContent.trim() + "をコピー");
+      var said = el("span", { class: "sr-only", role: "status" });
+      var timer = null;
+      btn.addEventListener("click", function () {
+        // <br> は改行に、出典の番号は除いて、見たままの文にする
+        var text = paras.map(function (x) {
+          var c = x.cloneNode(true);
+          Array.prototype.forEach.call(c.querySelectorAll("a.ref"), function (n) {
+            n.remove();
+          });
+          Array.prototype.forEach.call(c.querySelectorAll("br"), function (n) {
+            n.parentNode.replaceChild(document.createTextNode("\u0001"), n);
+          });
+          return c.textContent.replace(/\s+/g, " ").replace(/ ?\u0001 ?/g, "\n").trim();
+        }).join("\n");
+        copyText(text, function (ok) {
+          var label = ok ? "コピーしました" : "長押しでコピー";
+          if (!ok) {
+            // コピーできないブラウザでは、文を選んだ状態にする
+            var range = document.createRange();
+            range.setStartBefore(paras[0]);
+            range.setEndAfter(paras[paras.length - 1]);
+            var sel = window.getSelection();
+            sel.removeAllRanges();
+            sel.addRange(range);
+          }
+          btn.textContent = label;
+          said.textContent = label;
+          clearTimeout(timer);
+          timer = setTimeout(function () {
+            btn.textContent = "コピー";
+            said.textContent = "";
+          }, 2500);
+        });
+      });
+      title.insertAdjacentElement("afterend", btn);
+      btn.insertAdjacentElement("afterend", said);
+      note.classList.add("has-copy");
+    });
+
     // 印刷時は折りたたみをすべて開く（印刷後に元へ戻す）
     var closed = [];
     window.addEventListener("beforeprint", function () {
@@ -1838,6 +1887,200 @@
       });
   }
 
+  // 言い換え（同じ段の言葉は、どれで探しても当たるようにする。ぴったりの記事が少ないときだけ使う）
+  var SYNONYMS = [
+    ["勉強", "勉強法", "学習", "学習法", "学び", "学ぶ", "覚え", "復習"],
+    ["料金", "値段", "価格", "費用", "月額", "相場", "金額", "有料"],
+    ["期限", "締め切り", "締切", "までに"],
+    ["買い方", "選び方", "買う", "買い替え", "選ぶ"],
+    ["使い方", "始め方", "活用", "使う", "操作"],
+    ["作り方", "作る", "自作"],
+    ["出張", "滞在"],
+    ["パソコン", "pc"],
+    ["スマホ", "スマートフォン"],
+    ["車", "クルマ", "自動車"],
+    ["旅行", "観光", "行き先"],
+    ["節約", "お得", "安く", "コスパ"],
+    ["値上がり", "値上げ", "高騰", "上がった"],
+    ["投資", "nisa", "株式", "ideco"],
+    ["病院", "医療", "医療費"],
+    ["退職", "定年"],
+    ["補助金", "補助", "給付", "助成"],
+    ["引っ越し", "引越", "引越し", "転居"],
+    ["健診", "健康診断"],
+    ["英会話", "会話"],
+    ["翻訳", "和訳", "英訳"],
+    ["法律", "法令"],
+    ["chatgpt", "生成ai"],
+    ["動画", "映像"],
+    ["家", "住宅", "住まい"]
+  ];
+  var ENDINGS = [
+    [/(いつまで|締切日|締め切り日)$/, "期限"],
+    [/(いくら|おいくら)$/, "料金"],
+    [/(とは|とは何|って何|は何|ですか|ますか|を教えて|教えて|のやり方|やり方|の方法|方法|について|したい|おすすめ|オススメ|[?？。!！])$/, ""]
+  ];
+
+  // 「英語の勉強」→「英語」「勉強」、「ふるさと納税 いつまで」→「ふるさと納税」「期限」のように分ける
+  function looseTerms(terms) {
+    var out = [];
+    terms.forEach(function (raw) {
+      var t = raw;
+      var extra = "";
+      for (var i = 0; i < 3; i++) {
+        var before = t;
+        ENDINGS.forEach(function (e) {
+          if (!e[0].test(t)) return;
+          t = t.replace(e[0], "");
+          if (e[1]) extra = e[1];
+        });
+        if (t === before) break;
+      }
+      if (t !== raw) t = t.replace(/(から|まで|の|を|に|は|が|で|と)$/, "");
+      // 漢字・カタカナ・英数字にはさまれた助詞で切る（前後どちらかがひらがなのときは切らない）
+      for (var k = 0; k < 2; k++) {
+        t = t.replace(/([^ぁ-ん\s])(について|から|まで|には|では|への|での|の|を|に|は|が|で|と|や|も|へ)([^ぁ-ん\s])/g, "$1 $3");
+      }
+      t.split(" ").concat(extra ? [extra] : []).forEach(function (x) {
+        if (x && out.indexOf(x) === -1) out.push(x);
+      });
+    });
+    return out.length ? out : terms;
+  }
+
+  // その言葉と、言い換え。先頭がその言葉そのもの
+  function wordsFor(t) {
+    var out = [t];
+    SYNONYMS.forEach(function (g) {
+      if (g.indexOf(t) === -1) return;
+      g.forEach(function (w) {
+        if (out.indexOf(w) === -1) out.push(w);
+      });
+    });
+    return out;
+  }
+
+  // つながった言葉（中国出張）を2つに分ける候補。カタカナ語と英数字の語の途中では切らない
+  function splitsOf(t) {
+    var out = [];
+    for (var i = 2; i <= t.length - 2; i++) {
+      var pair = t.charAt(i - 1) + t.charAt(i);
+      if (/^[ァ-ヶー]{2}$/.test(pair) || /^[a-z0-9]{2}$/.test(pair) || /^[ぁ-ん]/.test(t.charAt(i))) continue;
+      out.push([t.slice(0, i), t.slice(i)]);
+    }
+    return out;
+  }
+
+  // 記事のどこにあるかで点を付ける（題名の前半がいちばん高い）。なければ 0
+  function wordScore(it, w) {
+    var card = it.main.indexOf(w) !== -1 ? 12 : it.sub.indexOf(w) !== -1 ? 8 : it.text.indexOf(w) !== -1 ? 5 : 0;
+    var n = 0; // その言葉がある章の数
+    var top = 0;
+    if (it.deep) {
+      it.deep.secs.forEach(function (s) {
+        if (s.text.indexOf(w) === -1) return;
+        n++;
+        var inHead = s.heads.some(function (h) {
+          return h.text.indexOf(w) !== -1;
+        });
+        top = Math.max(top, s.titleText.indexOf(w) !== -1 ? 4 : inHead ? 3 : 1.5);
+      });
+      if (!n && it.deep.text.indexOf(w) !== -1) top = 2; // 要点まとめだけにある
+    }
+    top = Math.max(top, card);
+    return top ? top + Math.min(n, 5) * 0.3 : 0;
+  }
+
+  // 言い換えと、分けた言葉まで含めた点と、当たった言葉
+  function looseScore(it, t) {
+    var best = { score: 0, words: [] };
+    function tryWord(x) {
+      var top = { score: 0, words: [] };
+      wordsFor(x).forEach(function (w, i) {
+        var v = wordScore(it, w) * (i ? 0.6 : 1);
+        if (v > top.score) top = { score: v, words: [w] };
+      });
+      return top;
+    }
+    best = tryWord(t);
+    if (best.score) return best;
+    splitsOf(t).forEach(function (p) {
+      var a = tryWord(p[0]);
+      var b = a.score ? tryWord(p[1]) : a;
+      if (!a.score || !b.score) return;
+      var v = Math.min(a.score, b.score) + Math.max(a.score, b.score) * 0.3;
+      if (v > best.score) best = { score: v, words: a.words.concat(b.words) };
+    });
+    return best;
+  }
+
+  var ENOUGH = 5; // 1語で探して、ぴったりの記事がこの数以上あれば、言い換えは探さない
+  var NEAR_MAX = 6; // ぴったりの記事がないときに出す、近い記事の数
+
+  // 検索の本体。返すもの: 記事ごとの点（by[slug]）と当たった言葉（words[slug]）、探し方（mode）
+  //   "all"  … 打った言葉がすべてある記事
+  //   "loose"… 助詞で分けた言葉・言い換えが、すべてある記事も足した
+  //   "near" … すべてある記事がないので、言葉の一部がある記事を近い順に
+  function searchItems(items, terms) {
+    var res = { mode: "all", by: {}, words: {}, count: 0 };
+    if (!terms.length) return res;
+    items.forEach(function (it) {
+      var sum = 0;
+      var ok = terms.every(function (t) {
+        var v = wordScore(it, t);
+        sum += v;
+        return v > 0;
+      });
+      if (!ok) return;
+      res.by[it.slug] = sum / terms.length;
+      res.words[it.slug] = terms;
+      res.count++;
+    });
+    if (terms.length < 2 && res.count >= ENOUGH) return res;
+    var parts = looseTerms(terms);
+    var rows = items.map(function (it) {
+      return { it: it, hits: parts.map(function (t) { return looseScore(it, t); }) };
+    });
+    var added = 0;
+    rows.forEach(function (row) {
+      if (!row.hits.every(function (h) { return h.score > 0; })) return;
+      var known = res.by.hasOwnProperty(row.it.slug);
+      add(row, 0);
+      if (!known) added++;
+    });
+    if (added) res.mode = "loose";
+    if (res.count || parts.length < 2) return res;
+    // 近い記事: めずらしい言葉に当たった記事ほど上に
+    var weight = parts.map(function (t, i) {
+      var df = rows.filter(function (row) { return row.hits[i].score > 0; }).length;
+      return df ? Math.log(1 + items.length / df) : 0;
+    });
+    rows.map(function (row) {
+      var v = row.hits.reduce(function (m, h, i) { return m + h.score * weight[i]; }, 0);
+      return { row: row, v: v };
+    }).filter(function (x) { return x.v > 0; })
+      .sort(function (a, b) { return b.v - a.v; })
+      .slice(0, NEAR_MAX)
+      .forEach(function (x) { add(x.row, x.v); });
+    if (res.count) res.mode = "near";
+    return res;
+
+    function add(row, v) {
+      var words = [];
+      var sum = 0;
+      row.hits.forEach(function (h) {
+        sum += h.score;
+        words = words.concat(h.words);
+      });
+      v = v || sum / row.hits.length;
+      if (!res.by.hasOwnProperty(row.it.slug)) {
+        res.count++;
+        res.words[row.it.slug] = words;
+      }
+      res.by[row.it.slug] = Math.max(v, res.by[row.it.slug] || 0);
+    }
+  }
+
   var PER_CATEGORY = 4; // カテゴリごとに最初に見せる件数（これより2件以上多いときだけ、残りをたたむ）
   var FLAT_PAGE = 24; // 「新しい順」で最初に見せる件数（「さらに表示」でこの数ずつ増やす）
   // まとめる前のカテゴリ名（共有・ブックマークされた ?cat= のURLを、いまのカテゴリで開くため）
@@ -1871,10 +2114,16 @@
 
     var groups = readGroups(document).map(function (g) {
       g.items = g.lis.map(function (li) {
+        var titleEl = li.querySelector(".article-card-title");
+        var subEl = titleEl ? titleEl.querySelector(".article-card-sub") : null;
+        var whole = normalize(titleEl ? titleEl.textContent : "");
+        var sub = normalize(subEl ? subEl.textContent : "");
         return {
           li: li,
           group: g,
           slug: slugOf(li),
+          main: sub ? whole.slice(0, whole.length - sub.length) : whole, // 題名の前半
+          sub: sub, // 題名の後半
           seq: parseInt(li.getAttribute("data-seq"), 10) || 0,
           isNew: false, // 前回の訪問より後に追加された記事か
           text: normalize(li.textContent + " " + g.heading.textContent),
@@ -2026,18 +2275,32 @@
       flatList.insertAdjacentElement("afterend", flatMore);
     }
 
+    var firstViewBtn = switchWrap.querySelector(".view-btn");
+
     // 新しい順・古い順のときの並び（カテゴリ別のときは使わない）
     function flatOrder() {
       return view === "old" ? byOldest : byNewest;
     }
 
-    // 記事カードを、並び順に合った場所へ移す（新しい順・古い順: ひとつの一覧へ。カテゴリ別: 元のカテゴリへ、元の順で）
-    function placeItems() {
-      if (view) {
-        flatOrder().forEach(function (it) {
+    // 記事カードを、並び順に合った場所へ移す（新しい順・古い順・検索中: ひとつの一覧へ。カテゴリ別: 元のカテゴリへ、元の順で）
+    var relevance = false; // 検索結果を、関連の高い順で出しているか
+    var order = allItems; // ひとつの一覧で出すときの並び
+    var placed = "groups"; // いま並んでいる形（同じなら動かさない）
+    function placeItems(searching) {
+      relevance = !!major && !view && searching;
+      if (view || relevance) {
+        order = relevance ? byRelevance() : flatOrder();
+        var key = order.map(function (it) {
+          return it.seq;
+        }).join(",");
+        if (placed === key) return;
+        placed = key;
+        order.forEach(function (it) {
           flatList.appendChild(it.li);
         });
       } else {
+        if (placed === "groups") return;
+        placed = "groups";
         allItems.forEach(function (it) {
           it.group.list.appendChild(it.li);
         });
@@ -2083,7 +2346,22 @@
         });
     }
 
-    // カテゴリの絞り込みと、検索語（すべての語を、カードか記事の中の見出し・要点に含む）に合うか
+    // いまの検索語で探した結果（render のたびに作り直す）
+    var found = searchItems([], []);
+
+    function runSearch(terms) {
+      found = searchItems(allItems.filter(inList), terms);
+      return found;
+    }
+
+    // お気に入り・保存した記事だけを見ているときの絞り込み
+    function inList(it) {
+      if (listMode === "saved") return saved.indexOf(it.slug) !== -1;
+      if (listMode === "fav") return favs.indexOf(it.slug) !== -1;
+      return true;
+    }
+
+    // カテゴリの絞り込みと、検索の結果に合うか
     function matches(it, terms) {
       if (active && it.group.name !== active) return false;
       return matchesAnyCategory(it, terms);
@@ -2091,10 +2369,14 @@
 
     // カテゴリを問わずに当たるか（カテゴリのボタンの件数に使う）
     function matchesAnyCategory(it, terms) {
-      if (listMode === "saved" && saved.indexOf(it.slug) === -1) return false;
-      if (listMode === "fav" && favs.indexOf(it.slug) === -1) return false;
-      return terms.every(function (t) {
-        return it.text.indexOf(t) !== -1 || (!!it.deep && it.deep.text.indexOf(t) !== -1);
+      if (!inList(it)) return false;
+      return !terms.length || found.by.hasOwnProperty(it.slug);
+    }
+
+    // 並び順を選んでいないときの検索結果は、関連の高い順（同じ点なら新しい順）に1つの一覧で出す
+    function byRelevance() {
+      return byNewest.slice().sort(function (a, b) {
+        return (found.by[b.slug] || 0) - (found.by[a.slug] || 0) || byNewest.indexOf(a) - byNewest.indexOf(b);
       });
     }
 
@@ -2112,6 +2394,9 @@
     // 検索語に一致した章へのリンクを、カードの下に3件まで出す（移動先は章の先頭）
     function updateHits(it, terms) {
       var found = [];
+      terms = terms.filter(function (t, i) {
+        return terms.indexOf(t) === i;
+      });
       if (terms.length && it.deep) {
         it.deep.secs.forEach(function (s, order) {
           var n = terms.filter(function (t) {
@@ -2168,16 +2453,18 @@
     function render() {
       var terms = searchTerms(input.value);
       var filtering = terms.length > 0 || !!active || !!listMode;
-      var flat = view === "new" || view === "old";
+      runSearch(terms);
+      placeItems(terms.length > 0);
+      var flat = view === "new" || view === "old" || relevance;
       var shown = 0;
       var groupsShown = 0;
       flatList.hidden = !flat;
       if (flat) {
-        flatOrder().forEach(function (it) {
+        order.forEach(function (it) {
           var hit = matches(it, terms);
           // 絞り込んでいないときは、最初の24件だけ出す（「さらに表示」で増やす）
           it.li.hidden = !hit || (!filtering && shown >= flatLimit);
-          updateHits(it, hit ? terms : []);
+          updateHits(it, hit && terms.length ? found.words[it.slug] || terms : []);
           if (hit) shown++;
         });
         groups.forEach(function (g) {
@@ -2198,7 +2485,7 @@
             // 絞り込んでいないときは、多いカテゴリの5件目以降をたたむ
             var folded = !filtering && !g.expanded && !!g.moreBtn && i >= PER_CATEGORY;
             it.li.hidden = !hit || folded;
-            updateHits(it, hit ? terms : []);
+            updateHits(it, []);
             if (hit) visible++;
           });
           g.parts.forEach(function (p) {
@@ -2209,7 +2496,7 @@
           if (visible) groupsShown++;
         });
       }
-      if (majorTitle) majorTitle.textContent = flat ? (view === "old" ? "記事一覧（古い順）" : "記事一覧（新しい順）") : majorTitleText;
+      if (majorTitle) majorTitle.textContent = relevance ? "検索結果（関連の高い順）" : flat ? (view === "old" ? "記事一覧（古い順）" : "記事一覧（新しい順）") : majorTitleText;
       // 見出しの横の件数は、絞り込み中は「いま並んでいる数」にする
       if (catNote) {
         if (!filtering) catNote.textContent = flat ? "全" + total + "件" : groups.length + "カテゴリ・全" + total + "件";
@@ -2231,9 +2518,11 @@
         c.count.textContent = String(n);
         c.btn.classList.toggle("is-empty", countHits && n === 0);
       });
+      if (firstViewBtn) firstViewBtn.textContent = terms.length ? "関連の高い順" : "カテゴリ別";
+      var how = !terms.length || !shown ? "" : found.mode === "near" ? "ぴったり合う記事がないので、近い記事を" : found.mode === "loose" ? "言い換えも含めて" : "";
       var deepNote = terms.length && deepState === "ready" ? "。記事の中の見出し・要点も検索" : "";
       if (listMode && !terms.length && !active) count.textContent = (listMode === "fav" ? "お気に入り " : "保存した記事 ") + shown + "件（全" + total + "件）";
-      else count.textContent = filtering ? shown + "件見つかりました（全" + total + "件" + deepNote + "）" : "全" + total + "件の記事";
+      else count.textContent = filtering ? how + shown + "件見つかりました（全" + total + "件" + deepNote + "）" : "全" + total + "件の記事";
       if (empty) {
         var listEmpty = "";
         if (listMode === "fav" && !favs.length) listEmpty = "お気に入りはまだありません。記事の題名の下にある「☆ お気に入り」を押すと、ここに並びます。";
@@ -2256,10 +2545,10 @@
       if (!major) return;
       view = value;
       flatLimit = FLAT_PAGE;
+      placed = "";
       Array.prototype.forEach.call(switchWrap.querySelectorAll(".view-btn"), function (b) {
         b.setAttribute("aria-pressed", b.getAttribute("data-view") === value ? "true" : "false");
       });
-      placeItems();
       render();
     }
 
@@ -2329,6 +2618,7 @@
     var randomBtn = el("button", { type: "button", class: "random-btn" }, "どれか1本開く");
     randomBtn.addEventListener("click", function () {
       var terms = searchTerms(input.value);
+      runSearch(terms);
       var pool = allItems.filter(function (it) {
         return matches(it, terms);
       });
@@ -2415,7 +2705,6 @@
     });
 
     box.hidden = false;
-    if (view) placeItems();
     render();
     // 検索語つきで開いたとき（メニューや 404 の検索から）は、すぐに記事の中まで探す
     if (state.q) loadDeep();
