@@ -57,6 +57,7 @@
 | shokugyo-taiken-2026 | 2027-04 | 新年度の募集（おためし協力隊・職場体験・トライアル雇用） |
 | tenshoku-agent-site-2026 | 2027-06 | 職業紹介の統計と手数料の新しい年 |
 | **資格・語学・学び直し** | | |
+| ai-eigo-gakushu-2026 | 2027-06 | アプリを作れるAIの条件（Claude・Gemini・ChatGPT）、英語アプリの値段、DuolingoのMax廃止のあと |
 | shuccho-chugokugo | 2027-12 | 教材のリンクと、緊急の電話番号（言葉そのものはほぼ変わらない） |
 | gijutsushi-kikai-kagaku-2026 | 2027-04 | 令和8年度の最終合格（3月）と、令和9年度の受験の案内 |
 | ai-benkyo-shikaku-2026 | 2027-06 | AIサービスの機能と料金 |
