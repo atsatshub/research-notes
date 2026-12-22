@@ -20,6 +20,7 @@
 */
 const { chromium } = require("playwright");
 const fs = require("fs");
+const http = require("http");
 const path = require("path");
 
 const root = path.resolve(__dirname, "..");
@@ -150,7 +151,17 @@ const url = (f) => "file://" + path.join(root, f);
   const ip = await b.newPage({ viewport: { width: 375, height: 800 } });
   const errs = [];
   ip.on("pageerror", (e) => errs.push(e.message));
-  await ip.goto(url("index.html"));
+  // 検索用のデータは file:// では読めないので、トップだけ手元のサーバーから開く
+  const types = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".jpg": "image/jpeg" };
+  const srv = http.createServer((req, res) => {
+    const file = path.join(root, path.normalize(decodeURIComponent(req.url.split("?")[0])));
+    fs.readFile(file, (e, data) => {
+      res.writeHead(e ? 404 : 200, { "content-type": types[path.extname(file)] || "application/octet-stream" });
+      res.end(e ? "" : data);
+    });
+  });
+  await new Promise((done) => srv.listen(0, "127.0.0.1", done));
+  await ip.goto(`http://127.0.0.1:${srv.address().port}/index.html`);
   // 新着記事（.latest-list）は一覧の複製なので数えない
   const total = await ip.$$eval("ul.article-list:not(.latest-list) > li > .article-card", (a) => a.length);
   ok((await ip.$$eval("ul.article-list:not(.latest-list) .article-card-thumb", (t) => t.length)) === total, "index: サムネイルのない記事カードがある（tools/make_thumbs.py）");
@@ -172,7 +183,7 @@ const url = (f) => "file://" + path.join(root, f);
     ["SSD", "pc-storage-zousetsu-2026"],
   ]) {
     await ip.fill("#article-search", q);
-    await ip.waitForFunction(() => /件見つかりました（全.*見出し/.test(document.querySelector(".article-count").textContent), null, { timeout: 5000 }).catch(() => {});
+    await ip.waitForFunction(() => /件見つかりました（全.*見出し/.test(document.querySelector(".article-count").textContent), null, { timeout: 5000 }).catch(() => ok(false, `index: 「${q}」で、記事の中の見出しを探していない`));
     const top = await ip.$$eval("ul.article-list > li", (l) => l.filter((x) => x.offsetParent).slice(0, 2).map((x) => x.querySelector(".article-card").getAttribute("href")));
     ok(top.includes(`articles/${want}.html`), `index: 「${q}」で ${want} が上に出ない（${top.join("、")}）`);
   }
@@ -182,6 +193,7 @@ const url = (f) => "file://" + path.join(root, f);
   ok((await ip.evaluate(() => document.documentElement.scrollWidth)) <= 375, "index: 横にはみ出す");
   console.log("checked index.html（" + total + "件）");
 
+  srv.close();
   await b.close();
   notes.forEach((n) => console.log("  NOTE", n));
   console.log(fail ? `${fail} FAILURES` : "ALL OK");
