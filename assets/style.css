@@ -1146,6 +1146,18 @@ article strong {
   color: var(--text-muted);
 }
 
+/* 写真・図・グラフのすぐ下に本文や表が続くとき、くっつかないように間をあける */
+.photo:not(:last-child),
+.diagram:not(:last-child),
+.bar-chart:not(:last-child) {
+  margin-bottom: 18px;
+}
+
+/* 中国語の発音記号（ピンイン）。日本語のフォントでは ǎ・ǐ などの幅が広がるので、欧文のフォントで出す */
+.pinyin {
+  font-family: "Helvetica Neue", Arial, Roboto, "Liberation Sans", sans-serif;
+}
+
 /* 記事の冒頭（要点まとめの下）に置く写真は、少し間をあける */
 .summary + .photo {
   margin: 16px 0 20px;
