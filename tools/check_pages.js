@@ -40,6 +40,8 @@ const url = (f) => "file://" + path.join(root, f);
     }
   };
 
+  const hasPrompt = (f) => /class="note prompt"/.test(fs.readFileSync(path.join(root, f), "utf8"));
+
   for (const f of files) {
     for (const [w, scheme] of [[375, "light"], [375, "dark"], [1024, "light"], [1024, "dark"]]) {
       const p = await b.newPage({ viewport: { width: w, height: 800 }, colorScheme: scheme });
@@ -109,6 +111,30 @@ const url = (f) => "file://" + path.join(root, f);
       await c2.close();
     }
 
+    // 指示文のコピー（ボタンの数と、題名を除いた文が入るか）
+    if (hasPrompt(f)) {
+      const c4 = await b.newContext({ viewport: { width: 375, height: 740 } });
+      await c4.addInitScript(() => Object.defineProperty(navigator, "clipboard", { value: { writeText: (t) => ((window.__copied = t), Promise.resolve()) } }));
+      const cp = await c4.newPage();
+      await cp.goto(url(f));
+      const n = await cp.$$eval(".note.prompt", (x) => x.length);
+      ok((await cp.$$eval(".note.prompt > .copy-btn", (x) => x.length)) === n, `${f}: コピーボタンのない指示文がある`);
+      const res = await cp.evaluate(async () => {
+        const out = [];
+        for (const x of document.querySelectorAll(".note.prompt")) {
+          for (let d = x.closest("details"); d; d = d.parentElement.closest("details")) d.open = true;
+          window.__copied = "";
+          x.querySelector(".copy-btn").click();
+          await new Promise((r) => setTimeout(r, 0));
+          const br = x.querySelectorAll("br").length;
+          out.push(window.__copied.length > 10 && window.__copied.split("\n").length > br && !/\[\d+\]/.test(window.__copied));
+        }
+        return out;
+      });
+      ok(res.every(Boolean), `${f}: コピーした指示文が違う ${res}`);
+      await c4.close();
+    }
+
     // 印刷（ダーク設定）
     const c3 = await b.newContext({ colorScheme: "dark" });
     const pr = await c3.newPage();
@@ -133,6 +159,25 @@ const url = (f) => "file://" + path.join(root, f);
   await ip.fill("#article-search", "zzzz-no-hit");
   await ip.waitForTimeout(100);
   ok(await ip.isVisible(".search-empty"), "index: 該当なしの表示が出ない");
+  // ふだんの言葉で探して、その記事が上から2件までに出るか（assets/site.js の searchItems）
+  for (const [q, want] of [
+    ["英語の勉強", "ai-eigo-gakushu-2026"],
+    ["中国出張", "qingdao-shuccho-2026"],
+    ["ふるさと納税 いつまで", "furusato-nozei-2026"],
+    ["パソコンの買い方", "pc-kosupa-kaikata-2026"],
+    ["AIの料金", "ai-yuryo-plan-2026"],
+    ["ITパスポートの勉強法", "it-passport-1week"],
+    ["ロードバイク おすすめ", "roadbike-hajimekata"],
+    ["確定申告のやり方", "kakutei-shinkoku-2026"],
+    ["SSD", "pc-storage-zousetsu-2026"],
+  ]) {
+    await ip.fill("#article-search", q);
+    await ip.waitForFunction(() => /件見つかりました（全.*見出し/.test(document.querySelector(".article-count").textContent), null, { timeout: 5000 }).catch(() => {});
+    const top = await ip.$$eval("ul.article-list > li", (l) => l.filter((x) => x.offsetParent).slice(0, 2).map((x) => x.querySelector(".article-card").getAttribute("href")));
+    ok(top.includes(`articles/${want}.html`), `index: 「${q}」で ${want} が上に出ない（${top.join("、")}）`);
+  }
+  await ip.fill("#article-search", "");
+  ok((await ip.$$eval(".flat-list > li", (l) => l.length)) === 0, "index: 検索をやめても、カテゴリ別の並びに戻らない");
   ok(errs.length === 0, "index: JSエラー " + errs);
   ok((await ip.evaluate(() => document.documentElement.scrollWidth)) <= 375, "index: 横にはみ出す");
   console.log("checked index.html（" + total + "件）");
