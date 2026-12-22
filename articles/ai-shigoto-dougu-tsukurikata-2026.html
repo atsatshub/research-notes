@@ -1,0 +1,691 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#2f55c9">
+  <title>仕事の小さな道具をAIに作らせる：集計・突き合わせ・ファイル整理の指示文と、検算のしかた（2026年版）｜雑学アーカイブ</title>
+  <meta name="description" content="毎月のCSV集計、2つの表の突き合わせ、ファイル名の整理を、AIに作らせる小さな道具で片付ける方法。そのまま貼れる指示文5つと画面の図、見本を動かして見つけた間違い、5つの検算のしかた、会社で使う前に確かめることをまとめたノート。">
+  <link rel="canonical" href="https://atsatshub.github.io/research-notes/articles/ai-shigoto-dougu-tsukurikata-2026.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="雑学アーカイブ">
+  <meta property="og:title" content="仕事の小さな道具をAIに作らせる：集計・突き合わせ・ファイル整理の指示文と、検算のしかた（2026年版）">
+  <meta property="og:description" content="毎月のCSV集計、2つの表の突き合わせ、ファイル名の整理を、AIに作らせる小さな道具で片付ける方法。そのまま貼れる指示文5つと画面の図、見本を動かして見つけた間違い、5つの検算のしかた、会社で使う前に確かめることをまとめたノート。">
+  <meta property="og:url" content="https://atsatshub.github.io/research-notes/articles/ai-shigoto-dougu-tsukurikata-2026.html">
+  <meta property="og:image" content="https://atsatshub.github.io/research-notes/articles/images/ai-shigoto-dougu-tsukurikata-2026/soroban.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" type="application/rss+xml" title="雑学アーカイブ 新着記事" href="../feed.xml">
+  <link rel="stylesheet" href="../assets/style.css">
+  <script src="../assets/site.js"></script>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../assets/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"仕事の小さな道具をAIに作らせる：集計・突き合わせ・ファイル整理の指示文と、検算のしかた（2026年版）","description":"毎月のCSV集計、2つの表の突き合わせ、ファイル名の整理を、AIに作らせる小さな道具で片付ける方法。そのまま貼れる指示文5つと画面の図、見本を動かして見つけた間違い、5つの検算のしかた、会社で使う前に確かめることをまとめたノート。","inLanguage":"ja","datePublished":"2026-12-22","dateModified":"2026-12-22","mainEntityOfPage":"https://atsatshub.github.io/research-notes/articles/ai-shigoto-dougu-tsukurikata-2026.html","image":["https://atsatshub.github.io/research-notes/assets/ogp.png","https://atsatshub.github.io/research-notes/articles/images/ai-shigoto-dougu-tsukurikata-2026/soroban.jpg"],"author":{"@type":"Organization","name":"雑学アーカイブ","url":"https://atsatshub.github.io/research-notes/about.html"},"publisher":{"@type":"Organization","name":"雑学アーカイブ","url":"https://atsatshub.github.io/research-notes/about.html","logo":{"@type":"ImageObject","url":"https://atsatshub.github.io/research-notes/assets/apple-touch-icon.png"}}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://atsatshub.github.io/research-notes/"},{"@type":"ListItem","position":2,"name":"パソコン・ネット・AI","item":"https://atsatshub.github.io/research-notes/?cat=%E3%83%91%E3%82%BD%E3%82%B3%E3%83%B3%E3%83%BB%E3%83%8D%E3%83%83%E3%83%88%E3%83%BBAI"},{"@type":"ListItem","position":3,"name":"仕事の小さな道具をAIに作らせる：集計・突き合わせ・ファイル整理の指示文と、検算のしかた（2026年版）"}]}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">本文へ移動</a>
+  <header class="site-header">
+    <div class="container">
+      <a class="site-title" href="../index.html"><svg class="logo-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" style="fill:var(--accent)"/><rect x="13" y="15" width="38" height="11" rx="3.5" style="fill:var(--accent-ink)"/><path d="M17 30h30v14.5A4.5 4.5 0 0 1 42.5 49h-21A4.5 4.5 0 0 1 17 44.5z" style="fill:var(--accent-ink)"/><rect x="26" y="35" width="12" height="4.5" rx="2.25" style="fill:var(--accent)"/></svg>雑学アーカイブ</a>
+      <nav class="site-nav" aria-label="サイト内"><a class="nav-link" href="../index.html">記事一覧</a><a class="nav-link" href="../about.html">このサイトについて</a></nav>
+    </div>
+  </header>
+
+  <main class="container" id="main">
+    <article>
+      <p class="breadcrumb"><a href="../index.html">トップ</a> › <a href="../index.html?cat=%E3%83%91%E3%82%BD%E3%82%B3%E3%83%B3%E3%83%BB%E3%83%8D%E3%83%83%E3%83%88%E3%83%BBAI">パソコン・ネット・AI</a></p>
+
+      <h1>仕事の小さな道具をAIに作らせる：集計・突き合わせ・ファイル整理の指示文と、検算のしかた（2026年版）</h1>
+
+      <ul class="article-meta">
+        <li>調査日: <time datetime="2026-12-22">2026年12月22日</time></li>
+        <li><span class="tag">パソコン・ネット・AI</span></li>
+      </ul>
+
+      <section class="summary" aria-label="要点まとめ">
+        <p class="summary-title">要点まとめ</p>
+        <ul>
+          <li>小さな道具は、作るより<strong>検算</strong>のほうが大事だった</li>
+          <li>条件を書かずに頼むと、合計が12,010円ずれた</li>
+          <li>「読んだ行＝足した行＋除いた行」を、必ず画面に出させる</li>
+          <li>AIに渡すのは見出しとにせの5行。本物は渡さない</li>
+          <li>ファイル整理は、移動でなくコピー。下見を先に出す</li>
+        </ul>
+      </section>
+
+      <nav class="toc" aria-label="この記事の目次">
+        <p class="toc-title">目次</p>
+        <ol>
+          <li><a href="#sec-1">作る前に、1年で何分浮くか数える</a></li>
+          <li><a href="#sec-2">作り方は5つ。会社のパソコンで動くものから選ぶ</a></li>
+          <li><a href="#sec-3">本物のデータは渡さない</a></li>
+          <li><a href="#sec-4">最初に貼る「共通の指示文」</a></li>
+          <li><a href="#sec-5">道具1：CSVを、月と区分で集計する</a></li>
+          <li><a href="#sec-6">道具2：2つの表を突き合わせる</a></li>
+          <li><a href="#sec-7">道具3：ファイル名をそろえて、コピーする</a></li>
+          <li><a href="#sec-8">道具を作らなくていい仕事</a></li>
+          <li><a href="#sec-9">検算：5つの確かめ方</a></li>
+          <li><a href="#sec-10">直してもらうときの言い方</a></li>
+          <li><a href="#sec-11">長く使うための置き方</a></li>
+          <li><a href="#sec-12">見本を動かして、分かったこと</a></li>
+          <li><a href="#sources">出典</a></li>
+        </ol>
+      </nav>
+
+      <button type="button" class="expand-all" hidden>くわしくをすべて開く</button>
+
+      <h2 id="sec-1">作る前に、1年で何分浮くか数える</h2>
+
+      <p>毎月、CSVを開いて、いらない行を消して、足して、別の表に貼る。1回20分くらいの作業だと、わざわざ誰かに頼むほどでもなく、何年も手でやり続けてしまいます。AIに小さな道具を作らせるなら、ちょうどこのくらいの仕事が向いています。</p>
+
+      <div class="table-wrap">
+        <table>
+          <caption>手でやっている時間を、1年分に直す</caption>
+          <thead><tr><th scope="col">1回の時間</th><th scope="col">回数</th><th scope="col">1年で</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">5分</th><td>毎日（240日）</td><td>20時間</td></tr>
+            <tr><th scope="row">20分</th><td>週に1回（50週）</td><td>約17時間</td></tr>
+            <tr><th scope="row">60分</th><td>月に1回</td><td>12時間</td></tr>
+            <tr><th scope="row">30分</th><td>年に2回</td><td>1時間</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>作って、試して、直すのに半日（4時間）かかるとすると、上の3つは1年で元が取れます。年に2回の作業は、道具にせず手順のメモを残すほうが早そうです。</p>
+
+      <section class="item-card">
+        <h3>道具に向く仕事、向かない仕事</h3>
+        <p class="item-point"><strong>正解を自分で確かめられる</strong>仕事だけを選ぶ</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>向くのは、同じ形の表やファイルを、同じ決まりで扱う仕事</li>
+            <li>集計、2つの表の突き合わせ、ファイル名をそろえる、など</li>
+            <li>向かないのは、毎回やり方を考える仕事や、例外だらけの仕事</li>
+            <li>給与や支払いを、道具の結果だけで確定させるのも向かない</li>
+            <li>企業がAIを一番使っているのは、議事録とメールの補助<a class="ref" href="#src-1">[1]</a></li>
+            <li>文章は読めば直せる。数字は、見ただけでは間違いに気づけない</li>
+          </ul>
+        </details>
+      </section>
+
+      <h2 id="sec-2">作り方は5つ。会社のパソコンで動くものから選ぶ</h2>
+
+      <p>AIは、頼めばどんな形でも作ってくれます。ただ、会社のパソコンでは動かせない形もあるのが困りもの。先に「どの形なら動くか」を決めてから頼むと、やり直しが減ります。</p>
+
+      <div class="table-wrap">
+        <table>
+          <caption>道具の形と、向いている仕事<a class="ref" href="#src-2">[2]</a><a class="ref" href="#src-3">[3]</a><a class="ref" href="#src-4">[4]</a><a class="ref" href="#src-5">[5]</a></caption>
+          <thead><tr><th scope="col">形</th><th scope="col">向く仕事</th><th scope="col">つまずく所</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Excelの式・ピボット</th><td>1枚の表を集計する</td><td>文字になった数字を、だまって飛ばす</td></tr>
+            <tr><th scope="row">Power Query（Excelの機能）</th><td>同じ形のファイルをまとめる</td><td>列の名前がそろっていないと崩れる</td></tr>
+            <tr><th scope="row">HTMLファイル1つ</th><td>CSVの集計、突き合わせ、点検</td><td>ファイルの名前は変えられない</td></tr>
+            <tr><th scope="row">PowerShell（Windowsに付属）</th><td>ファイルのコピーと名前付け</td><td>スクリプトを止めている会社がある</td></tr>
+            <tr><th scope="row">Excelのマクロ（VBA）</th><td>Excelの中のくり返し</td><td>ネットから来たファイルでは動かない</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>迷ったら、HTMLファイル1つがいいと思います。ブラウザで開くだけで動き、何も入れなくて済むからです。Pythonも得意な仕事は多いのですが、自分で入れる手間がかかるので、ここでは外しました。</p>
+
+      <section class="item-card">
+        <h3>道具を作るAIは、無料版から試せる</h3>
+        <p class="item-point"><strong>画面で動かしながら直せる</strong>AIだと、話が早い</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>Claudeの「アーティファクト」は、無料版でも使える<a class="ref" href="#src-6">[6]</a></li>
+            <li>Geminiの「Canvas」も、話しながらアプリを作って直せる<a class="ref" href="#src-7">[7]</a></li>
+            <li>Canvasでは、エラーの中身を画面で見られる<a class="ref" href="#src-7">[7]</a></li>
+            <li>ほかのAIでも、出てきたコードを保存すれば動く</li>
+            <li>メモ帳に貼り、「shukei.html」のような名前で保存する</li>
+            <li>文字コードはUTF-8を選ぶ。開くときはダブルクリック</li>
+            <li>AIの画面の中で、本物のファイルは選ばない。保存してから使う</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>マクロは、メールで受け取った時点で止まる</h3>
+        <p class="item-point">ネットから来たファイルのマクロは、<strong>最初から止まる</strong><a class="ref" href="#src-3">[3]</a></p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>悪いソフトを配る手口に使われてきたための決まり<a class="ref" href="#src-3">[3]</a></li>
+            <li>メールの添付も、この決まりの対象になる<a class="ref" href="#src-3">[3]</a></li>
+            <li>プロパティの「ブロック解除」で動くが、会社の決まりが先<a class="ref" href="#src-3">[3]</a></li>
+            <li>会社がまとめて止めていれば、自分では動かせない<a class="ref" href="#src-3">[3]</a></li>
+            <li>自分だけで使うなら困らない。人に配る道具には向かない</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>PowerShellは、動かなければそこでやめる</h3>
+        <p class="item-point">何も設定していないWindowsでは、<strong>動かない</strong><a class="ref" href="#src-4">[4]</a></p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>Windows PowerShellは、Windowsに最初から入っている<a class="ref" href="#src-5">[5]</a></li>
+            <li>スクリプトを動かせるかは「実行ポリシー」で決まる<a class="ref" href="#src-4">[4]</a></li>
+            <li>会社が決めた設定を、AIに聞いて外すのはやめておく</li>
+            <li>動かなければ、情報システムの担当に使ってよいか聞く</li>
+            <li>文字化けは、「BOM付きUTF-8」で保存すると直ることが多い<a class="ref" href="#src-8">[8]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>AIにファイルを直接さわらせる手もある</h3>
+        <p class="item-point">手軽だが、<strong>コピーしたフォルダ</strong>だけにする</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>ExcelのCopilotは、頼むと表や式をその場で書きかえる<a class="ref" href="#src-9">[9]</a></li>
+            <li>先に計画だけ出させる「計画」のやり方も選べる<a class="ref" href="#src-9">[9]</a></li>
+            <li>ClaudeのCoworkは、選んだフォルダのファイルを扱える<a class="ref" href="#src-10">[10]</a></li>
+            <li>完全に消す前には、許可を求める画面が出る<a class="ref" href="#src-10">[10]</a></li>
+            <li>それでも消せる力はあるので、控えを取るよう案内がある<a class="ref" href="#src-11">[11]</a></li>
+            <li>毎月くり返す仕事は、道具にしたほうが毎回同じ結果になる</li>
+            <li>料金は<a href="ai-yuryo-plan-2026.html">AIの有料プランの記事</a>にまとめています</li>
+          </ul>
+        </details>
+      </section>
+
+      <h2 id="sec-3">本物のデータは渡さない</h2>
+
+      <p>道具を作らせるのに、本物の数字はいりません。AIが知りたいのは「どんな列があって、どんな書き方が混ざっているか」だけです。見出しの行と、にせの5行を渡せば足ります。</p>
+
+      <div class="note prompt">
+        <p class="box-title">渡すデータの例（中身はすべてにせもの）</p>
+        <p>日付,区分,内容,金額<br>2026/4/3,交通費,タクシー,"12,800"<br>R8.4.12,会議費,"会場, 半日",33000<br>2026/4/15,消耗品費,返品,▲1500<br>小計,,,44300<br>（空の行や、小計の行が途中に入ることがあります）</p>
+      </div>
+
+      <section class="item-card">
+        <h3>個人情報は、入れる前に会社の決まりを見る</h3>
+        <p class="item-point">学習に使われるサービスだと、<strong>違反になるおそれ</strong>がある<a class="ref" href="#src-12">[12]</a></p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>本人の同意なしに、答える以外の目的で使われると問題になる<a class="ref" href="#src-12">[12]</a></li>
+            <li>学習に使わないサービスかどうかの確認が求められている<a class="ref" href="#src-12">[12]</a></li>
+            <li>名前、社員番号、取引先の名前は、にせものに置きかえる</li>
+            <li>見出しに取引先や製品の名前が入っていないかも見る</li>
+            <li>会社で使ってよいAIの決まりは、<a href="ai-shigoto-tsukaikata.html">仕事でのAIの使い方の記事</a>へ</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>Excelファイルを丸ごと渡さない</h3>
+        <p class="item-point"><strong>見えないデータ</strong>が、一緒に付いていく</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>かくした行やシート、ピボットの元の表が残っていることがある<a class="ref" href="#src-13">[13]</a></li>
+            <li>英国の国防省では、かくれた行から約1万8,700人分がもれた<a class="ref" href="#src-13">[13]</a></li>
+            <li>渡すのは、文字だけを貼り付けたもの、にせの行だけにする</li>
+            <li>できた道具を人に配るときも、中に本物が残っていないか見る</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>道具が外に送っていないか、自分で試す</h3>
+        <p class="item-point"><strong>Wi-Fiを切って使えば</strong>、送られようがない</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>HTMLの道具は、開いたパソコンの中だけで動くように作れる</li>
+            <li>「通信を止める設定も入れて」と頼むと、念押しになる</li>
+            <li>見本にわざと通信させてみたら、この設定で止まった</li>
+            <li>ファイルをメモ帳で開き、「http」を探すのも手軽な確かめ方</li>
+            <li>Webに公開するやり方は、仕事の道具では使わない</li>
+          </ul>
+        </details>
+      </section>
+
+      <h2 id="sec-4">最初に貼る「共通の指示文」</h2>
+
+      <p>集計と突き合わせは、やることは違っても、守ってほしいことは同じです。そこで指示文を2枚に分けました。先にこの1枚を貼り、続けて道具ごとの1枚を貼ります。道具3のファイル整理だけは形が違うので、指示文4の1枚で済むようにしました。</p>
+
+      <div class="note prompt">
+        <p class="box-title">指示文1（道具1と2で、先に貼る）</p>
+        <p>仕事で使う小さな道具を作ってほしいです。何をする道具かは、続けて送ります。<br># 形<br>・HTMLファイル1つ。ブラウザで開くだけで動く。<br>・外部の部品、通信、ログインを使わない。通信を止める設定も入れる。<br># データの扱い<br>・元のデータは書きかえない。消さない。<br>・読めない行は捨てずに、Excelで見たときの行の番号と、理由を出す。<br>・全角と半角、カンマ、円記号、▲とかっこのマイナス、和暦を読めるようにする。<br>・文字コードは、UTF-8とShift_JISを自動で見分ける。<br>・カンマや改行が入ったセルも、1つのセルとして読む。<br># 検算<br>・画面の一番上に「読んだ行＝使った行＋除いた行」を出す。合わないか、読めない行があれば赤くする。<br>・合計は、明細から足したものと、できた表から足したものを比べる。<br># 作り方<br>・作る前に、足りない条件を3つまで質問する。<br>・画面に版の番号（v1.0）を出す。<br>・最後に、使い方を5行で、できないことを3つ書く。</p>
+      </div>
+
+      <p>長く見えますが、ほとんどは「だまって捨てないで」という話です。AIの道具で一番こわいのは、止まることではなく、間違った数字をふつうの顔で出すことだからです。</p>
+
+      <h2 id="sec-5">道具1：CSVを、月と区分で集計する</h2>
+
+      <p>経費、売上、作業時間など、「日付・区分・数字」の3つの列がある表なら、どれにも使える道具です。画面は1枚で、上から順に使います。</p>
+
+      <figure class="diagram">
+        <svg viewBox="0 0 340 300" width="340" height="300" role="img" aria-label="CSV集計の画面。上からファイルの選択、列の選択、元の合計の入力、集計ボタン、検算の結果、月と区分の表、除いた行の一覧が並ぶ" font-family="inherit"><rect x="2" y="2" width="336" height="296" rx="10" style="fill:var(--surface);stroke:var(--text-muted)"/><text x="14" y="24" font-size="13" font-weight="700" text-anchor="start" style="fill:var(--text)">CSVを月と区分で集計　v1.0</text><rect x="14" y="36" width="190" height="22" rx="4" style="fill:none;stroke:var(--border)"/><text x="20" y="51" font-size="11" font-weight="400" text-anchor="start" style="fill:var(--text-muted)">keihi_2026.csv</text><text x="214" y="51" font-size="10" font-weight="400" text-anchor="start" style="fill:var(--text-muted)">文字コード Shift_JIS</text><text x="14" y="78" font-size="11" font-weight="400" text-anchor="start" style="fill:var(--text)">日付</text><rect x="40" y="65" width="56" height="19" rx="4" style="fill:none;stroke:var(--border)"/><text x="46" y="78" font-size="10" font-weight="400" text-anchor="start" style="fill:var(--text)">日付</text><text x="104" y="78" font-size="11" font-weight="400" text-anchor="start" style="fill:var(--text)">区分</text><rect x="130" y="65" width="56" height="19" rx="4" style="fill:none;stroke:var(--border)"/><text x="136" y="78" font-size="10" font-weight="400" text-anchor="start" style="fill:var(--text)">区分</text><text x="194" y="78" font-size="11" font-weight="400" text-anchor="start" style="fill:var(--text)">金額</text><rect x="220" y="65" width="56" height="19" rx="4" style="fill:none;stroke:var(--border)"/><text x="226" y="78" font-size="10" font-weight="400" text-anchor="start" style="fill:var(--text)">金額</text><text x="14" y="104" font-size="11" font-weight="400" text-anchor="start" style="fill:var(--text)">元の合計</text><rect x="66" y="91" width="90" height="19" rx="4" style="fill:none;stroke:var(--border)"/><text x="150" y="104" font-size="10" font-weight="400" text-anchor="end" style="fill:var(--text)">323,470</text><rect x="230" y="90" width="94" height="22" rx="5" style="fill:var(--accent)"/><text x="277.0" y="105" font-size="11" font-weight="700" text-anchor="middle" style="fill:var(--accent-ink)">集計する</text><rect x="14" y="120" width="312" height="52" rx="5" style="fill:var(--accent-soft)"/><text x="22" y="138" font-size="11" font-weight="700" text-anchor="start" style="fill:var(--text)">読んだ行 52 ＝ 足した行 49 ＋ 除いた行 3　○</text><text x="22" y="158" font-size="11" font-weight="700" text-anchor="start" style="fill:var(--text)">合計 323,470円　元の合計との差 0円　○</text><rect x="14" y="182" width="64" height="18" rx="0" style="fill:var(--accent-soft);stroke:var(--border)"/><text x="18" y="195" font-size="10" font-weight="700" text-anchor="start" style="fill:var(--text)">月</text><rect x="78" y="182" width="62" height="18" rx="0" style="fill:var(--accent-soft);stroke:var(--border)"/><text x="136" y="195" font-size="10" font-weight="700" text-anchor="end" style="fill:var(--text)">交通費</text><rect x="140" y="182" width="62" height="18" rx="0" style="fill:var(--accent-soft);stroke:var(--border)"/><text x="198" y="195" font-size="10" font-weight="700" text-anchor="end" style="fill:var(--text)">会議費</text><rect x="202" y="182" width="62" height="18" rx="0" style="fill:var(--accent-soft);stroke:var(--border)"/><text x="260" y="195" font-size="10" font-weight="700" text-anchor="end" style="fill:var(--text)">ほか</text><rect x="264" y="182" width="62" height="18" rx="0" style="fill:var(--accent-soft);stroke:var(--border)"/><text x="322" y="195" font-size="10" font-weight="700" text-anchor="end" style="fill:var(--text)">計</text><rect x="14" y="200" width="64" height="18" rx="0" style="fill:none;stroke:var(--border)"/><text x="18" y="213" font-size="10" font-weight="400" text-anchor="start" style="fill:var(--text)">2026-04</text><rect x="78" y="200" width="62" height="18" rx="0" style="fill:none;stroke:var(--border)"/><text x="136" y="213" font-size="10" font-weight="400" text-anchor="end" style="fill:var(--text)">42,000</text><rect x="140" y="200" width="62" height="18" rx="0" style="fill:none;stroke:var(--border)"/><text x="198" y="213" font-size="10" font-weight="400" text-anchor="end" style="fill:var(--text)">33,000</text><rect x="202" y="200" width="62" height="18" rx="0" style="fill:none;stroke:var(--border)"/><text x="260" y="213" font-size="10" font-weight="400" text-anchor="end" style="fill:var(--text)">57,500</text><rect x="264" y="200" width="62" height="18" rx="0" style="fill:none;stroke:var(--border)"/><text x="322" y="213" font-size="10" font-weight="400" text-anchor="end" style="fill:var(--text)">132,500</text><rect x="14" y="218" width="64" height="18" rx="0" style="fill:none;stroke:var(--border)"/><text x="18" y="231" font-size="10" font-weight="400" text-anchor="start" style="fill:var(--text)">2026-05</text><rect x="78" y="218" width="62" height="18" rx="0" style="fill:none;stroke:var(--border)"/><text x="136" y="231" font-size="10" font-weight="400" text-anchor="end" style="fill:var(--text)">43,440</text><rect x="140" y="218" width="62" height="18" rx="0" style="fill:none;stroke:var(--border)"/><text x="198" y="231" font-size="10" font-weight="400" text-anchor="end" style="fill:var(--text)">18,500</text><rect x="202" y="218" width="62" height="18" rx="0" style="fill:none;stroke:var(--border)"/><text x="260" y="231" font-size="10" font-weight="400" text-anchor="end" style="fill:var(--text)">39,050</text><rect x="264" y="218" width="62" height="18" rx="0" style="fill:none;stroke:var(--border)"/><text x="322" y="231" font-size="10" font-weight="400" text-anchor="end" style="fill:var(--text)">100,990</text><rect x="14" y="236" width="64" height="18" rx="0" style="fill:none;stroke:var(--border)"/><text x="18" y="249" font-size="10" font-weight="400" text-anchor="start" style="fill:var(--text)">2026-06</text><rect x="78" y="236" width="62" height="18" rx="0" style="fill:none;stroke:var(--border)"/><text x="136" y="249" font-size="10" font-weight="400" text-anchor="end" style="fill:var(--text)">18,200</text><rect x="140" y="236" width="62" height="18" rx="0" style="fill:none;stroke:var(--border)"/><text x="198" y="249" font-size="10" font-weight="400" text-anchor="end" style="fill:var(--text)">25,900</text><rect x="202" y="236" width="62" height="18" rx="0" style="fill:none;stroke:var(--border)"/><text x="260" y="249" font-size="10" font-weight="400" text-anchor="end" style="fill:var(--text)">45,880</text><rect x="264" y="236" width="62" height="18" rx="0" style="fill:none;stroke:var(--border)"/><text x="322" y="249" font-size="10" font-weight="400" text-anchor="end" style="fill:var(--text)">89,980</text><text x="14" y="274" font-size="11" font-weight="700" text-anchor="start" style="fill:var(--text)">除いた行</text><text x="72" y="274" font-size="10" font-weight="400" text-anchor="start" style="fill:var(--text-muted)">22行目 空の行／32行目 小計／53行目 合計</text><text x="14" y="290" font-size="9" font-weight="400" text-anchor="start" style="fill:var(--text-muted)">※「ほか」は消耗品費と通信費の合計</text></svg>
+        <figcaption>集計の道具の画面（模式図）。検算の結果を、表より上に置く</figcaption>
+      </figure>
+
+      <div class="note prompt">
+        <p class="box-title">指示文2（集計の道具）</p>
+        <p>指示文1の条件で、CSVを月と区分ごとに足す道具を作ってほしいです。<br>・使い方: CSVを選ぶ→日付、区分、金額の列を選ぶ→「集計する」を押す。列は見出しから見当をつけて、先に選んでおく。<br>・縦が月、横が区分の表にする。右と下に計を出す。<br>・「小計」「合計」「総計」と書かれた行と、空の行は足さない。除いた行の一覧に出す。<br>・「元の合計」を入れる欄を作り、差を出す。<br>・まったく同じ内容の行が2つあれば、消さずに「何行目と何行目が同じ」と知らせる。<br>・結果をCSVで保存できる。Excelで開いて文字化けしない形にする。<br>渡すデータの例: （ここに、見出しとにせの5行を貼る）</p>
+      </div>
+
+      <section class="item-card">
+        <h3>条件を書かずに頼むと、合計が12,010円ずれた</h3>
+        <p class="item-point">足りない分と余分が打ち消し合い、<strong>それらしい数字</strong>になる</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>同じCSVを、2つの作りの道具に入れて比べた</li>
+            <li>1つは指示文どおり、もう1つは「月ごとに足す」だけの素直な作り</li>
+            <li>正しい合計は323,470円。素直な作りは335,480円と出した</li>
+            <li>カンマや全角の数字を読めず、108,990円が抜けていた</li>
+            <li>小計の行を足し、マイナスを0とみなして、121,000円が余分に</li>
+            <li>差し引き12,010円。3.7%の差なので、見ただけでは気づきにくい</li>
+            <li>AIに集計させたら、合計の行まで足して3倍になった、という記録もある<a class="ref" href="#src-14">[14]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <figure class="bar-chart">
+        <figcaption class="chart-title">素直な作りの道具で起きたこと <span class="chart-sub">49行の明細に、空の行・小計・合計を混ぜたCSVで試した結果</span></figcaption>
+        <div role="img" aria-label="余分に足した額は121,000円、足し忘れた額は108,990円、差し引きで見えるずれは12,010円">
+          <div class="bar-row"><span class="bar-label">余分に足した</span><span class="bar-track"><span class="bar" style="width:100%"></span></span><span class="bar-value">121,000円</span></div>
+          <div class="bar-row"><span class="bar-label">足し忘れた</span><span class="bar-track"><span class="bar" style="width:90.1%"></span></span><span class="bar-value">108,990円</span></div>
+          <div class="bar-row is-key"><span class="bar-label">見えるずれ</span><span class="bar-track"><span class="bar" style="width:9.9%"></span></span><span class="bar-value">12,010円</span></div>
+        </div>
+      </figure>
+
+      <div class="table-wrap">
+        <table>
+          <caption>1つずつ混ぜて、素直な作りがどう間違えるか見た</caption>
+          <thead><tr><th scope="col">混ぜたもの</th><th scope="col">正しい額（円）</th><th scope="col">合計のずれ（円）</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">12,800（カンマ入り）</th><td>12,800</td><td>−12,800</td></tr>
+            <tr><th scope="row">１２８００（全角）</th><td>12,800</td><td>−12,800</td></tr>
+            <tr><th scope="row">¥12800（円記号）</th><td>12,800</td><td>−12,800</td></tr>
+            <tr><th scope="row">▲3200、(3200)</th><td>−3,200</td><td>＋3,200</td></tr>
+            <tr><th scope="row">「会場, 半日」（内容にカンマ）</th><td>12,800</td><td>−12,800</td></tr>
+            <tr><th scope="row">R8.4.3（和暦の日付）</th><td>12,800</td><td>0。ただし月が不明になる</td></tr>
+            <tr><th scope="row">「合計」の行</th><td>足さない</td><td>＋214,200（2倍）</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>指示文どおりに作った見本では、8通りとも正しい額になりました。Shift_JISのCSVでは、素直な作りは見出しを読めず、合計が0円と出ています。ここまで外れれば気づけるので、まだましなほうです。</p>
+
+      <h2 id="sec-6">道具2：2つの表を突き合わせる</h2>
+
+      <p>請求と入金、名簿と申し込み、発注と納品。2つの表を見比べて「片方にしかないもの」を探す作業は、目でやると疲れるうえに見落とします。Excelの範囲をコピーして、左右に貼るだけの道具にしました。</p>
+
+      <figure class="diagram">
+        <svg viewBox="0 0 340 262" width="340" height="262" role="img" aria-label="突き合わせの画面。表Aと表Bを貼る欄、照合する列と比べる列、結果の件数、違っていた行の一覧が並ぶ" font-family="inherit"><rect x="2" y="2" width="336" height="258" rx="10" style="fill:var(--surface);stroke:var(--text-muted)"/><text x="14" y="24" font-size="13" font-weight="700" text-anchor="start" style="fill:var(--text)">2つの表の突き合わせ　v1.0</text><rect x="14" y="36" width="150" height="44" rx="4" style="fill:none;stroke:var(--border)"/><text x="20" y="52" font-size="10" font-weight="400" text-anchor="start" style="fill:var(--text-muted)">表A（請求）を貼る</text><text x="20" y="68" font-size="10" font-weight="400" text-anchor="start" style="fill:var(--text)">番号　取引先　金額</text><rect x="176" y="36" width="150" height="44" rx="4" style="fill:none;stroke:var(--border)"/><text x="182" y="52" font-size="10" font-weight="400" text-anchor="start" style="fill:var(--text-muted)">表B（入金）を貼る</text><text x="182" y="68" font-size="10" font-weight="400" text-anchor="start" style="fill:var(--text)">番号　入金　金額</text><text x="14" y="102" font-size="11" font-weight="400" text-anchor="start" style="fill:var(--text)">照合する列</text><rect x="74" y="89" width="50" height="19" rx="4" style="fill:none;stroke:var(--border)"/><text x="80" y="102" font-size="10" font-weight="400" text-anchor="start" style="fill:var(--text)">番号</text><text x="134" y="102" font-size="11" font-weight="400" text-anchor="start" style="fill:var(--text)">比べる列</text><rect x="182" y="89" width="50" height="19" rx="4" style="fill:none;stroke:var(--border)"/><text x="188" y="102" font-size="10" font-weight="400" text-anchor="start" style="fill:var(--text)">金額</text><rect x="240" y="88" width="86" height="22" rx="5" style="fill:var(--accent)"/><text x="283.0" y="103" font-size="11" font-weight="700" text-anchor="middle" style="fill:var(--accent-ink)">突き合わせ</text><rect x="14" y="118" width="312" height="34" rx="5" style="fill:var(--accent-soft)"/><text x="22" y="139" font-size="11" font-weight="700" text-anchor="start" style="fill:var(--text)">表A 30行、表B 30行。完全に一致 24件</text><rect x="14" y="162" width="96" height="18" rx="0" style="fill:var(--accent-soft);stroke:var(--border)"/><text x="18" y="175" font-size="10" font-weight="700" text-anchor="start" style="fill:var(--text)">種類</text><rect x="110" y="162" width="62" height="18" rx="0" style="fill:var(--accent-soft);stroke:var(--border)"/><text x="168" y="175" font-size="10" font-weight="700" text-anchor="end" style="fill:var(--text)">番号</text><rect x="172" y="162" width="72" height="18" rx="0" style="fill:var(--accent-soft);stroke:var(--border)"/><text x="240" y="175" font-size="10" font-weight="700" text-anchor="end" style="fill:var(--text)">表A</text><rect x="244" y="162" width="82" height="18" rx="0" style="fill:var(--accent-soft);stroke:var(--border)"/><text x="322" y="175" font-size="10" font-weight="700" text-anchor="end" style="fill:var(--text)">表B</text><rect x="14" y="180" width="96" height="18" rx="0" style="fill:none;stroke:var(--border)"/><text x="18" y="193" font-size="10" font-weight="400" text-anchor="start" style="fill:var(--text)">Aだけ</text><rect x="110" y="180" width="62" height="18" rx="0" style="fill:none;stroke:var(--border)"/><text x="168" y="193" font-size="10" font-weight="400" text-anchor="end" style="fill:var(--text)">A-007</text><rect x="172" y="180" width="72" height="18" rx="0" style="fill:none;stroke:var(--border)"/><text x="240" y="193" font-size="10" font-weight="400" text-anchor="end" style="fill:var(--text)">7,000</text><rect x="244" y="180" width="82" height="18" rx="0" style="fill:none;stroke:var(--border)"/><text x="322" y="193" font-size="10" font-weight="400" text-anchor="end" style="fill:var(--text)">なし</text><rect x="14" y="198" width="96" height="18" rx="0" style="fill:none;stroke:var(--border)"/><text x="18" y="211" font-size="10" font-weight="400" text-anchor="start" style="fill:var(--text)">金額が違う</text><rect x="110" y="198" width="62" height="18" rx="0" style="fill:none;stroke:var(--border)"/><text x="168" y="211" font-size="10" font-weight="400" text-anchor="end" style="fill:var(--text)">A-011</text><rect x="172" y="198" width="72" height="18" rx="0" style="fill:none;stroke:var(--border)"/><text x="240" y="211" font-size="10" font-weight="400" text-anchor="end" style="fill:var(--text)">11,000</text><rect x="244" y="198" width="82" height="18" rx="0" style="fill:none;stroke:var(--border)"/><text x="322" y="211" font-size="10" font-weight="400" text-anchor="end" style="fill:var(--text)">11,440</text><rect x="14" y="216" width="96" height="18" rx="0" style="fill:none;stroke:var(--border)"/><text x="18" y="229" font-size="10" font-weight="400" text-anchor="start" style="fill:var(--text)">重複</text><rect x="110" y="216" width="62" height="18" rx="0" style="fill:none;stroke:var(--border)"/><text x="168" y="229" font-size="10" font-weight="400" text-anchor="end" style="fill:var(--text)">A-020</text><rect x="172" y="216" width="72" height="18" rx="0" style="fill:none;stroke:var(--border)"/><text x="240" y="229" font-size="10" font-weight="400" text-anchor="end" style="fill:var(--text)">20,000</text><rect x="244" y="216" width="82" height="18" rx="0" style="fill:none;stroke:var(--border)"/><text x="322" y="229" font-size="10" font-weight="400" text-anchor="end" style="fill:var(--text)">2行ある</text><rect x="14" y="234" width="96" height="18" rx="0" style="fill:none;stroke:var(--border)"/><text x="18" y="247" font-size="10" font-weight="400" text-anchor="start" style="fill:var(--text)">Bだけ</text><rect x="110" y="234" width="62" height="18" rx="0" style="fill:none;stroke:var(--border)"/><text x="168" y="247" font-size="10" font-weight="400" text-anchor="end" style="fill:var(--text)">A-099</text><rect x="172" y="234" width="72" height="18" rx="0" style="fill:none;stroke:var(--border)"/><text x="240" y="247" font-size="10" font-weight="400" text-anchor="end" style="fill:var(--text)">なし</text><rect x="244" y="234" width="82" height="18" rx="0" style="fill:none;stroke:var(--border)"/><text x="322" y="247" font-size="10" font-weight="400" text-anchor="end" style="fill:var(--text)">5,500</text></svg>
+        <figcaption>突き合わせの画面（模式図）。違ったものだけを、種類ごとに出す</figcaption>
+      </figure>
+
+      <div class="note prompt">
+        <p class="box-title">指示文3（突き合わせの道具）</p>
+        <p>指示文1の条件で、2つの表を突き合わせる道具を作ってほしいです。<br>・Excelの範囲をコピーして、表Aと表Bの欄に、見出しごと貼り付ける。<br>・照合する列（例: 番号）と、比べる列（例: 金額）を、見出しの名前で決める。<br>・結果は「Aだけ」「Bだけ」「金額が違う」「重複」「書き方が違うが同じもの」「番号が空」に分け、件数と、元の行の番号を出す。<br>・番号は、全角と半角、大文字と小文字、前後の空白、ハイフンの種類の違いを無視して比べる。無視して一致したものは「書き方が違う」に出す。<br>・金額は数字として比べる。1,000と1000は同じ。<br>・同じ番号が2回出たら、勝手に1つにまとめない。「重複」に出す。<br>・完全に一致した件数も出す。</p>
+      </div>
+
+      <section class="item-card">
+        <h3>「1,000」と「1000」を違うと言われる</h3>
+        <p class="item-point">文字のまま比べると、<strong>30件すべて</strong>が「違う」になった</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>30行ずつの表に、わざと7か所の食い違いを入れて試した</li>
+            <li>文字がぴったり同じかだけで比べると、30件とも違うと出た</li>
+            <li>片方の表だけ、金額にカンマが付いていたのが理由</li>
+            <li>指示文どおりの見本は、7か所を種類ごとに正しく分けた</li>
+            <li>同じ人の入金が2回あるような「重複」は、人が見て決める</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>Excelの中で済ませるなら、XLOOKUP</h3>
+        <p class="item-point">1回きりの突き合わせなら、<strong>式のほうが早い</strong></p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>「A列の番号をB表から探し、なければ『なし』と出す式を」と頼む</li>
+            <li>反対向き（B表にあってA表にない）も、必ず作る</li>
+            <li>最初に見つかった1件しか返さない。重複は別に数える<a class="ref" href="#src-15">[15]</a></li>
+            <li>Excel 2016と2019では使えないので、VLOOKUPで頼む<a class="ref" href="#src-15">[15]</a></li>
+            <li>毎月やるなら、貼るだけの道具にしておくと式が壊れない</li>
+          </ul>
+        </details>
+      </section>
+
+      <h2 id="sec-7">道具3：ファイル名をそろえて、コピーする</h2>
+
+      <p>「請求書 (1).pdf」「請求書 - コピー.pdf」「20260405_見積書.xlsx」。ばらばらの名前を「2026-04-05_見積書.xlsx」の形にそろえ、月ごとのフォルダに分ける道具です。ファイルをさわる仕事なので、HTMLではなくPowerShellで作らせます。</p>
+
+      <div class="note prompt">
+        <p class="box-title">指示文4（ファイル整理の道具）</p>
+        <p>Windowsに最初から入っているWindows PowerShell 5.1で動く、ファイル整理のスクリプトを作ってほしいです。追加の部品は使わない。<br># やること<br>・元のフォルダのファイルを、「日付_名前」にそろえて、新しいフォルダの「年-月」の中にコピーする。<br>・日付は、名前の先頭が日付（20260405、2026-04-05など）ならそれを使う。なければ更新日を使う。<br>・名前の「(1)」「- コピー」は取る。空白は「_」にする。<br># 守ること<br>・元のフォルダのファイルは、動かさない、名前を変えない、消さない。<br>・何も付けずに動かしたときは下見だけ。「元の名前→新しい名前」の一覧をCSVに書き、コピーはしない。「-Jikkou」を付けたときだけコピーする。<br>・新しい名前が重なったら、上書きせずに「_2」「_3」を付ける。もう同じ中身があれば、コピーしない。<br>・コピーのあと、中身が同じかをハッシュで確かめる。<br>・最後に「フォルダの中の数＝コピーした数＋もうあった数＋失敗＋対象外」を出す。<br>・日本語が文字化けしない保存のしかたも教える。</p>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <caption>見本で試したときの、名前の変わり方</caption>
+          <thead><tr><th scope="col">元の名前</th><th scope="col">新しい場所</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">2026-04-05 見積書.xlsx</th><td>2026-04／2026-04-05_見積書.xlsx</td></tr>
+            <tr><th scope="row">20260405_見積書.xlsx</th><td>2026-04／2026-04-05_見積書_2.xlsx</td></tr>
+            <tr><th scope="row">2026.05.20打合せ.txt</th><td>2026-05／2026-05-20_打合せ.txt</td></tr>
+            <tr><th scope="row">請求書 (1).pdf</th><td>2026-04／2026-04-02_請求書.pdf</td></tr>
+            <tr><th scope="row">20261399_番号.txt</th><td>2026-05／2026-05-07_20261399_番号.txt</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>最後の行は、13月99日という日付はないので、番号とみなして残しています。こういう「日付に見える番号」は、下見の一覧を上から眺めると見つかります。</p>
+
+      <section class="item-card">
+        <h3>移動ではなく、コピーにする</h3>
+        <p class="item-point"><strong>元のフォルダを残せば</strong>、何度でもやり直せる</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>容量は2倍いる。確かめて数日たってから、元を片付ける</li>
+            <li>共有フォルダでは試さない。自分のパソコンに写してから</li>
+            <li>「(1)」が大事な区別のときもある。下見の一覧で気づける</li>
+            <li>2回続けて動かしても、同じものは増えないことを見本で確かめた</li>
+            <li>更新日は、メールで受け取った日などに変わることがある</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>見本の1回目は、2か所おかしかった</h3>
+        <p class="item-point">件数が空欄になり、<strong>1つ数え漏れ</strong>ていた</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>「コピーできた 14件」の数字が、空欄のまま出た</li>
+            <li>「$ok件」と続けて書いたので、「ok件」という名前だと思われた</li>
+            <li>日本語を続けて書く、日本ならではの間違い。直すのは一瞬</li>
+            <li>もう1つは、かくしファイルを数えずに「全部で14件」と言ったこと</li>
+            <li>フォルダには15件あった。別のやり方で数えて、ようやく気づいた</li>
+            <li>指示文4の「対象外」の行は、この失敗のあとに足した</li>
+          </ul>
+        </details>
+      </section>
+
+      <h2 id="sec-8">道具を作らなくていい仕事</h2>
+
+      <p>AIに頼む前に、Excelに元からある機能で終わる仕事も多いです。「この作業は、コードを書かずにExcelの機能だけでできるか」と先に聞くと、遠回りをしなくて済みます。</p>
+
+      <section class="item-card">
+        <h3>同じ形のファイルをまとめるなら、Power Query</h3>
+        <p class="item-point"><strong>「フォルダーから」</strong>を選ぶだけで、1つの表になる<a class="ref" href="#src-2">[2]</a></p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>「データ」→「データの取得」→「ファイルから」→「フォルダーから」<a class="ref" href="#src-2">[2]</a></li>
+            <li>Excel 2016から後のExcelで使える<a class="ref" href="#src-2">[2]</a></li>
+            <li>まとめたいファイルだけを、専用のフォルダに入れておく<a class="ref" href="#src-2">[2]</a></li>
+            <li>列の名前はそろえる。順番は違ってもいい<a class="ref" href="#src-2">[2]</a></li>
+            <li>来月はファイルを足して「更新」を押すだけ。マクロは要らない</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>SUMが飛ばした行を見つける、短い式</h3>
+        <p class="item-point"><strong>=COUNTA(範囲)-COUNT(範囲)</strong> が0なら大丈夫</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>COUNTAは空でないセルを、COUNTは数字のセルを数える<a class="ref" href="#src-16">[16]</a></li>
+            <li>差が出たら、数字に見える文字が混ざっている</li>
+            <li>「3,400」が文字で入った表で試すと、SUMはその行を足さなかった</li>
+            <li>正しくは16,500円なのに、11,000円と出た。エラーは出ない</li>
+            <li>「交通費」の後ろに空白が1つあるだけで、SUMIFSからも漏れた</li>
+            <li>試したのはLibreOffice。Excelでも、文字の数字は式に注意が要る<a class="ref" href="#src-17">[17]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>CSVは、ダブルクリックで開かない</h3>
+        <p class="item-point"><strong>0012が12</strong>に変わることがある<a class="ref" href="#src-18">[18]</a></p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>Excelは、先頭の0を取って数字にすることがある<a class="ref" href="#src-18">[18]</a></li>
+            <li>16けた以上の番号は、後ろのけたが変わる<a class="ref" href="#src-18">[18]</a></li>
+            <li>そのまま上書き保存すると、元に戻せない</li>
+            <li>道具に渡すCSVは、開かずにコピーしたものを使う</li>
+            <li>新しいExcelでは、この自動の変換を切る設定もある<a class="ref" href="#src-18">[18]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <figure class="photo">
+        <img src="images/ai-shigoto-dougu-tsukurikata-2026/soroban.jpg" width="1200" height="900" loading="lazy" alt="木の枠に茶色の玉が並んだ、古い日本のそろばん2つ">
+        <figcaption>古いそろばん。同じ計算を2回やって合わせるのを「検算」という</figcaption>
+      </figure>
+
+      <h2 id="sec-9">検算：5つの確かめ方</h2>
+
+      <p>表計算で起きた事故121件を集めて調べた2026年の論文では、71件が、式・入力・データの扱いという、ごくふつうの作業の間違いでした<a class="ref" href="#src-13">[13]</a>。AIが作っても人が作っても、間違える所は同じです。上から順に、時間のかからないものを並べました。</p>
+
+      <ol class="timeline">
+        <li><span class="timeline-day">1分</span><p class="timeline-title">件数を合わせる</p><p class="timeline-note">読んだ行＝使った行＋除いた行。元の行数は、別のやり方で数える</p></li>
+        <li><span class="timeline-day">1分</span><p class="timeline-title">合計を合わせる</p><p class="timeline-note">元のシステムの合計や、Excelの下に出る「合計」と比べる</p></li>
+        <li><span class="timeline-day">5分</span><p class="timeline-title">手で計算できる10行で試す</p><p class="timeline-note">電卓で出した答えと、1円まで合うか見る</p></li>
+        <li><span class="timeline-day">10分</span><p class="timeline-title">わざと汚したデータで試す</p><p class="timeline-note">下の指示文5で作る。「読めない行」に出てくれば合格</p></li>
+        <li><span class="timeline-day">最初の3か月</span><p class="timeline-title">手作業と並べて、両方やる</p><p class="timeline-note">3回続けて合ったら、手作業をやめる</p></li>
+      </ol>
+
+      <div class="note prompt">
+        <p class="box-title">指示文5（検算用のデータを作らせる）</p>
+        <p>さっきの道具を試すための、にせのCSVを作ってほしいです。<br>・ふつうの行を30行と、次の行を1つずつ混ぜる: カンマ入りの金額、全角の金額、円記号つき、▲のマイナス、かっこのマイナス、和暦の日付、存在しない日付、金額が空、内容にカンマ、内容に改行、空の行、小計の行、合計の行、まったく同じ2行。<br>・どの行をどう扱うのが正しいかを、行の番号ごとの表にする。<br>・正しい件数と、月ごと・区分ごとの正しい合計を、別に書く。<br>・同じものを、UTF-8とShift_JISの2つで用意する。</p>
+      </div>
+
+      <p>正しい合計もAIが出すので、そこは電卓かExcelで1回だけ確かめます。別の会話、できれば別のAIに作らせると、道具と同じ勘違いを引きずりにくくなります。</p>
+
+      <section class="item-card">
+        <h3>件数が合わないまま進むと、大きな事故になる</h3>
+        <p class="item-point">英国では<strong>15,841人分</strong>の感染の記録が抜け落ちた<a class="ref" href="#src-19">[19]</a></p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>2020年、新型コロナの陽性の記録が集計に入らなかった<a class="ref" href="#src-19">[19]</a></li>
+            <li>報道では、古い形のExcelファイルの行数の上限が原因<a class="ref" href="#src-20">[20]</a></li>
+            <li>1つのファイルに入るのは約65,000行までだった<a class="ref" href="#src-20">[20]</a></li>
+            <li>入れる前と後の行数を比べていれば、その日に気づけたはず</li>
+            <li>今のExcelにも、1,048,576行という上限はある<a class="ref" href="#src-21">[21]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>マイナスの付け忘れは、30年前からある</h3>
+        <p class="item-point">13億ドルの<strong>損が、得として</strong>計算された<a class="ref" href="#src-13">[13]</a></p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>1995年、米国の投資信託の会社で実際にあった例<a class="ref" href="#src-13">[13]</a></li>
+            <li>表に写すときに、マイナスの印が抜けていた<a class="ref" href="#src-13">[13]</a></li>
+            <li>▲やかっこのマイナスは、日本の表でも同じことが起こる</li>
+            <li>返品や値引きの行が1つはあるデータで、必ず試す</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>AIの式は、試されないまま使われやすい</h3>
+        <p class="item-point">20人の実験で、<strong>ほとんど試さず</strong>に使っていた<a class="ref" href="#src-22">[22]</a></p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>AIに表を作らせる道具を、20人に使ってもらった研究<a class="ref" href="#src-22">[22]</a></li>
+            <li>できた表を別の人が見ると、式の間違いが見つかった<a class="ref" href="#src-22">[22]</a></li>
+            <li>AIの式を信じすぎていた、と書かれている<a class="ref" href="#src-22">[22]</a></li>
+            <li>「合っていますか」とAIに聞くだけでは、検算にならない</li>
+            <li>同じ答えを、別の道のりで出して比べるのが検算</li>
+          </ul>
+        </details>
+      </section>
+
+      <h2 id="sec-10">直してもらうときの言い方</h2>
+
+      <p>「動きません」だけだと、AIは当てずっぽうで直します。何を入れて、何が出て、本当はどうなるはずだったか。この3つをそろえると、1回で直ることが増えます。</p>
+
+      <div class="table-wrap">
+        <table>
+          <caption>困ったときの言い方</caption>
+          <thead><tr><th scope="col">起きたこと</th><th scope="col">AIへの言い方</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">合計が合わない</th><td>「正しくは323,470円、出たのは335,480円。1行ずつ、足した額の一覧を出して」</td></tr>
+            <tr><th scope="row">一部の行だけ抜ける</th><td>「32行目が入らない。その行はこれ（にせの行を貼る）。除いた理由を画面に出して」</td></tr>
+            <tr><th scope="row">何も出ない</th><td>「F12を押したら、赤い字でこう出た（貼る）」</td></tr>
+            <tr><th scope="row">直したら別の所が壊れた</th><td>「前の版の動きは変えない。変えた所だけ、前と後を見せて」</td></tr>
+            <tr><th scope="row">2回直しても同じ</th><td>新しい会話にして、指示文とコードを貼り直す</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>直すたびに、10行の見本でもう一度試します。前に合っていた数字がずれていないかを見るだけなら、1分で終わります。</p>
+
+      <h2 id="sec-11">長く使うための置き方</h2>
+
+      <p>作った道具は、たいてい半年後に「これ、どうやって作ったんだっけ」となります。自分が休んだ日に、ほかの人が困らないようにしておきます。</p>
+
+      <section class="item-card">
+        <h3>道具と一緒に、メモを1枚置く</h3>
+        <p class="item-point"><strong>指示文も</strong>同じフォルダに入れておく</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>何をする道具か、いつ使うか、入れるファイルはどこか</li>
+            <li>検算の見方と、合わなかったときに見る所</li>
+            <li>使った指示文と、試した見本のデータ</li>
+            <li>道具が動かない日の、手でやる手順</li>
+            <li>指示文があれば、別のAIでも作り直せる</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>直すときは、古い版を残す</h3>
+        <p class="item-point"><strong>名前に日付</strong>を付けて、前の版に戻れるように</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>「集計_v1.1_20261222.html」のように、版と日付を入れる</li>
+            <li>何を変えたかを、メモに1行足す</li>
+            <li>新しい版は、先月のデータで同じ答えになるか試してから使う</li>
+            <li>区分の名前や年度が変わる4月は、とくに見直す</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>人に渡すなら、先に相談する</h3>
+        <p class="item-point"><strong>みんなが頼る道具</strong>になる前に、上司へ</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>自分しか直せない道具に、部署の仕事が乗ると危ない</li>
+            <li>121件の事故のうち10件は、管理のしかたが原因だった<a class="ref" href="#src-13">[13]</a></li>
+            <li>使う人が増えたら、情報システムの担当にも見てもらう</li>
+            <li>お金や個人情報を扱う道具は、最初から相談しておく</li>
+          </ul>
+        </details>
+      </section>
+
+      <h2 id="sec-12">見本を動かして、分かったこと</h2>
+
+      <p>指示文が役に立つかを見るため、この条件でAIに見本を作らせ、わざと汚したデータを入れて試しました。HTMLの2つはパソコンのブラウザ（Chromium）、ファイル整理はLinuxで動かしたPowerShell 7.7です。</p>
+
+      <div class="table-wrap">
+        <table>
+          <caption>抜けていると起きることと、防ぐための一文</caption>
+          <thead><tr><th scope="col">起きること</th><th scope="col">指示文の一文</th><th scope="col">道具</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">内容に改行があると、行の番号がExcelとずれる</th><td>Excelで見たときの行の番号を出す</td><td>集計</td></tr>
+            <tr><th scope="row">Shift_JISのCSVで、合計が0円になる</th><td>文字コードを自動で見分ける</td><td>集計</td></tr>
+            <tr><th scope="row">番号の全角と半角で、別のものにされる</th><td>書き方の違いを無視して比べる</td><td>突き合わせ</td></tr>
+            <tr><th scope="row">かくしファイルが、だまって抜ける</th><td>フォルダの中の数を、別に数えて出す</td><td>ファイル整理</td></tr>
+            <tr><th scope="row">2回動かすと、同じファイルが倍になる</th><td>もう同じ中身があれば、コピーしない</td><td>ファイル整理</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="note">
+        <p class="box-title">調べきれなかったこと</p>
+        <ul>
+          <li>Windowsに入っているPowerShell 5.1と、本物のExcelでは試せていません。会社のパソコンで使う前に、にせのファイルで1回動かしてみるのが安全です。</li>
+          <li>同じ指示文でも、AIの種類や日によって、出来は変わります。どのAIが一番うまく作るかは比べていません。</li>
+          <li>AIに道具を作らせた会社で、時間がどれだけ減ったかを、同じ条件で比べた調査は見つかりませんでした。</li>
+        </ul>
+      </div>
+
+      <details class="sources-box" id="sources">
+        <summary>出典（22件）</summary>
+        <p class="sources-note">閲覧日はいずれも2026年12月22日</p>
+        <ol class="sources">
+          <li id="src-1"><a href="https://www.soumu.go.jp/johotsusintokei/whitepaper/ja/r08/html/nd121130.html" target="_blank" rel="noopener">令和8年版 情報通信白書：生成AIの業務利用状況</a>（総務省）</li>
+          <li id="src-2"><a href="https://support.microsoft.com/ja-jp/office/import-data-from-a-folder-with-multiple-files-power-query-94b8023c-2e66-4f6b-8c78-6a00041c90e4" target="_blank" rel="noopener">複数のファイルを含むフォルダーからデータをインポートする（Power Query）</a>（Microsoft サポート）</li>
+          <li id="src-3"><a href="https://learn.microsoft.com/ja-jp/microsoft-365-apps/security/internet-macros-blocked" target="_blank" rel="noopener">インターネットからのマクロは、Office で既定でブロックされます</a>（Microsoft Learn）</li>
+          <li id="src-4"><a href="https://learn.microsoft.com/ja-jp/powershell/module/microsoft.powershell.core/about/about_execution_policies" target="_blank" rel="noopener">実行ポリシーについて</a>（Microsoft Learn）</li>
+          <li id="src-5"><a href="https://learn.microsoft.com/ja-jp/powershell/scripting/what-is-windows-powershell" target="_blank" rel="noopener">Windows PowerShell とは</a>（Microsoft Learn）</li>
+          <li id="src-6"><a href="https://support.claude.com/en/articles/9487310-what-are-artifacts-and-how-do-i-use-them" target="_blank" rel="noopener">What are artifacts and how do I use them?（英語）</a>（Claude ヘルプセンター）</li>
+          <li id="src-7"><a href="https://support.google.com/gemini/answer/16047321?hl=ja" target="_blank" rel="noopener">Canvas でドキュメントやアプリなどを作成する</a>（Gemini アプリ ヘルプ）</li>
+          <li id="src-8"><a href="https://learn.microsoft.com/ja-jp/powershell/module/microsoft.powershell.core/about/about_character_encoding" target="_blank" rel="noopener">about_Character_Encoding</a>（Microsoft Learn）</li>
+          <li id="src-9"><a href="https://support.microsoft.com/ja-jp/office/agent-mode-in-excel-a2fd6fe4-97ac-416b-b89a-22f4d1357c7a" target="_blank" rel="noopener">Excel の Copilot の使用を開始する</a>（Microsoft サポート）</li>
+          <li id="src-10"><a href="https://support.claude.com/en/articles/13345190-get-started-with-cowork" target="_blank" rel="noopener">Get started with Cowork（英語）</a>（Claude ヘルプセンター）</li>
+          <li id="src-11"><a href="https://support.claude.com/en/articles/13364135-use-cowork-safely" target="_blank" rel="noopener">Use Cowork safely（英語）</a>（Claude ヘルプセンター）</li>
+          <li id="src-12"><a href="https://www.ppc.go.jp/files/pdf/230602_alert_generative_AI_service.pdf" target="_blank" rel="noopener">生成AIサービスの利用に関する注意喚起等について（PDF、2023年）</a>（個人情報保護委員会）</li>
+          <li id="src-13"><a href="https://arxiv.org/abs/2609.31815" target="_blank" rel="noopener">Anatomy of a Spreadsheet Failure: Analysing the EuSpRIG Horror Story Corpus（英語、2026年）</a>（EuSpRIG 2026の論文、arXiv）</li>
+          <li id="src-14"><a href="https://qiita.com/yoshitokinosita/items/6321dc31cb92d01daf4b" target="_blank" rel="noopener">AIに請求一覧の集計を任せたら合計行まで足された</a>（Qiita。試した人の記事）</li>
+          <li id="src-15"><a href="https://support.microsoft.com/ja-jp/office/xlookup-function-b7fd680e-6d10-43e6-84f9-88eae8bf5929" target="_blank" rel="noopener">XLOOKUP 関数</a>（Microsoft サポート）</li>
+          <li id="src-16"><a href="https://support.microsoft.com/ja-jp/office/counta-function-7dc98875-d5c1-46f1-9a82-53f3219e2509" target="_blank" rel="noopener">COUNTA 関数</a>（Microsoft サポート）</li>
+          <li id="src-17"><a href="https://support.microsoft.com/ja-jp/office/convert-numbers-stored-as-text-to-numbers-in-excel-40105f2a-fe79-4477-a171-c5bad0f0a885" target="_blank" rel="noopener">Excel で文字列として保存されている数値を数値に変換する</a>（Microsoft サポート）</li>
+          <li id="src-18"><a href="https://support.microsoft.com/ja-jp/office/keeping-leading-zeros-and-large-numbers-1bf7b935-36e1-4985-842f-5dfa51f85fe7" target="_blank" rel="noopener">先頭のゼロおよび大きい数値の保持</a>（Microsoft サポート）</li>
+          <li id="src-19"><a href="https://www.gov.uk/government/news/phe-statement-on-delayed-reporting-of-covid-19-cases" target="_blank" rel="noopener">PHE statement on delayed reporting of COVID-19 cases（英語、2020年）</a>（英国政府）</li>
+          <li id="src-20"><a href="https://www.bbc.com/news/technology-54423988" target="_blank" rel="noopener">Excel: Why using Microsoft’s tool caused Covid-19 results to be lost（英語、2020年）</a>（BBC）</li>
+          <li id="src-21"><a href="https://support.microsoft.com/ja-jp/office/excel-specifications-and-limits-1672b34d-7043-467e-8e27-269d656771c3" target="_blank" rel="noopener">Excel の仕様と制限</a>（Microsoft サポート）</li>
+          <li id="src-22"><a href="https://arxiv.org/abs/2502.09787" target="_blank" rel="noopener">TableTalk: Scaffolding Spreadsheet Development with a Language Agent（英語、2025年）</a>（arXiv）</li>
+        </ol>
+      </details>
+
+      <details class="sources-box" id="photo-credits">
+        <summary>写真・画像の出典（1件）</summary>
+        <ol class="sources">
+          <li>古いそろばん。一部を切り出し、大きさを変えた<br>写真: Nesnad／<a href="https://commons.wikimedia.org/wiki/File:Japanese_abacus_Aug_28_2020_12-12PM_12_31_13_363000.jpeg" target="_blank" rel="noopener">Wikimedia Commons</a>（<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>）</li>
+        </ol>
+      </details>
+
+      <aside class="disclaimer">
+        <p>
+          調査日の時点の情報です。AIやExcelの機能、画面の名前は、そのあと変わったり終わったりすることがあります。
+        </p>
+      </aside>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <a class="footer-brand" href="../index.html"><svg class="logo-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" style="fill:var(--accent)"/><rect x="13" y="15" width="38" height="11" rx="3.5" style="fill:var(--accent-ink)"/><path d="M17 30h30v14.5A4.5 4.5 0 0 1 42.5 49h-21A4.5 4.5 0 0 1 17 44.5z" style="fill:var(--accent-ink)"/><rect x="26" y="35" width="12" height="4.5" rx="2.25" style="fill:var(--accent)"/></svg>雑学アーカイブ</a>
+      <p class="footer-tagline">調べたことを、書きためているノートです。</p>
+      <ul class="footer-nav">
+        <li><a href="../index.html">記事一覧</a></li>
+        <li><a href="../about.html">このサイトについて</a></li>
+        <li><a href="../privacy.html">プライバシーポリシー</a></li>
+        <li><a href="../feed.xml">RSS（新着記事）</a></li>
+        <li><a href="https://github.com/atsatshub/research-notes/issues" target="_blank" rel="noopener">お問い合わせ（GitHub）</a></li>
+      </ul>
+      <p>掲載情報は各記事の調査日時点のものです。正確性には注意していますが、内容を保証するものではありません。</p>
+      <p class="copyright">© 2026 雑学アーカイブ</p>
+    </div>
+  </footer>
+  <script src="../assets/article.js" defer></script>
+</body>
+</html>
