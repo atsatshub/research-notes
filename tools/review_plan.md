@@ -51,6 +51,7 @@
 | nencho-2026 | 2027-10 | 令和9年分の年末調整の様式と手引き（例年10月ごろ） |
 | gensen-choshuhyo-2026 | 2027-01 | 源泉徴収票が届く時期。令和9年1月からの税額表と税の変更 |
 | **仕事・キャリア** | | |
+| kyuryo-kurabekata-2026 | 2027-04 | 令和8年の賃金構造基本統計調査（例年3月）と春闘の結果。9〜10月に国税庁の令和8年分と物価地域差指数も差し替える |
 | yukyu-tsukaikata-2026 | 2027-02 | 2028年の祝日の公表（2月）に合わせて、連休の表を足す |
 | business-manner-kihon | 2027-10 | 国語に関する世論調査の新しい年（例年9月ごろ） |
 | kessansho-yomikata | 2027-10 | 法人企業統計の平均の値の新しい年（例年9月ごろ） |
@@ -75,6 +76,7 @@
 | ef-english-live-2026 | 2027-06 | 料金とサービスの変更（日本語のページは公開終了） |
 | it-passport-1week | 2027-01 | 1月下旬の再開日と、4月からの新しい出題の割合 |
 | **パソコン・ネット・AI** | | |
+| ai-site-tsukurikata-2026 | 2027-03 | ChatGPT Sitesの2月からの料金、ClaudeとGeminiの共有の条件、GitHub Pages・Netlify・Vercelの無料の範囲、.comの更新料金 |
 | ai-shigoto-dougu-tsukurikata-2026 | 2027-06 | ExcelのCopilotの計画モード、Coworkの消す前の許可、マクロとPowerShellの既定の決まり、XLOOKUPが使える版 |
 | ai-yuryo-plan-2026 | 2027-01 | 各プランの月額と中身、App Storeの値段、学生の無料（2026年12月31日で申し込み終了。終わっていたら消す）、auの値段（変わりが速い） |
 | pc-kosupa-kaikata-2026 | 2027-03 | 新品・中古の値段とメモリの相場（変わりが速い）、買い方ごとの保証 |
