@@ -6,7 +6,23 @@
   <description>税や年金の手続き、買い物の値段、出かける先、仕事で使う言葉など、気になって調べたことを1本ずつ記事にしている個人のノートです。数字や決まりごとには出典を付けています。</description>
   <language>ja</language>
   <atom:link href="https://atsatshub.github.io/research-notes/feed.xml" rel="self" type="application/rss+xml"/>
-  <lastBuildDate>Wed, 23 Dec 2026 00:00:00 +0900</lastBuildDate>
+  <lastBuildDate>Thu, 24 Dec 2026 00:00:00 +0900</lastBuildDate>
+  <item>
+    <title>自分のサイトをAIと作って0円で公開する：最初の1ページの指示文、置き場所の比べ方、つまずきの直し方（2026年版）</title>
+    <link>https://atsatshub.github.io/research-notes/articles/ai-site-tsukurikata-2026.html</link>
+    <guid isPermaLink="true">https://atsatshub.github.io/research-notes/articles/ai-site-tsukurikata-2026.html</guid>
+    <pubDate>Thu, 24 Dec 2026 00:00:00 +0900</pubDate>
+    <category>パソコン・ネット・AI</category>
+    <description>AIにHTMLを書いてもらい、GitHub Pagesに置いて0円で公開する手順。指示文4つ、無料の置き場所の違い、404の直し方、写真とメールの消し方</description>
+  </item>
+  <item>
+    <title>自分の給料は高いのか：年齢・職種・会社の大きさ・地域の統計で、自分の位置を調べる</title>
+    <link>https://atsatshub.github.io/research-notes/articles/kyuryo-kurabekata-2026.html</link>
+    <guid isPermaLink="true">https://atsatshub.github.io/research-notes/articles/kyuryo-kurabekata-2026.html</guid>
+    <pubDate>Thu, 24 Dec 2026 00:00:00 +0900</pubDate>
+    <category>仕事・キャリア</category>
+    <description>同じ年代の正社員の中で、自分の月給はどのあたりか。年収は上から何%か。会社の大きさ・業種・職種・都道府県・残業までそろえて比べる表</description>
+  </item>
   <item>
     <title>GREEN×EXPO 2027の回り方：混む19日、元が取れる回数、予約の順番、当日の1日の組み方（横浜の園芸博）</title>
     <link>https://atsatshub.github.io/research-notes/articles/green-expo-2027-mawarikata.html</link>
@@ -230,22 +246,6 @@
     <pubDate>Wed, 02 Dec 2026 00:00:00 +0900</pubDate>
     <category>年代・人生の節目</category>
     <description>父の世代の男性の暮らしの統計から、退職祝いの贈り物と渡す時期を考えた。会社員の役職定年・再雇用と公務員の定年の年度、退職後の時間と趣味、人とのつながり、学びと地域の活動、運動・お酒・聞こえ・目、通信販売で買うときの決まりと父の日</description>
-  </item>
-  <item>
-    <title>国内の化学プラント事故から学ぶ：東ソー・三井化学・日本触媒・三菱マテリアルの事故の原因と、いまも続く教訓（2026年版）</title>
-    <link>https://atsatshub.github.io/research-notes/articles/plant-jiko-kyokun.html</link>
-    <guid isPermaLink="true">https://atsatshub.github.io/research-notes/articles/plant-jiko-kyokun.html</guid>
-    <pubDate>Wed, 02 Dec 2026 00:00:00 +0900</pubDate>
-    <category>プラント・工場設備</category>
-    <description>2011〜2014年の東ソー南陽・三井化学岩国大竹・日本触媒姫路・三菱マテリアル四日市の爆発事故の経過と原因を各社の事故調査報告書で整理。4件に共通する「見落とされた物質の反応」、国の報告書が挙げた共通の原因、消防庁の統計による2025年の事故の傾向と死亡事故の事例、職場で確かめたい8つの点</description>
-  </item>
-  <item>
-    <title>プラントの仕事で使う英語：メール・会議・図面・現場の定番表現と、誤解されない書き方（2026年版）</title>
-    <link>https://atsatshub.github.io/research-notes/articles/plant-eigo-hyougen.html</link>
-    <guid isPermaLink="true">https://atsatshub.github.io/research-notes/articles/plant-eigo-hyougen.html</guid>
-    <pubDate>Wed, 02 Dec 2026 00:00:00 +0900</pubDate>
-    <category>プラント・工場設備</category>
-    <description>メール（依頼・確認・改訂の連絡・催促）、会議（聞き返す・懸念を伝える・宿題の確認）、図面のコメント、作業許可などの現場の英語を例文で紹介。仕様書のshall・should・mayの使い分け、ISO 8601の日付、数値と単位の書き方（NIST）、インド英語のrevert、機器番号の読み上げ方</description>
   </item>
 </channel>
 </rss>
