@@ -6,7 +6,15 @@
   <description>税や年金の手続き、買い物の値段、出かける先、仕事で使う言葉など、気になって調べたことを1本ずつ記事にしている個人のノートです。数字や決まりごとには出典を付けています。</description>
   <language>ja</language>
   <atom:link href="https://atsatshub.github.io/research-notes/feed.xml" rel="self" type="application/rss+xml"/>
-  <lastBuildDate>Tue, 22 Dec 2026 00:00:00 +0900</lastBuildDate>
+  <lastBuildDate>Wed, 23 Dec 2026 00:00:00 +0900</lastBuildDate>
+  <item>
+    <title>食料品の消費税が1%になる：対象になる物、3月は待つか、8%が残る定期便（2027年4月から2年間）</title>
+    <link>https://atsatshub.github.io/research-notes/articles/shokuhin-shohizei-1percent-2027.html</link>
+    <guid isPermaLink="true">https://atsatshub.github.io/research-notes/articles/shokuhin-shohizei-1percent-2027.html</guid>
+    <pubDate>Wed, 23 Dec 2026 00:00:00 +0900</pubDate>
+    <category>お金・税金</category>
+    <description>2027年4月から2年間、食料品は8%から1%に。迷う物の見分け方、家計への影響、3月に買うか待つか。年内に前払いすると8%が残る定期便の話も</description>
+  </item>
   <item>
     <title>仕事の小さな道具をAIに作らせる：集計・突き合わせ・ファイル整理の指示文と、検算のしかた（2026年版）</title>
     <link>https://atsatshub.github.io/research-notes/articles/ai-shigoto-dougu-tsukurikata-2026.html</link>
@@ -238,14 +246,6 @@
     <pubDate>Wed, 02 Dec 2026 00:00:00 +0900</pubDate>
     <category>パソコン・ネット・AI</category>
     <description>画像・音楽・動画の生成、写真の写り込みの消去、プログラミングの手伝いなど趣味や創作でのAIの使い方と、Adobe Firefly・Suno・Google フォト・GitHub Copilotの無料プランや商用利用の条件、Soraの終了やSunoの訴訟など2026年の動き。文化庁の資料にもとづく著作権の基本（私的使用・類似性と依拠性・作風・著作物になる条件）と、pixiv・YouTubeで公開するときのルール</description>
-  </item>
-  <item>
-    <title>Amazonブラックフライデー2026のおすすめ：ジャンル別の狙い目と価格、10月のセールより安いかの見分け方（12月7日まで）</title>
-    <link>https://atsatshub.github.io/research-notes/articles/amazon-blackfriday-2026.html</link>
-    <guid isPermaLink="true">https://atsatshub.github.io/research-notes/articles/amazon-blackfriday-2026.html</guid>
-    <pubDate>Wed, 02 Dec 2026 00:00:00 +0900</pubDate>
-    <category>住まい・車・買い物</category>
-    <description>12月7日23時59分までのAmazonブラックフライデーの狙い目を、Amazonデバイス・Apple製品・家電・パソコン周辺機器・食品と日用品に分けて報道・情報サイトの記事の価格で紹介。10月のプライム感謝祭との値段の比較、ほかの店との比べ方、ポイントアップの条件、割引率の見方と消費者庁の指針</description>
   </item>
 </channel>
 </rss>
