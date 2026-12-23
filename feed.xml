@@ -8,6 +8,14 @@
   <atom:link href="https://atsatshub.github.io/research-notes/feed.xml" rel="self" type="application/rss+xml"/>
   <lastBuildDate>Wed, 23 Dec 2026 00:00:00 +0900</lastBuildDate>
   <item>
+    <title>GREEN×EXPO 2027の回り方：混む19日、元が取れる回数、予約の順番、当日の1日の組み方（横浜の園芸博）</title>
+    <link>https://atsatshub.github.io/research-notes/articles/green-expo-2027-mawarikata.html</link>
+    <guid isPermaLink="true">https://atsatshub.github.io/research-notes/articles/green-expo-2027-mawarikata.html</guid>
+    <pubDate>Wed, 23 Dec 2026 00:00:00 +0900</pubDate>
+    <category>おでかけ・旅行</category>
+    <description>横浜の園芸博をいつ・どの券で・どう回るか。公式が混雑を見込む19日、月ごとの花と気温、パスの元が取れる回数、予約の順番、奥から回る1日の例</description>
+  </item>
+  <item>
     <title>食料品の消費税が1%になる：対象になる物、3月は待つか、8%が残る定期便（2027年4月から2年間）</title>
     <link>https://atsatshub.github.io/research-notes/articles/shokuhin-shohizei-1percent-2027.html</link>
     <guid isPermaLink="true">https://atsatshub.github.io/research-notes/articles/shokuhin-shohizei-1percent-2027.html</guid>
@@ -238,14 +246,6 @@
     <pubDate>Wed, 02 Dec 2026 00:00:00 +0900</pubDate>
     <category>プラント・工場設備</category>
     <description>メール（依頼・確認・改訂の連絡・催促）、会議（聞き返す・懸念を伝える・宿題の確認）、図面のコメント、作業許可などの現場の英語を例文で紹介。仕様書のshall・should・mayの使い分け、ISO 8601の日付、数値と単位の書き方（NIST）、インド英語のrevert、機器番号の読み上げ方</description>
-  </item>
-  <item>
-    <title>趣味・創作でAIを使う：画像・音楽・動画・写真・プログラミングの始め方と、著作権・公開のルール（2026年版）</title>
-    <link>https://atsatshub.github.io/research-notes/articles/ai-shumi-sousaku-2026.html</link>
-    <guid isPermaLink="true">https://atsatshub.github.io/research-notes/articles/ai-shumi-sousaku-2026.html</guid>
-    <pubDate>Wed, 02 Dec 2026 00:00:00 +0900</pubDate>
-    <category>パソコン・ネット・AI</category>
-    <description>画像・音楽・動画の生成、写真の写り込みの消去、プログラミングの手伝いなど趣味や創作でのAIの使い方と、Adobe Firefly・Suno・Google フォト・GitHub Copilotの無料プランや商用利用の条件、Soraの終了やSunoの訴訟など2026年の動き。文化庁の資料にもとづく著作権の基本（私的使用・類似性と依拠性・作風・著作物になる条件）と、pixiv・YouTubeで公開するときのルール</description>
   </item>
 </channel>
 </rss>
