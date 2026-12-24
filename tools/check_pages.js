@@ -4,6 +4,7 @@
   使い方（リポジトリのルートで）:
     node tools/check_pages.js                     # 全記事
     node tools/check_pages.js articles/xxx.html   # 指定した記事だけ
+  （4本ずつ並行して調べる。トップページは毎回調べる）
 
   確認すること（記事ごと）
   - 幅375・1024px × ライト・ダークで、JSエラーがない・ページが横にはみ出さない
@@ -11,6 +12,7 @@
   - 出典 [n]: マウスを乗せると吹き出しが出る、タップすると移動せずに吹き出しが出る（画面内に収まる）、
     #src-n で開くと出典一覧が開く、リンク切れの [n] がない
   - 幅320px と「文字を大きめ」で、ページが横にはみ出さない／表の中だけが横にスクロールしていないか（参考表示）
+  - 指示文（.note.prompt）に「コピー」ボタンがあり、題名と出典番号を除いた文がコピーされる
   - 印刷時（ダーク設定でも）本文が暗い文字になる
   トップページ: 記事数の表示、カテゴリのボタン、検索の動作
   問題がなければ最後に「ALL OK」と出る。
@@ -23,179 +25,216 @@ const fs = require("fs");
 const http = require("http");
 const path = require("path");
 
-const root = path.resolve(__dirname, "..");
-const args = process.argv.slice(2);
-const files = args.length
-  ? args
-  : fs.readdirSync(path.join(root, "articles")).filter((f) => f.endsWith(".html")).sort().map((f) => "articles/" + f);
-const url = (f) => "file://" + path.join(root, f);
+const ROOT = path.resolve(__dirname, "..");
+const AT_ONCE = 4; // 並行して調べる記事の数
 
-(async () => {
-  const b = await chromium.launch();
-  let fail = 0;
-  const notes = [];
-  const ok = (c, m) => {
-    if (!c) {
-      fail++;
-      console.log("  FAIL", m);
-    }
-  };
+// トップの検索で確かめる言葉と、上から2件までに出てほしい記事（assets/index.js）
+const SEARCHES = [
+  ["英語の勉強", "ai-eigo-gakushu-2026"],
+  ["中国出張", "qingdao-shuccho-2026"],
+  ["ふるさと納税 いつまで", "furusato-nozei-2026"],
+  ["パソコンの買い方", "pc-kosupa-kaikata-2026"],
+  ["AIの料金", "ai-yuryo-plan-2026"],
+  ["ITパスポートの勉強法", "it-passport-1week"],
+  ["ロードバイク おすすめ", "roadbike-hajimekata"],
+  ["確定申告のやり方", "kakutei-shinkoku-2026"],
+  ["SSD", "pc-storage-zousetsu-2026"],
+];
 
-  const hasPrompt = (f) => /class="note prompt"/.test(fs.readFileSync(path.join(root, f), "utf8"));
+let browser;
+let failures = 0;
+const notes = [];
 
-  for (const f of files) {
-    for (const [w, scheme] of [[375, "light"], [375, "dark"], [1024, "light"], [1024, "dark"]]) {
-      const p = await b.newPage({ viewport: { width: w, height: 800 }, colorScheme: scheme });
-      const errs = [];
-      p.on("pageerror", (e) => errs.push(e.message));
-      await p.goto(url(f));
-      ok(errs.length === 0, `${f} ${w} ${scheme}: JSエラー ${errs}`);
-      ok((await p.evaluate(() => document.documentElement.scrollWidth)) <= w, `${f} ${w} ${scheme}: 横にはみ出す`);
-      const n = await p.$$eval("details.item-more", (d) => d.length);
-      if (n) ok(await p.$$eval("details.item-more", (d) => d.every((x) => !x.open)), `${f}: くわしくが最初から開いている`);
-      if (w === 375 && scheme === "light" && n) {
-        const btn = p.locator("button.expand-all");
-        ok(await btn.isVisible(), `${f}: すべて開くボタンが見えない`);
-        await btn.click();
-        ok(await p.$$eval("details.item-more", (d) => d.every((x) => x.open)), `${f}: すべて開くで開かない`);
-        ok((await p.evaluate(() => document.documentElement.scrollWidth)) <= w, `${f}: 全部開くと横にはみ出す`);
-        await btn.click();
-        ok(await p.$$eval("details.item-more", (d) => d.every((x) => !x.open)), `${f}: もう一度押しても閉じない`);
-      }
-      if (w === 1024 && scheme === "light" && (await p.$("a.ref"))) {
-        await p.locator("a.ref:visible").first().hover(); // 閉じた「くわしく」の中の番号は飛ばす
-        await p.waitForTimeout(100);
-        ok(!!(await p.$(".ref-pop")), `${f}: マウスを乗せても吹き出しが出ない`);
-        await p.mouse.move(5, 5);
-        await p.waitForTimeout(400);
-        ok(!(await p.$(".ref-pop")), `${f}: 吹き出しが消えない`);
-      }
-      await p.close();
-    }
+function ok(cond, message) {
+  if (cond) return;
+  failures++;
+  console.log("  FAIL", message);
+}
 
-    // タップで吹き出し
-    const ctx = await b.newContext({ viewport: { width: 375, height: 740 }, hasTouch: true, isMobile: true });
-    const m = await ctx.newPage();
-    await m.goto(url(f));
-    if (await m.$("a.ref")) {
-      const before = await m.evaluate(() => location.hash);
-      await m.locator("a.ref:visible").first().tap();
-      await m.waitForTimeout(150);
-      ok(!!(await m.$(".ref-pop")), `${f}: タップで吹き出しが出ない`);
-      ok((await m.evaluate(() => location.hash)) === before, `${f}: タップでページが移動した`);
-      const box = await m.$eval(".ref-pop", (e) => [e.getBoundingClientRect().left, e.getBoundingClientRect().right]).catch(() => [0, 9999]);
-      ok(box[0] >= 0 && box[1] <= 375, `${f}: 吹き出しが画面からはみ出す`);
-    }
-    await ctx.close();
+const pageWidth = (p) => p.evaluate(() => document.documentElement.scrollWidth);
 
-    // #src-n で出典一覧が開く・リンク切れの [n]
-    const h = await b.newPage({ viewport: { width: 375, height: 740 } });
-    await h.goto(url(f) + "#src-2");
-    await h.waitForTimeout(200);
-    if (await h.$("#sources")) ok(await h.$eval("#sources", (d) => d.open), `${f}: #src-2 で出典一覧が開かない`);
-    ok((await h.$$eval("a.ref", (as) => as.filter((a) => !document.querySelector(a.getAttribute("href"))).length)) === 0, `${f}: 行き先のない [n]`);
-    await h.close();
-
-    // 幅320px・文字大きめ（はみ出しは FAIL、表の中だけの横スクロールは参考表示）
-    for (const [w, large] of [[320, false], [375, true]]) {
-      const c2 = await b.newContext({ viewport: { width: w, height: 800 } });
-      if (large) await c2.addInitScript(() => { try { localStorage.setItem("rn-font", "large"); } catch (e) {} });
-      const q = await c2.newPage();
-      await q.goto(url(f));
-      await q.evaluate(() => document.querySelectorAll("details").forEach((d) => (d.open = true)));
-      const r = await q.evaluate(() => ({
-        sw: document.documentElement.scrollWidth,
-        tables: [...document.querySelectorAll(".table-wrap")].filter((x) => x.scrollWidth > x.clientWidth + 1 && !x.classList.contains("is-wide")).length,
-      }));
-      ok(r.sw <= w, `${f}: 幅${w}${large ? "・文字大きめ" : ""}で横にはみ出す`);
-      if (r.tables) notes.push(`${f}: 幅${w}${large ? "・文字大きめ" : ""}で表${r.tables}個が表の中で横スクロール（許容範囲か目で確認）`);
-      await c2.close();
-    }
-
-    // 指示文のコピー（ボタンの数と、題名を除いた文が入るか）
-    if (hasPrompt(f)) {
-      const c4 = await b.newContext({ viewport: { width: 375, height: 740 } });
-      await c4.addInitScript(() => Object.defineProperty(navigator, "clipboard", { value: { writeText: (t) => ((window.__copied = t), Promise.resolve()) } }));
-      const cp = await c4.newPage();
-      await cp.goto(url(f));
-      const n = await cp.$$eval(".note.prompt", (x) => x.length);
-      ok((await cp.$$eval(".note.prompt > .copy-btn", (x) => x.length)) === n, `${f}: コピーボタンのない指示文がある`);
-      const res = await cp.evaluate(async () => {
-        const out = [];
-        for (const x of document.querySelectorAll(".note.prompt")) {
-          for (let d = x.closest("details"); d; d = d.parentElement.closest("details")) d.open = true;
-          window.__copied = "";
-          x.querySelector(".copy-btn").click();
-          await new Promise((r) => setTimeout(r, 0));
-          const br = x.querySelectorAll("br").length;
-          out.push(window.__copied.length > 10 && window.__copied.split("\n").length > br && !/\[\d+\]/.test(window.__copied));
-        }
-        return out;
-      });
-      ok(res.every(Boolean), `${f}: コピーした指示文が違う ${res}`);
-      await c4.close();
-    }
-
-    // 印刷（ダーク設定）
-    const c3 = await b.newContext({ colorScheme: "dark" });
-    const pr = await c3.newPage();
-    await pr.goto(url(f));
-    await pr.emulateMedia({ media: "print" });
-    const color = await pr.evaluate(() => getComputedStyle(document.body).color);
-    ok(color === "rgb(31, 35, 40)", `${f}: 印刷時の文字色が ${color}`);
-    await c3.close();
-    console.log("checked", f);
+// 新しい画面でページを開いて fn を実行する（setup はページを開く前に行うこと）
+async function withPage(url, options, fn, setup) {
+  const context = await browser.newContext(options);
+  try {
+    const p = await context.newPage();
+    const errors = [];
+    p.on("pageerror", (e) => errors.push(e.message));
+    if (setup) await setup(p);
+    await p.goto(url);
+    await fn(p, errors);
+  } finally {
+    await context.close();
   }
+}
 
-  // トップページ
-  const ip = await b.newPage({ viewport: { width: 375, height: 800 } });
-  const errs = [];
-  ip.on("pageerror", (e) => errs.push(e.message));
-  // 検索用のデータは file:// では読めないので、トップだけ手元のサーバーから開く
-  const types = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".jpg": "image/jpeg" };
-  const srv = http.createServer((req, res) => {
-    const file = path.join(root, path.normalize(decodeURIComponent(req.url.split("?")[0])));
+// ---------- 記事 ----------
+const allFolded = (p, open) => p.$$eval("details.item-more", (d, want) => d.every((x) => x.open === want), open);
+
+async function checkFolding(p, f) {
+  const btn = p.locator("button.expand-all");
+  ok(await btn.isVisible(), `${f}: すべて開くボタンが見えない`);
+  await btn.click();
+  ok(await allFolded(p, true), `${f}: すべて開くで開かない`);
+  ok((await pageWidth(p)) <= 375, `${f}: 全部開くと横にはみ出す`);
+  await btn.click();
+  ok(await allFolded(p, false), `${f}: もう一度押しても閉じない`);
+}
+
+async function checkRefHover(p, f) {
+  await p.locator("a.ref:visible").first().hover(); // 閉じた「くわしく」の中の番号は飛ばす
+  await p.waitForTimeout(100);
+  ok(!!(await p.$(".ref-pop")), `${f}: マウスを乗せても吹き出しが出ない`);
+  await p.mouse.move(5, 5);
+  await p.waitForTimeout(400);
+  ok(!(await p.$(".ref-pop")), `${f}: 吹き出しが消えない`);
+}
+
+async function checkLayouts(url, f) {
+  for (const [width, colorScheme] of [[375, "light"], [375, "dark"], [1024, "light"], [1024, "dark"]]) {
+    await withPage(url, { viewport: { width, height: 800 }, colorScheme }, async (p, errors) => {
+      const at = `${f} ${width} ${colorScheme}`;
+      ok(errors.length === 0, `${at}: JSエラー ${errors}`);
+      ok((await pageWidth(p)) <= width, `${at}: 横にはみ出す`);
+      ok(await allFolded(p, false), `${f}: くわしくが最初から開いている`);
+      if (colorScheme !== "light") return;
+      if (width === 375 && (await p.$("details.item-more"))) await checkFolding(p, f);
+      if (width === 1024 && (await p.$("a.ref"))) await checkRefHover(p, f);
+    });
+  }
+}
+
+async function checkRefTap(url, f) {
+  await withPage(url, { viewport: { width: 375, height: 740 }, hasTouch: true, isMobile: true }, async (p) => {
+    if (!(await p.$("a.ref"))) return;
+    const before = await p.evaluate(() => location.hash);
+    await p.locator("a.ref:visible").first().tap();
+    await p.waitForTimeout(150);
+    ok(!!(await p.$(".ref-pop")), `${f}: タップで吹き出しが出ない`);
+    ok((await p.evaluate(() => location.hash)) === before, `${f}: タップでページが移動した`);
+    const box = await p.$eval(".ref-pop", (e) => e.getBoundingClientRect().toJSON()).catch(() => ({ left: 0, right: 9999 }));
+    ok(box.left >= 0 && box.right <= 375, `${f}: 吹き出しが画面からはみ出す`);
+  });
+}
+
+// #src-n で出典一覧が開く・リンク切れの [n]
+async function checkSources(url, f) {
+  await withPage(url + "#src-2", { viewport: { width: 375, height: 740 } }, async (p) => {
+    await p.waitForTimeout(200);
+    if (await p.$("#sources")) ok(await p.$eval("#sources", (d) => d.open), `${f}: #src-2 で出典一覧が開かない`);
+    const lost = await p.$$eval("a.ref", (as) => as.filter((a) => !document.querySelector(a.getAttribute("href"))).length);
+    ok(lost === 0, `${f}: 行き先のない [n]`);
+  });
+}
+
+// 幅320px・文字大きめ（はみ出しは FAIL、表の中だけの横スクロールは参考表示）
+async function checkTight(url, f) {
+  const large = (p) => p.addInitScript(() => { try { localStorage.setItem("rn-font", "large"); } catch (e) {} });
+  for (const [width, setup, label] of [[320, null, "幅320"], [375, large, "幅375・文字大きめ"]]) {
+    await withPage(url, { viewport: { width, height: 800 } }, async (p) => {
+      await p.evaluate(() => document.querySelectorAll("details").forEach((d) => (d.open = true)));
+      ok((await pageWidth(p)) <= width, `${f}: ${label}で横にはみ出す`);
+      const tables = await p.$$eval(".table-wrap:not(.is-wide)", (t) => t.filter((x) => x.scrollWidth > x.clientWidth + 1).length);
+      if (tables) notes.push(`${f}: ${label}で表${tables}個が表の中で横スクロール（許容範囲か目で確認）`);
+    }, setup);
+  }
+}
+
+// 指示文のコピー（ボタンの数と、題名を除いた文が入るか）
+async function checkCopy(url, f) {
+  if (!/class="note prompt"/.test(fs.readFileSync(path.join(ROOT, f), "utf8"))) return;
+  const fakeClipboard = (p) => p.addInitScript(() =>
+    Object.defineProperty(navigator, "clipboard", { value: { writeText: (t) => ((window.__copied = t), Promise.resolve()) } }));
+  await withPage(url, { viewport: { width: 375, height: 740 } }, async (p) => {
+    const boxes = await p.$$eval(".note.prompt", (x) => x.length);
+    ok((await p.$$eval(".note.prompt > .copy-btn", (x) => x.length)) === boxes, `${f}: コピーボタンのない指示文がある`);
+    const copied = await p.evaluate(async () => {
+      const out = [];
+      for (const x of document.querySelectorAll(".note.prompt")) {
+        for (let d = x.closest("details"); d; d = d.parentElement.closest("details")) d.open = true;
+        window.__copied = "";
+        x.querySelector(".copy-btn").click();
+        await new Promise((r) => setTimeout(r, 0));
+        const lines = window.__copied.split("\n").length;
+        out.push(window.__copied.length > 10 && lines > x.querySelectorAll("br").length && !/\[\d+\]/.test(window.__copied));
+      }
+      return out;
+    });
+    ok(copied.every(Boolean), `${f}: コピーした指示文が違う ${copied}`);
+  }, fakeClipboard);
+}
+
+async function checkPrint(url, f) {
+  await withPage(url, { colorScheme: "dark" }, async (p) => {
+    await p.emulateMedia({ media: "print" });
+    const color = await p.evaluate(() => getComputedStyle(document.body).color);
+    ok(color === "rgb(31, 35, 40)", `${f}: 印刷時の文字色が ${color}`);
+  });
+}
+
+async function checkArticle(f) {
+  const url = "file://" + path.join(ROOT, f);
+  for (const check of [checkLayouts, checkRefTap, checkSources, checkTight, checkCopy, checkPrint]) {
+    await check(url, f).catch((e) => ok(false, `${f}: 途中で止まった（${check.name}）: ${e.message.split("\n")[0]}`));
+  }
+  console.log("checked", f);
+}
+
+// ---------- トップページ ----------
+// 検索用のデータは file:// では読めないので、手元のサーバーから開く
+const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".jpg": "image/jpeg" };
+
+function startServer() {
+  const server = http.createServer((req, res) => {
+    const file = path.join(ROOT, path.normalize(decodeURIComponent(req.url.split("?")[0])));
     fs.readFile(file, (e, data) => {
-      res.writeHead(e ? 404 : 200, { "content-type": types[path.extname(file)] || "application/octet-stream" });
+      res.writeHead(e ? 404 : 200, { "content-type": TYPES[path.extname(file)] || "application/octet-stream" });
       res.end(e ? "" : data);
     });
   });
-  await new Promise((done) => srv.listen(0, "127.0.0.1", done));
-  await ip.goto(`http://127.0.0.1:${srv.address().port}/index.html`);
-  // 新着記事（.latest-list）は一覧の複製なので数えない
-  const total = await ip.$$eval("ul.article-list:not(.latest-list) > li > .article-card", (a) => a.length);
-  ok((await ip.$$eval("ul.article-list:not(.latest-list) .article-card-thumb", (t) => t.length)) === total, "index: サムネイルのない記事カードがある（tools/make_thumbs.py）");
-  ok((await ip.textContent(".article-count")).includes(`全${total}件`), "index: 記事数の表示が違う");
-  ok((await ip.$$eval(".category-chips .chip", (c) => c.length)) === (await ip.$$eval("h3.article-group-title", (h) => h.length)) + 1, "index: カテゴリのボタンの数が違う");
-  await ip.fill("#article-search", "zzzz-no-hit");
-  await ip.waitForTimeout(100);
-  ok(await ip.isVisible(".search-empty"), "index: 該当なしの表示が出ない");
-  // ふだんの言葉で探して、その記事が上から2件までに出るか（assets/site.js の searchItems）
-  for (const [q, want] of [
-    ["英語の勉強", "ai-eigo-gakushu-2026"],
-    ["中国出張", "qingdao-shuccho-2026"],
-    ["ふるさと納税 いつまで", "furusato-nozei-2026"],
-    ["パソコンの買い方", "pc-kosupa-kaikata-2026"],
-    ["AIの料金", "ai-yuryo-plan-2026"],
-    ["ITパスポートの勉強法", "it-passport-1week"],
-    ["ロードバイク おすすめ", "roadbike-hajimekata"],
-    ["確定申告のやり方", "kakutei-shinkoku-2026"],
-    ["SSD", "pc-storage-zousetsu-2026"],
-  ]) {
-    await ip.fill("#article-search", q);
-    await ip.waitForFunction(() => /件見つかりました（全.*見出し/.test(document.querySelector(".article-count").textContent), null, { timeout: 5000 }).catch(() => ok(false, `index: 「${q}」で、記事の中の見出しを探していない`));
-    const top = await ip.$$eval("ul.article-list > li", (l) => l.filter((x) => x.offsetParent).slice(0, 2).map((x) => x.querySelector(".article-card").getAttribute("href")));
-    ok(top.includes(`articles/${want}.html`), `index: 「${q}」で ${want} が上に出ない（${top.join("、")}）`);
-  }
-  await ip.fill("#article-search", "");
-  ok((await ip.$$eval(".flat-list > li", (l) => l.length)) === 0, "index: 検索をやめても、カテゴリ別の並びに戻らない");
-  ok(errs.length === 0, "index: JSエラー " + errs);
-  ok((await ip.evaluate(() => document.documentElement.scrollWidth)) <= 375, "index: 横にはみ出す");
-  console.log("checked index.html（" + total + "件）");
+  return new Promise((done) => server.listen(0, "127.0.0.1", () => done(server)));
+}
 
-  srv.close();
-  await b.close();
-  notes.forEach((n) => console.log("  NOTE", n));
-  console.log(fail ? `${fail} FAILURES` : "ALL OK");
-  process.exit(fail ? 1 : 0);
-})();
+async function checkSearch(p, word, want) {
+  await p.fill("#article-search", word);
+  await p.waitForFunction(() => /件見つかりました（全.*見出し/.test(document.querySelector(".article-count").textContent), null, { timeout: 5000 })
+    .catch(() => ok(false, `index: 「${word}」で、記事の中の見出しを探していない`));
+  const top = await p.$$eval("ul.article-list > li", (l) => l.filter((x) => x.offsetParent).slice(0, 2).map((x) => x.querySelector(".article-card").getAttribute("href")));
+  ok(top.includes(`articles/${want}.html`), `index: 「${word}」で ${want} が上に出ない（${top.join("、")}）`);
+}
+
+async function checkTop() {
+  const server = await startServer();
+  await withPage(`http://127.0.0.1:${server.address().port}/index.html`, { viewport: { width: 375, height: 800 } }, async (p, errors) => {
+    const count = (selector) => p.$$eval(selector, (x) => x.length);
+    const total = await count("ul.article-list > li > .article-card");
+    ok((await count("ul.article-list .article-card-thumb")) === total, "index: サムネイルのない記事カードがある（tools/make_thumbs.py）");
+    ok((await p.textContent(".article-count")).includes(`全${total}件`), "index: 記事数の表示が違う");
+    ok((await count(".category-chips .chip")) === (await count("h3.article-group-title")) + 1, "index: カテゴリのボタンの数が違う");
+    await p.fill("#article-search", "zzzz-no-hit");
+    await p.waitForTimeout(100);
+    ok(await p.isVisible(".search-empty"), "index: 該当なしの表示が出ない");
+    for (const [word, want] of SEARCHES) await checkSearch(p, word, want);
+    await p.fill("#article-search", "");
+    ok((await count(".flat-list > li")) === 0, "index: 検索をやめても、カテゴリ別の並びに戻らない");
+    ok(errors.length === 0, "index: JSエラー " + errors);
+    ok((await pageWidth(p)) <= 375, "index: 横にはみ出す");
+    console.log("checked index.html（" + total + "件）");
+  });
+  server.close();
+}
+
+async function main() {
+  const listed = fs.readdirSync(path.join(ROOT, "articles")).filter((f) => f.endsWith(".html")).sort().map((f) => "articles/" + f);
+  const queue = process.argv.length > 2 ? process.argv.slice(2) : listed;
+  browser = await chromium.launch();
+  const worker = async () => { while (queue.length) await checkArticle(queue.shift()); };
+  await Promise.all(Array.from({ length: AT_ONCE }, worker));
+  await checkTop();
+  await browser.close();
+  notes.sort().forEach((n) => console.log("  NOTE", n));
+  console.log(failures ? `${failures} FAILURES` : "ALL OK");
+  process.exit(failures ? 1 : 0);
+}
+
+main();

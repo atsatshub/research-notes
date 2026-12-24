@@ -19,7 +19,7 @@
 6. 期限のある記事（セール・催しなど。記事の冒頭に <p class="ended-note" data-ends="YYYY-MM-DD" hidden>）
    - 記事: 期限（その日まで）を過ぎていたら hidden を外す（スクリプトが動かなくても知らせが出るように）。
      期限の前は hidden のままで、assets/article.js が期限の翌日から出す
-   - トップ: 記事カードの <li> に、記事と同じ data-ends を付ける（assets/index.js がカードに「終了」の印を出す）
+   - トップ: 記事カードの <li> に、記事と同じ data-ends を付ける（過ぎると、カードに「終了」の印が出る）
 
 全ページを対象にしたとき（ページを指定しないとき）は、最後に tools/make_data.py と同じ処理をして、
 検索用のデータ（assets/search-index.json）・関連する記事（assets/related/）・RSS（feed.xml）も作り直す。

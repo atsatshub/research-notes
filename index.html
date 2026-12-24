@@ -39,9 +39,9 @@
       <p class="hero-links"><a href="about.html">このサイトについて</a></p>
     </section>
 
-    <!-- 検索・カテゴリ絞り込み（assets/site.js が動くときだけ表示。カテゴリは下の h3.article-group-title から自動で作る）
+    <!-- 検索・カテゴリ絞り込み（assets/index.js が動くときだけ表示。カテゴリは下の h3.article-group-title から自動で作る）
          検索は、記事の中の見出し・要点（assets/search-index.json。tools/make_data.py が作る）まで探す。
-         件数の右の「どれか1本開く」と、下の「並び順」（カテゴリ別／新しい順／古い順）のボタンも site.js が足す -->
+         件数の右の「どれか1本開く」と、下の「並び順」（カテゴリ別／新しい順／古い順）のボタンも index.js が足す -->
     <div class="article-search-box" hidden>
       <label class="search-label" for="article-search">記事を探す</label>
       <input type="search" id="article-search" class="search-input" placeholder="キーワード（例: 確定申告、北陸、英語）" autocomplete="off">
@@ -69,7 +69,7 @@
       末尾の「記事一覧の写真の出典」も作り直す。
       題名の「：」より後ろは、site.js が小さく表示する（前半だけで何の記事か分かる題名にする）。
       シリーズ記事はシリーズ見出し（h3.article-group-title）の下の一覧にまとめる。
-      件数が多いカテゴリは、site.js が5件目以降を「残りN件を表示」にたたむ（検索・絞り込み中は全件を出す）。
+      件数が多いカテゴリは、index.js が5件目以降を「残りN件を表示」にたたむ（検索・絞り込み中は全件を出す）。
     -->
     <h3 class="article-group-title" data-icon="age">年代・人生の節目</h3>
     <ul class="article-list">

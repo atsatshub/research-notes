@@ -86,14 +86,14 @@
   - **バージョンを固定**して読み込む（例: `https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js`。`@latest` やバージョン省略は禁止）。
   - 使う理由を HTML コメントで残す。
   - 可能なら `integrity`（SRI）属性を付ける。
-- デザインは共通の `assets/style.css` を使う。記事ごとの `<style>` は最小限にする。
+- デザインは共通の `assets/style.css` を使う（部品ごとに並べてあり、並び順はファイルの先頭に書いてある。新しい指定は、その部品のところに足す）。記事ごとの `<style>` は最小限にする。
 - 文字は日本語の字形で表示する。`assets/style.css` の `--font` は日本語のフォント（ヒラギノ・Noto Sans JP・游ゴシック・メイリオなど）を先頭に置き、`system-ui` や中国語のフォントを入れない（端末によって漢字や句読点が中国語の字形になるため。2026年12月に直した）。フォームの部品も `font-family: inherit` でそろえる。
 - アクセス解析・トラッキングのスクリプトは入れない。広告は Google AdSense のみ可（導入手順は README「広告を入れるとき」）。広告を入れたら `privacy.html` と `about.html` の「広告」の記載を更新する。
 - 広告を入れる場所は `div.ad-slot`（要点まとめの下、出典の上）だけ。「くわしく」の中、表・グラフの途中、見出しの直後には入れない。
 - 画像のライセンスは**商用利用可**のものだけを使う（CC0・パブリックドメイン・CC BY・CC BY-SA）。**CC BY-NC（非営利のみ）の画像は使わない**（広告を載せるサイトなので）。ソフトの画面は、ヘルプの画像を転載せず、自分で描いた模式図（`figure.diagram`、インラインSVG）にする。
 - 全ページ共通のヘッダー・フッター（ロゴ・サイト名・フッターのリンク）は `template.html` のものをそのまま使う。サイト名は「雑学アーカイブ」、`<title>` は「記事タイトル｜雑学アーカイブ」。
 - 文字コードは UTF-8、`<html lang="ja">`、viewport メタタグ、サイトのアイコン（`favicon.svg` などの `<link rel="icon">`）を必ず入れる（ひな形どおり）。
-- `<head>` には、共通スクリプト `assets/site.js`（defer なし。表示設定・読了の目安・共有ボタン・トップへ戻るなどを担当）と、SNSで共有されたときの表示用タグ（`canonical`・`og:*`・`twitter:card`）を入れる（ひな形どおり）。`canonical` と `og:url` は記事のURLに、`og:title`・`og:description` は `<title>`・`description` に合わせる。`og:image` は `tools/update_pages.py` が記事の最初の写真に書き換える（ひな形のままでよい）。
+- `<head>` には、共通スクリプト `assets/site.js`（defer なし。表示設定・メニュー・端末の記録・トップへ戻るなど、全ページの分を担当。記事だけの分は `assets/article.js`、トップだけの分は `assets/index.js`）と、SNSで共有されたときの表示用タグ（`canonical`・`og:*`・`twitter:card`）を入れる（ひな形どおり）。`canonical` と `og:url` は記事のURLに、`og:title`・`og:description` は `<title>`・`description` に合わせる。`og:image` は `tools/update_pages.py` が記事の最初の写真に書き換える（ひな形のままでよい）。
 - アクセス解析・外部送信はしない。表示設定と、読むための記録（あとで読む・お気に入り・読んだ記事と位置・前回見た新着の番号）は、ブラウザの localStorage にだけ保存する（`about.html`・`privacy.html` に明記済み）。保存するものを増やすときは、この2ページの記載も直す。
   - 例外: 閲覧者が自分で設定したときだけ、読んだ記事の記録とお気に入りを、その人の GitHub の非公開リポジトリ（`reading-log.json`）と揃える（`assets/site.js` の「GitHub と揃える」。2026年12月にオーナーの希望で追加。「あとで読む」は揃えない。送り先は api.github.com だけ、鍵は「github_pat_」で始まる Fine-grained token だけを受け付け、localStorage に置く）。設定の入口は、URL に `#sync-setup` を付けて開いたメニュー（ふだんのメニューには出さない）。
   - この鍵は、同じサイトで動くスクリプトなら読めてしまう。外部のスクリプト（広告の AdSense、アクセス解析、CDN のライブラリなど）を足すと、そのスクリプトから鍵が読めるようになるので、足す前にオーナーに確かめる。`tools/check_site.py` は、決めたもの以外のスクリプト・通信先や、HTML を文字列で書き込む書き方を指摘する（足すと決めたら、その検査の許可の一覧も直す）。
