@@ -284,7 +284,7 @@ ARTICLE_CHECKS = (check_meta, check_ld, check_dates, check_ends, check_listed, c
 
 
 def check_page(path, site):
-    s = common.read(path).replace("\r\n", "\n")
+    s = common.read(path)
     errs = [e for check in PAGE_CHECKS for e in check(path, s)]
     if path.startswith("articles/"):
         errs += [e for check in ARTICLE_CHECKS for e in check(path, s, site)]

@@ -142,7 +142,7 @@ def build_related(arts, bodies):
 
 def thumb_credits():
     """トップページの「記事一覧の写真の出典」の行（記事名 → <li>…</li>）"""
-    page = common.read("index.html").replace("\r\n", "\n")
+    page = common.read("index.html")
     return {m.group(1): m.group(0) for m in re.finditer(r'<li id="credit-([a-z0-9-]+)">.*?</li>', page, re.S)}
 
 

@@ -36,7 +36,7 @@ ADJUST = {
     "kenshin-kekka-mikata": {"pick": "blood-tubes.jpg"},  # 最初の写真が 30s-checklist-2026 と同じため
     "smartphone-kaikae-2026": {"focus": 1.0},  # スマートフォンが写真の下端にあるため
 }
-CREDITS_RE = re.compile(r"    <details class=\"sources-box\" id=\"photo-credits\">.*?</details>\r?\n", re.S)
+CREDITS_RE = re.compile(r"    <details class=\"sources-box\" id=\"photo-credits\">.*?</details>\n", re.S)
 
 
 def credit_line(lines, caption, index, figure_count):
@@ -91,10 +91,9 @@ def main():
     force = "--force" in sys.argv[1:]
     os.makedirs(THUMB_DIR, exist_ok=True)
     idx = common.read("index.html")
-    nl = "\r\n" if "\r\n" in idx else "\n"
 
     made, credits = 0, []
-    card_re = re.compile(r'(        <a class="article-card" href="articles/([a-z0-9-]+)\.html">' + nl + r')(?:          <span class="article-card-thumb[^\r\n]*' + nl + r')?')
+    card_re = re.compile(r'(        <a class="article-card" href="articles/([a-z0-9-]+)\.html">\n)(?:          <span class="article-card-thumb.*\n)?')
 
     def card(m):
         nonlocal made
@@ -111,17 +110,18 @@ def main():
         title = common.short_title(plain(re.search(r"<h1>(.*?)</h1>", art, re.S).group(1)))
         credits.append(f'          <li id="credit-{slug}"><a href="articles/{slug}.html">{html.escape(title)}</a> の写真<br>{credit}</li>')
         return (f'{m.group(1)}          <span class="article-card-thumb"><img src="{thumb}" width="{W}" height="{H}"'
-                f' alt="" loading="lazy" decoding="async"></span>{nl}')
+                f' alt="" loading="lazy" decoding="async"></span>\n')
 
     idx, n = card_re.subn(card, idx)
 
     # 写真の出典（index.html の末尾、</main> の直前）
     idx = CREDITS_RE.sub("", idx)
-    block = (f'    <details class="sources-box" id="photo-credits">{nl}'
-             f"      <summary>記事一覧の写真の出典（{len(credits)}件）</summary>{nl}"
-             f'      <p class="sources-note">記事一覧の小さな写真は、各記事の最初の写真の中央を切り抜いて縮小したものです。</p>{nl}'
-             f'      <ol class="sources">{nl}' + nl.join(credits) + f"{nl}      </ol>{nl}"
-             f"    </details>{nl}")
+    block = "\n".join([
+        '    <details class="sources-box" id="photo-credits">',
+        f"      <summary>記事一覧の写真の出典（{len(credits)}件）</summary>",
+        '      <p class="sources-note">記事一覧の小さな写真は、各記事の最初の写真の中央を切り抜いて縮小したものです。</p>',
+        '      <ol class="sources">', *credits, "      </ol>",
+        "    </details>", ""])
     assert idx.count("  </main>") == 1
     idx = idx.replace("  </main>", block + "  </main>", 1)
     common.write_if_changed("index.html", idx)

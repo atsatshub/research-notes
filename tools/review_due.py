@@ -33,7 +33,7 @@ def read_plan():
     plan, errs = {}, []
     with open(PLAN_PATH, encoding="utf-8") as f:
         for n, line in enumerate(f, 1):
-            m = ROW_RE.match(line.rstrip("\r\n"))
+            m = ROW_RE.match(line.rstrip("\n"))
             if not m:
                 continue
             name, month, what = m.groups()
