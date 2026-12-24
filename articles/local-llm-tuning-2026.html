@@ -1,0 +1,646 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#2f55c9">
+  <title>ローカルLLMノート⑮ 自分の文章でAIを追加学習させる：必要な件数とGPU、指示文で済む場合との見分け方｜雑学アーカイブ</title>
+  <meta name="description" content="口調や書式をAIに覚えさせるLoRAの始め方。先に試すこと、100件・300件でどう変わるかのテスト、自分の文章431本で学習させた人の結果、データの作り方、VRAM 8GBで学習できるQwen4、コードを書かないUnsloth Desktopの手順。">
+  <link rel="canonical" href="https://atsatshub.github.io/research-notes/articles/local-llm-tuning-2026.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="雑学アーカイブ">
+  <meta property="og:title" content="ローカルLLMノート⑮ 自分の文章でAIを追加学習させる：必要な件数とGPU、指示文で済む場合との見分け方">
+  <meta property="og:description" content="口調や書式をAIに覚えさせるLoRAの始め方。先に試すこと、100件・300件でどう変わるかのテスト、自分の文章431本で学習させた人の結果、データの作り方、VRAM 8GBで学習できるQwen4、コードを書かないUnsloth Desktopの手順。">
+  <meta property="og:url" content="https://atsatshub.github.io/research-notes/articles/local-llm-tuning-2026.html">
+  <meta property="og:image" content="https://atsatshub.github.io/research-notes/articles/images/local-llm-tuning-2026/pen.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" type="application/rss+xml" title="雑学アーカイブ 新着記事" href="../feed.xml">
+  <link rel="stylesheet" href="../assets/style.css">
+  <script src="../assets/site.js"></script>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../assets/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"ローカルLLMノート⑮ 自分の文章でAIを追加学習させる：必要な件数とGPU、指示文で済む場合との見分け方","description":"口調や書式をAIに覚えさせるLoRAの始め方。先に試すこと、100件・300件でどう変わるかのテスト、自分の文章431本で学習させた人の結果、データの作り方、VRAM 8GBで学習できるQwen4、コードを書かないUnsloth Desktopの手順。","inLanguage":"ja","datePublished":"2026-12-24","dateModified":"2026-12-24","mainEntityOfPage":"https://atsatshub.github.io/research-notes/articles/local-llm-tuning-2026.html","image":["https://atsatshub.github.io/research-notes/assets/ogp.png","https://atsatshub.github.io/research-notes/articles/images/local-llm-tuning-2026/pen.jpg"],"author":{"@type":"Organization","name":"雑学アーカイブ","url":"https://atsatshub.github.io/research-notes/about.html"},"publisher":{"@type":"Organization","name":"雑学アーカイブ","url":"https://atsatshub.github.io/research-notes/about.html","logo":{"@type":"ImageObject","url":"https://atsatshub.github.io/research-notes/assets/apple-touch-icon.png"}}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://atsatshub.github.io/research-notes/"},{"@type":"ListItem","position":2,"name":"ローカルLLMノート","item":"https://atsatshub.github.io/research-notes/?cat=%E3%83%AD%E3%83%BC%E3%82%AB%E3%83%ABLLM%E3%83%8E%E3%83%BC%E3%83%88"},{"@type":"ListItem","position":3,"name":"ローカルLLMノート⑮ 自分の文章でAIを追加学習させる：必要な件数とGPU、指示文で済む場合との見分け方"}]}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">本文へ移動</a>
+  <header class="site-header">
+    <div class="container">
+      <a class="site-title" href="../index.html"><svg class="logo-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" style="fill:var(--accent)"/><rect x="13" y="15" width="38" height="11" rx="3.5" style="fill:var(--accent-ink)"/><path d="M17 30h30v14.5A4.5 4.5 0 0 1 42.5 49h-21A4.5 4.5 0 0 1 17 44.5z" style="fill:var(--accent-ink)"/><rect x="26" y="35" width="12" height="4.5" rx="2.25" style="fill:var(--accent)"/></svg>雑学アーカイブ</a>
+      <nav class="site-nav" aria-label="サイト内"><a class="nav-link" href="../index.html">記事一覧</a><a class="nav-link" href="../about.html">このサイトについて</a></nav>
+    </div>
+  </header>
+
+  <main class="container" id="main">
+    <article>
+      <p class="breadcrumb"><a href="../index.html">トップ</a> › <a href="../index.html?cat=%E3%83%AD%E3%83%BC%E3%82%AB%E3%83%ABLLM%E3%83%8E%E3%83%BC%E3%83%88">ローカルLLMノート</a></p>
+
+      <h1>ローカルLLMノート⑮ 自分の文章でAIを追加学習させる：必要な件数とGPU、指示文で済む場合との見分け方</h1>
+
+      <ul class="article-meta">
+        <li>調査日: <time datetime="2026-12-24">2026年12月24日</time></li>
+        <li><span class="tag">ローカルLLMノート 15/15</span></li>
+      </ul>
+
+      <section class="summary" aria-label="要点まとめ">
+        <p class="summary-title">要点まとめ</p>
+        <ul>
+          <li>学習で変わるのは口調と書式。知識はほとんど増えない</li>
+          <li>先に試すのは、指示文と見本、それに大きめのモデル</li>
+          <li>書式だけなら100件、文体なら<strong>数百件</strong>が出発点</li>
+          <li>VRAM 8GBのパソコンで、最新のQwen4も学習できる</li>
+          <li>無料のUnsloth Desktopなら、コードを書かずに試せる</li>
+        </ul>
+      </section>
+
+      <nav class="toc" aria-label="この記事の目次">
+        <p class="toc-title">目次</p>
+        <ol>
+          <li><a href="#sec-1">学習で変わるもの、変わらないもの</a></li>
+          <li><a href="#sec-2">学習する前に、試す順番</a></li>
+          <li><a href="#sec-3">自分の文章431本で学習させた人の記録</a></li>
+          <li><a href="#sec-4">データの作り方</a></li>
+          <li><a href="#sec-5">どのモデルを、どのGPUで学習させるか</a></li>
+          <li><a href="#sec-6">コードを書かずに学習させる手順</a></li>
+          <li><a href="#sec-7">学習したあとに気をつけること</a></li>
+          <li><a href="#sources">出典</a></li>
+        </ol>
+      </nav>
+
+      <button type="button" class="expand-all" hidden>くわしくをすべて開く</button>
+
+      <h2 id="sec-1">学習で変わるもの、変わらないもの</h2>
+
+      <p>AIに下書きを頼むたびに、「です・ます調で」「見出しは短く」と同じ注文を貼る。それでも、返ってくるのはどこかよそよそしい文章です。だったら自分の文章を読ませて、書き方ごと覚えさせればいい。それをやるのが追加学習（ファインチューニング）です。</p>
+
+      <p>ただ、何でも覚えてくれるわけではありません。向いているものと向かないものが、かなりはっきり分かれます。</p>
+
+      <div class="table-wrap">
+        <table>
+          <caption>やりたいことと、向いている方法</caption>
+          <thead><tr><th scope="col">やりたいこと</th><th scope="col">向く方法</th><th scope="col">理由</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">決まった書式で書かせる</th><td><strong>追加学習</strong>か、指示文と見本</td><td>書式は少ない件数で身につく<a class="ref" href="#src-1">[1]</a></td></tr>
+            <tr><th scope="row">自分の口調・文体で書かせる</th><td><strong>追加学習</strong></td><td>見本を数本見せるだけでは似にくい<a class="ref" href="#src-2">[2]</a></td></tr>
+            <tr><th scope="row">社内の規則や、最近の出来事を答えさせる</th><td>文書検索（RAG）</td><td>学習より正確で、直すのも簡単<a class="ref" href="#src-3">[3]</a></td></tr>
+            <tr><th scope="row">月に数回だけ使う</th><td>指示文を保存しておく</td><td>学習の手間を取り返せない</td></tr>
+            <tr><th scope="row">計算をまちがえなくする</th><td>表計算やプログラム</td><td>学習してもまちがいは残る</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <section class="item-card">
+        <h3>LoRA：モデルに貼る「ふせん」</h3>
+        <p class="item-point">元のモデルは変えず、<strong>小さな差分</strong>だけを学習する<a class="ref" href="#src-4">[4]</a></p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>LoRA（ローラ）は、いまの追加学習の代表的な方法</li>
+            <li>学習する数は、多い場合で元の1万分の1まで減る<a class="ref" href="#src-4">[4]</a></li>
+            <li>あとで紹介する人の例では、40億のうち730万、0.18%だった<a class="ref" href="#src-5">[5]</a></li>
+            <li>できるファイルは「アダプタ」と呼ばれ、10MBほどで済むこともある<a class="ref" href="#src-6">[6]</a></li>
+            <li>外せば元のモデルに戻るので、失敗しても壊れない</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>知識を教えると、作り話が増える</h3>
+        <p class="item-point">新しい事実を覚えるほど、<strong>作り話も増えた</strong><a class="ref" href="#src-7">[7]</a></p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>Googleなどの研究では、新しい事実は覚えるのが遅かった<a class="ref" href="#src-7">[7]</a></li>
+            <li>そのうえ、覚えるにつれて作り話の割合が上がった<a class="ref" href="#src-7">[7]</a></li>
+            <li>別の研究でも、文書検索のほうが学習より一貫して正確だった<a class="ref" href="#src-3">[3]</a></li>
+            <li>知識は、<a href="local-llm-katsuyou.html">⑧の文書検索</a>で毎回読ませるほうがいい</li>
+            <li>規則が変わっても、文書を差し替えるだけで済む</li>
+          </ul>
+        </details>
+      </section>
+
+      <p>作り物の書類番号20件（「K-90は配管の点検記録」など）を、小さなモデルに覚えさせて確かめました。1件につき聞き方を5通り学習させると、「K-90と書いた紙は何？」には20問とも正解します。ところが、反対に「配管の点検記録の番号は？」と聞くと0問。学習に入れていない番号を聞くと、10問とも別の書類の名前を答えました。</p>
+
+      <p>同じ20件を表にして指示文に貼り、少し大きいQwen3.5-4B（40億）に聞くと、どちらの向きでも20問とも正解でした。表にない番号には、10問とも「表にありません」と答えています。同じ表を渡しても、7.9億の小さいモデルでは15問と8問止まり。表を渡す方法には、読み取れるだけの大きさのモデルが要ります。</p>
+
+      <section class="item-card">
+        <h3>「AはB」と教えても、「BはA」とは答えられない</h3>
+        <p class="item-point"><strong>逆向きの質問</strong>に弱いのは、研究でも知られている<a class="ref" href="#src-8">[8]</a></p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>「AはBだ」で学習したモデルは、「BはAだ」を自然には覚えない<a class="ref" href="#src-8">[8]</a></li>
+            <li>使う向きが2つあるなら、データも両方の向きで作る</li>
+            <li>とはいえ、覚えさせるより表や文書を渡すほうが早い</li>
+            <li>学習に入れていない質問にも、それらしく答えてしまうのが怖いところ</li>
+          </ul>
+        </details>
+      </section>
+
+      <h2 id="sec-2">学習する前に、試す順番</h2>
+
+      <p>学習には、データ集めと、やり直しの手間がかかります。次の順で試して、途中で満足できたら、そこでやめるのがいちばん安上がりです。</p>
+
+      <ol class="timeline">
+        <li><span class="timeline-day">1</span><p class="timeline-title">書式と決まりを、箇条書きで指示する</p><p class="timeline-note">「丁寧に」ではなく「1文は60字まで」「結論を1行目に」のように書く</p></li>
+        <li><span class="timeline-day">2</span><p class="timeline-title">見本を3〜5件つける</p><p class="timeline-note">頼む内容と、理想の返事を組にして貼る</p></li>
+        <li><span class="timeline-day">3</span><p class="timeline-title">大きいモデルに替える</p><p class="timeline-note">同じ指示文でも、モデルが大きいほど守れる決まりが増える</p></li>
+        <li><span class="timeline-day">4</span><p class="timeline-title">知識が足りないなら、文書を読ませる</p><p class="timeline-note">規則や過去の資料は、文書検索で渡す</p></li>
+        <li><span class="timeline-day">5</span><p class="timeline-title">それでも合わないときに、学習する</p><p class="timeline-note">2でたまった見本が、そのまま学習データの種になる</p></li>
+      </ol>
+
+      <p>本当に差が出るのか、小さなテストをしてみました。「さっきファンのF-790の横通ったらサビが目立つ。とりあえず様子見る、11月11日しめ」のような走り書きを、設備・状況・重要度・対応・期限の5行の記録に直させるものです。60問のうち、5行とも正しかった数を数えています。</p>
+
+      <figure class="bar-chart">
+        <figcaption class="chart-title">5行とも正しく書けた数 <span class="chart-sub">60問中。7.9億の小さいモデル</span></figcaption>
+        <div role="img" aria-label="60問のうち5行とも正しく書けた数。規則と見本3件を渡すと4問、10件を学習すると12問、30件で42問、100件で49.5問、300件で52問">
+          <div class="bar-row"><span class="bar-label">規則と見本だけ</span><span class="bar-track"><span class="bar" style="width:6.7%"></span></span><span class="bar-value">4問</span></div>
+          <div class="bar-row"><span class="bar-label">10件を学習</span><span class="bar-track"><span class="bar" style="width:20%"></span></span><span class="bar-value">12問</span></div>
+          <div class="bar-row"><span class="bar-label">30件を学習</span><span class="bar-track"><span class="bar" style="width:70%"></span></span><span class="bar-value">42問</span></div>
+          <div class="bar-row is-key"><span class="bar-label">100件を学習</span><span class="bar-track"><span class="bar" style="width:82.5%"></span></span><span class="bar-value">49.5問</span></div>
+          <div class="bar-row"><span class="bar-label">300件を学習</span><span class="bar-track"><span class="bar" style="width:86.7%"></span></span><span class="bar-value">52問</span></div>
+        </div>
+      </figure>
+
+      <div class="note">
+        <p class="box-title">テストのしかた</p>
+        <ul>
+          <li>モデルは、SB Intuitionsのsarashina2.2-0.5b-instruct（MITライセンス）<a class="ref" href="#src-9">[9]</a>。GPUのない4コアのパソコンで、1回の学習に2〜3分かかりました。</li>
+          <li>メモは、私が作ったプログラムで合成した作り物です。テストの60問には、学習に出てこない番号と言い回しだけを使いました。</li>
+          <li>学習は、データの選び方を変えて2回ずつ。棒はその平均で、1回ごとの数は10件が15・9、30件が48・36、100件が54・45、300件が56・48です。</li>
+          <li>LoRAの大きさ（r）は16、学習率は0.0002、120回の更新にそろえています。</li>
+          <li>規則と見本3件は、「依頼と返事」の会話の形で渡しました。1通の文章に全部まとめて貼ると0問です。モデルの大きさを比べたテストも、同じ渡し方にしています。</li>
+        </ul>
+      </div>
+
+      <p>この小さいモデルは、規則と見本3件を渡しても4問でした。5行の形はまねできるのに、中身のどこかをまちがえます。それが30件の学習で7割まで上がり、100件を超えると伸びは小さくなりました。</p>
+
+      <p>では、学習させずにモデルを大きくするとどうなるか。同じ規則と見本3件を、大きさの違う3つのモデルに渡しました。</p>
+
+      <figure class="bar-chart">
+        <figcaption class="chart-title">学習なしで、5行とも正しく書けた数 <span class="chart-sub">60問中。規則と見本3件だけを渡した</span></figcaption>
+        <div role="img" aria-label="学習なしで60問のうち5行とも正しく書けた数。7.9億のモデルは4問、20億のQwen3.5-2Bは24問、40億のQwen3.5-4Bは41問">
+          <div class="bar-row"><span class="bar-label">7.9億のモデル</span><span class="bar-track"><span class="bar" style="width:6.7%"></span></span><span class="bar-value">4問</span></div>
+          <div class="bar-row"><span class="bar-label">20億（Qwen3.5-2B）</span><span class="bar-track"><span class="bar" style="width:40%"></span></span><span class="bar-value">24問</span></div>
+          <div class="bar-row is-key"><span class="bar-label">40億（Qwen3.5-4B）</span><span class="bar-track"><span class="bar" style="width:68.3%"></span></span><span class="bar-value">41問</span></div>
+        </div>
+      </figure>
+
+      <p>40億まで上げれば、小さいモデルに30件を学習させたのとほぼ並びます。書式のためだけなら、学習より先に大きいモデルを試したほうが早いと思います。</p>
+
+      <p>見本の渡し方でも差が出ました。規則・見本・本題を1通にまとめて貼ると、Qwen3.5-4Bは見本のほうまで書き直してしまい、22問に落ちています。</p>
+
+      <section class="item-card">
+        <h3>件数を増やしても、残ったまちがい</h3>
+        <p class="item-point">300件でも、<strong>見たことのない言い方</strong>でつまずいた</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>1回目の4問のまちがいは、すべて同じ言い方のメモだった</li>
+            <li>「名前の板が汚くて字が読めん」を、塗装はがれなどと書いた</li>
+            <li>学習データには「銘板が汚れて読めない」「銘板まっくろ」しか入れていない</li>
+            <li>同じような例を増やすより、言い方の違う例を足すほうがよさそう</li>
+            <li>番号や日付のような、写すだけの項目は全部正しかった</li>
+          </ul>
+        </details>
+      </section>
+
+      <h2 id="sec-3">自分の文章431本で学習させた人の記録</h2>
+
+      <p>文体のほうは、私の作り物のデータでは試せません。参考になるのが、プログラミングの解説を長年書いてきたキルパさんの記録です。AIを使う前に書いた431本を、Qwen3-4Bに学習させ、結果を数字で出しています<a class="ref" href="#src-5">[5]</a>。</p>
+
+      <figure class="bar-chart">
+        <figcaption class="chart-title">本人の文章にどれだけ似たか <span class="chart-sub">見出しの数や文の長さなどから出した点数。本人の文章が100%</span><a class="ref" href="#src-5">[5]</a></figcaption>
+        <div role="img" aria-label="本人の文章にどれだけ似たか。Qwen3-4Bのままは37.8%、短い指示文を足すと46.2%、431本で学習すると76.8%、学習したうえで短い指示文も足すと16.9%、大手のAIに長い指示文を渡すと100%">
+          <div class="bar-row"><span class="bar-label">Qwen3-4Bのまま</span><span class="bar-track"><span class="bar" style="width:37.8%"></span></span><span class="bar-value">37.8%</span></div>
+          <div class="bar-row"><span class="bar-label">短い指示文を足す</span><span class="bar-track"><span class="bar" style="width:46.2%"></span></span><span class="bar-value">46.2%</span></div>
+          <div class="bar-row is-key"><span class="bar-label">431本で学習</span><span class="bar-track"><span class="bar" style="width:76.8%"></span></span><span class="bar-value">76.8%</span></div>
+          <div class="bar-row"><span class="bar-label">学習＋短い指示文</span><span class="bar-track"><span class="bar" style="width:16.9%"></span></span><span class="bar-value">16.9%</span></div>
+          <div class="bar-row"><span class="bar-label">大手のAI＋長い指示文</span><span class="bar-track"><span class="bar" style="width:100%"></span></span><span class="bar-value">100%</span></div>
+        </div>
+      </figure>
+
+      <section class="item-card">
+        <h3>点数は2倍になったが、大手のAIには届かない</h3>
+        <p class="item-point">くわしい指示文を大手のAIに渡すほうが<strong>よく似た</strong><a class="ref" href="#src-5">[5]</a></p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>その指示文は約4万3千トークン。書くたびに全部を読ませる<a class="ref" href="#src-5">[5]</a></li>
+            <li>本人の結論も、たいていの人は指示文から始めるのがいい、というもの<a class="ref" href="#src-5">[5]</a></li>
+            <li>学習が向くのは、外に出せない文章、圏外での利用、大量に書く場合<a class="ref" href="#src-5">[5]</a></li>
+            <li>文章を外に出せない人にとっては、76.8%でも大きな前進だと思います</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>覚えるのは「いちばん多く書いた時期の自分」</h3>
+        <p class="item-point">本に近い文体の23本とは、<strong>11.1%</strong>しか似なかった<a class="ref" href="#src-5">[5]</a></p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>本人が本当に欲しかったのは、その23本の書き方だった<a class="ref" href="#src-5">[5]</a></li>
+            <li>数で負けた時期の文体は、薄まって消えてしまう</li>
+            <li>仕事のメールと日記を混ぜると、中間の文体になる</li>
+            <li>欲しい文体のものだけを集め、足りなければ増やす</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>学習したモデルに、あとから指示文を足すと壊れた</h3>
+        <p class="item-point">6本中5本で、<strong>同じ文を繰り返した</strong><a class="ref" href="#src-5">[5]</a></p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>学習中に見たことのない形の指示が来たため、と本人は見ている<a class="ref" href="#src-5">[5]</a></li>
+            <li>使うときの頼み方は、学習データの「依頼」と同じ形にそろえる</li>
+            <li>指示文も使いたいなら、指示文つきの例を学習データに入れておく</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>口調は似ても、中身は小さいモデルのまま</h3>
+        <p class="item-point">筋トレの先生の口調は乗ったが、<strong>正しく答えたのは17%</strong><a class="ref" href="#src-6">[6]</a></p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>Mac（M4、16GB）で、17億の小さなモデルに306件を学習させた例<a class="ref" href="#src-6">[6]</a></li>
+            <li>学習は2分ほど。30問のうち、内容まで合っていたのは5問<a class="ref" href="#src-6">[6]</a></li>
+            <li>キルパさんの例でも、書いたプログラムにまちがいがあった<a class="ref" href="#src-5">[5]</a></li>
+            <li>下書きを直すのは自分、という前提で使うのがよさそうです</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>研究でも、見本を見せるだけでは似にくい</h3>
+        <p class="item-point">ブログや掲示板の文体は、<strong>とくにまねしにくい</strong><a class="ref" href="#src-2">[2]</a></p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>400人以上の文章で、見本を数本見せて似せる力を調べた研究<a class="ref" href="#src-2">[2]</a></li>
+            <li>ニュースやメールは似せやすく、くだけた文章は苦手だった<a class="ref" href="#src-2">[2]</a></li>
+            <li>見本を増やしても、似る度合いはあまり上がらなかった<a class="ref" href="#src-2">[2]</a></li>
+            <li>作家の全作品で学習させると、専門の読み手も学習版を選んだ<a class="ref" href="#src-10">[10]</a></li>
+            <li>89万〜1,090万トークンの範囲では、量と出来ばえに関係がなかった<a class="ref" href="#src-10">[10]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <h2 id="sec-4">データの作り方</h2>
+
+      <p>出来を決めるのは、モデルよりデータです。用意するのは「依頼」と「返事」の組。返事のほうは自分の過去の文章がそのまま使えるので、足りないのは「こう頼まれたら、これを書く」という依頼の文だけです。</p>
+
+      <figure class="photo">
+        <img src="images/local-llm-tuning-2026/pen.jpg" width="1200" height="900" loading="lazy" alt="万年筆のペン先が、手書きの文字が並ぶ白い紙の上に置かれている">
+        <figcaption>集めるのは、AIに直される前の自分の文章</figcaption>
+      </figure>
+
+      <div class="table-wrap">
+        <table>
+          <caption>集める件数の目安</caption>
+          <thead><tr><th scope="col">やりたいこと</th><th scope="col">件数</th><th scope="col">根拠</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">書式をそろえる</th><td>30〜100件</td><td>私のテスト。100件から先は、伸びが小さかった</td></tr>
+            <tr><th scope="row">口調をのせる</th><td>300件ほど</td><td>306件で口調は乗った<a class="ref" href="#src-6">[6]</a></td></tr>
+            <tr><th scope="row">文体を似せる</th><td>400件以上</td><td>431本で37.8%から76.8%に<a class="ref" href="#src-5">[5]</a></td></tr>
+            <tr><th scope="row">幅広い質問に答えさせる</th><td>1,000件以上</td><td>Unslothの推奨。最低でも100件<a class="ref" href="#src-11">[11]</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <ol class="timeline">
+        <li><span class="timeline-day">1</span><p class="timeline-title">AIが手を入れる前の文章だけを集める</p><p class="timeline-note">AIに直してもらった文を混ぜると、AIの口調に戻っていく</p></li>
+        <li><span class="timeline-day">2</span><p class="timeline-title">欲しい文体だけを残す</p><p class="timeline-note">時期や種類ごとに分けて、合わないものは外す</p></li>
+        <li><span class="timeline-day">3</span><p class="timeline-title">名前や番号を消す</p><p class="timeline-note">下のカードのとおり。学習が終わってからでは消せない</p></li>
+        <li><span class="timeline-day">4</span><p class="timeline-title">長い文章は、見出しごとに切る</p><p class="timeline-note">1件あたり2,000〜3,000字までにすると、少ないVRAMでも入る</p></li>
+        <li><span class="timeline-day">5</span><p class="timeline-title">依頼の文を付ける</p><p class="timeline-note">AIに作らせて、20件は自分の目で読む</p></li>
+        <li><span class="timeline-day">6</span><p class="timeline-title">20件ほどを、学習に使わず取っておく</p><p class="timeline-note">最後の採点に使う。混ぜると、丸暗記でも満点に見える</p></li>
+      </ol>
+
+      <div class="note prompt">
+        <p class="box-title">自分の文章を学習データに変える指示文（手元のAIに頼む）</p>
+        <p>これから渡す文章は、私が書いたものです。追加学習のデータに変えてください。1つの文章につき1行のJSONにして、形は {"messages":[{"role":"user","content":"依頼"},{"role":"assistant","content":"私の文章"}]} とします。「依頼」には、この文章を書いてもらうときに頼みそうな1〜2文を書いてください。文章の題と、入れてほしい内容が分かるようにしてください。「私の文章」は一字も直さないでください。人の名前・会社名・電話番号・住所・メールアドレスが残っていたら、変換せずに、どの文章のどこにあるかを先に教えてください。</p>
+      </div>
+
+      <section class="item-card">
+        <h3>個人情報は、学習の前に消す</h3>
+        <p class="item-point">学習したモデルから、<strong>元の文が取り出せる</strong>ことがある<a class="ref" href="#src-12">[12]</a></p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>GPT-2から、名前・電話番号・メールアドレスを取り出した研究がある<a class="ref" href="#src-12">[12]</a></li>
+            <li>1つの文書にしか出てこない情報でも、取り出せていた<a class="ref" href="#src-12">[12]</a></li>
+            <li>人の名前は「Aさん」、会社は「取引先」に置き換えておく</li>
+            <li>人に渡すつもりのアダプタには、メールや日記を使わない</li>
+            <li>消し終わったら、「@」「様」「株式会社」で検索して残りを探す</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>ふつうの受け答えも、1割ほど混ぜる</h3>
+        <p class="item-point">混ぜないと、<strong>関係ない答えにも書式がうつった</strong></p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>点検記録だけを300件学習させたあと、ふつうの質問を20問した</li>
+            <li>味噌汁の作り方など16問に、記録で使うすみ付きかっこの見出しが出た</li>
+            <li>学習する前は0問。270件にふつうの問答を30件混ぜると、1問に減った</li>
+            <li>そのかわり記録の正解は、60問中56問から52問に少し下がった</li>
+            <li>ふつうの問答は、学習する前のモデルに答えさせたものでいい</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>ほかの人の文章で学習させるとき</h3>
+        <p class="item-point">特定の人の少ない作品だけで学習させるのは、<strong>著作権の問題</strong>になりうる<a class="ref" href="#src-13">[13]</a></p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>文化庁の考え方では、作風が似ること自体は侵害ではない<a class="ref" href="#src-13">[13]</a></li>
+            <li>ただ、元の表現をそのまま出させるつもりの学習は、許される範囲を外れる<a class="ref" href="#src-13">[13]</a></li>
+            <li>仕事で書いた文章は、会社が著作者になっていることもある</li>
+            <li>まず自分の名前で書いた文章だけで始めるのが安全です</li>
+          </ul>
+        </details>
+      </section>
+
+      <h2 id="sec-5">どのモデルを、どのGPUで学習させるか</h2>
+
+      <p>使うだけのときより、学習のほうがVRAM（GPUのメモリ）を多く使います。ふつうは4bitに小さくしたモデルにアダプタを付ける「QLoRA」で学習させます。650億のモデルを48GBのGPU1枚で学習できるようにした方法です<a class="ref" href="#src-14">[14]</a>。</p>
+
+      <div class="table-wrap">
+        <table>
+          <caption>学習に要るVRAMの最低ライン<a class="ref" href="#src-15">[15]</a></caption>
+          <thead><tr><th scope="col">モデルの大きさ</th><th scope="col">QLoRA（4bit）</th><th scope="col">LoRA（16bit）</th><th scope="col">4bitで足りるGPUの例</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">30億（3B）</th><td>3.5GB</td><td>8GB</td><td>6GBでも可</td></tr>
+            <tr><th scope="row">70億（7B）</th><td>5GB</td><td>19GB</td><td>8GB</td></tr>
+            <tr><th scope="row">90億（9B）</th><td>6.5GB</td><td>24GB</td><td>8GB</td></tr>
+            <tr><th scope="row">140億（14B）</th><td>8.5GB</td><td>33GB</td><td><strong>12GB</strong></td></tr>
+            <tr><th scope="row">270億（27B）</th><td>22GB</td><td>64GB</td><td>24GB</td></tr>
+            <tr><th scope="row">320億（32B）</th><td>26GB</td><td>76GB</td><td>32GB</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>これはUnslothというソフトでの最低の数字で、長い文章を学習させるともっと要ります<a class="ref" href="#src-15">[15]</a>。1件の長さを半分にすると楽になるので、まず短く切って試すのが近道です。</p>
+
+      <section class="item-card">
+        <h3>Qwen4-35B-A3B：いま家で学習できる、いちばん賢い候補</h3>
+        <p class="item-point">VRAM 8GBとメインメモリ32GBで<strong>学習できる</strong><a class="ref" href="#src-16">[16]</a></p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>350億のうち、毎回動くのは30億だけという作りのモデル<a class="ref" href="#src-16">[16]</a></li>
+            <li>使うときと同じGGUFのまま学習できる（WindowsとLinux）<a class="ref" href="#src-16">[16]</a></li>
+            <li>VRAMに入らない分は、メインメモリやSSDに置いてくれる<a class="ref" href="#src-16">[16]</a></li>
+            <li>その分だけ遅い。無料のColabのGPUでは、1bit版で1回の更新に14.5秒<a class="ref" href="#src-16">[16]</a></li>
+            <li>300件を2周すると、4件ずつなら150回。この速さで約36分になる</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>Qwen3.5とGemma 4の小さい版：最初の練習に</h3>
+        <p class="item-point">2Bなら<strong>VRAM 5GB</strong>、4Bなら10GB<a class="ref" href="#src-17">[17]</a></p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>これはQwen3.5を、小さくせずに学習させたときの数字<a class="ref" href="#src-17">[17]</a></li>
+            <li>Unslothは、Qwen3.5を4bitで学習させるのを勧めていない<a class="ref" href="#src-17">[17]</a></li>
+            <li>Gemma 4は、E2Bが8〜10GB、E4Bが17GB<a class="ref" href="#src-18">[18]</a></li>
+            <li>31Bは、4bitにすれば22GBで学習できる<a class="ref" href="#src-18">[18]</a></li>
+            <li>1回が数分で終わるので、データの直しを何度も試せる</li>
+            <li>モデルの選び方は<a href="local-llm-models-home-2026.html">⑨家のパソコンに合うモデル</a>に</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>Mac：Apple純正のMLXで学習する</h3>
+        <p class="item-point">16GBのMacで<strong>17億のモデルが2分</strong><a class="ref" href="#src-6">[6]</a></p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>無料のmlx-lmを入れて、命令を1行打つと学習が始まる<a class="ref" href="#src-19">[19]</a></li>
+            <li>40億を4bitにせず学習すると、メモリは最大約21GB<a class="ref" href="#src-5">[5]</a></li>
+            <li>M4 Max・48GBのMacで、200回の更新に37分かかった<a class="ref" href="#src-5">[5]</a></li>
+            <li>Unsloth DesktopにもMac版があり、画面から学習できる<a class="ref" href="#src-20">[20]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>GPUがない人は、Google Colabの無料枠</h3>
+        <p class="item-point">ブラウザだけで、<strong>最長12時間</strong>使える<a class="ref" href="#src-21">[21]</a></p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>Qwen4・Qwen3.5・Gemma 4の見本のノートが公開されている<a class="ref" href="#src-16">[16]</a><a class="ref" href="#src-17">[17]</a><a class="ref" href="#src-18">[18]</a></li>
+            <li>GPUは必ず割り当てられるわけではない<a class="ref" href="#src-21">[21]</a></li>
+            <li>文章はGoogleのサーバーに置くので、外に出せないものは使わない</li>
+            <li>できたアダプタを手元に落とせば、あとは圏外でも動く</li>
+          </ul>
+        </details>
+      </section>
+
+      <h2 id="sec-6">コードを書かずに学習させる手順</h2>
+
+      <p>Unsloth Desktopは、モデルを動かすのも学習させるのも1つの画面でできる無料のアプリです。Windows・Mac・Linux版があります。まだベータ版です<a class="ref" href="#src-20">[20]</a>。</p>
+
+      <ol class="timeline">
+        <li><span class="timeline-day">1</span><p class="timeline-title">アプリを入れて、モデルを選ぶ</p><p class="timeline-note">公式サイトから入れる。最初は小さいモデルで、流れを一度通す</p></li>
+        <li><span class="timeline-day">2</span><p class="timeline-title">「Train」を開き、データを入れる</p><p class="timeline-note">さきほどのJSONの行を並べたファイル（.jsonl）を読み込ませる</p></li>
+        <li><span class="timeline-day">3</span><p class="timeline-title">方法は「LoRA」、VRAMが足りなければ「Offload layers」を自動に</p><p class="timeline-note">Qwen4なら、長さ1,024・1件ずつ・4回分まとめて更新、から始める</p></li>
+        <li><span class="timeline-day">4</span><p class="timeline-title">「Start Training」を押す</p><p class="timeline-note">グラフの「loss」は、データとのずれの大きさ。下がっていけばいい</p></li>
+        <li><span class="timeline-day">5</span><p class="timeline-title">「Compare」で、学習の前と後を並べる</p><p class="timeline-note">取っておいた20件を頼んで、見比べる</p></li>
+        <li><span class="timeline-day">6</span><p class="timeline-title">アダプタを書き出す</p><p class="timeline-note">学習に使ったものと同じモデルに付けて使う</p></li>
+      </ol>
+
+      <p>3の数字と、書き出しまでの流れは、Qwen4の説明にある手順です<a class="ref" href="#src-16">[16]</a>。</p>
+
+      <div class="table-wrap">
+        <table>
+          <caption>設定に迷ったときの、最初の値<a class="ref" href="#src-22">[22]</a></caption>
+          <thead><tr><th scope="col">設定</th><th scope="col">最初の値</th><th scope="col">変えるとき</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">学習率（Learning rate）</th><td>0.0002</td><td>文が壊れるなら下げる</td></tr>
+            <tr><th scope="row">周回数（Epochs）</th><td>1〜3周</td><td>4周以上は丸暗記になりやすい</td></tr>
+            <tr><th scope="row">ランク（r）</th><td>16</td><td>覚えきれないなら32に</td></tr>
+            <tr><th scope="row">アルファ（alpha）</th><td>ランクと同じ</td><td>口調が強すぎたら半分に</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <section class="item-card">
+        <h3>止めどきは「取っておいたデータ」で決める</h3>
+        <p class="item-point">2周目に入ったところで、<strong>丸暗記</strong>が始まった<a class="ref" href="#src-5">[5]</a></p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>キルパさんの例では、340回まで回して、いちばんよかった200回目の版に戻した<a class="ref" href="#src-5">[5]</a></li>
+            <li>そのあと、学習データのlossは下がるのに、確認用のlossは上がった<a class="ref" href="#src-5">[5]</a></li>
+            <li>確認用が上がり始めたら、その手前の保存ファイルに戻る</li>
+            <li>学習データのlossが0.2を切ったら、丸暗記を疑う<a class="ref" href="#src-22">[22]</a></li>
+            <li>丸暗記すると、自分の過去の文をそのまま出すようになる</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>ふだんのソフトで使う</h3>
+        <p class="item-point">OllamaやLM Studioで、<strong>自分専用のモデル</strong>として動く<a class="ref" href="#src-5">[5]</a><a class="ref" href="#src-23">[23]</a></p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>アダプタを元のモデルに混ぜ込み、GGUFで書き出すのが確実</li>
+            <li>40億のモデルは、混ぜ込んで4bitにすると3.4GBだった<a class="ref" href="#src-5">[5]</a></li>
+            <li>Ollamaは、GGUFの場所を1行書いたファイルを作れば取り込める<a class="ref" href="#src-23">[23]</a></li>
+            <li>アダプタだけで使うなら、学習したときと同じモデルに付ける<a class="ref" href="#src-16">[16]</a></li>
+            <li>ソフトの使い方は<a href="local-llm-tools.html">③のツールの記事</a>に</li>
+          </ul>
+        </details>
+      </section>
+
+      <h2 id="sec-7">学習したあとに気をつけること</h2>
+
+      <section class="item-card">
+        <h3>断る力が弱くなることがある</h3>
+        <p class="item-point">ふつうのデータで学習しても、<strong>安全のしつけがゆるむ</strong><a class="ref" href="#src-24">[24]</a></p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>悪い例を入れなくても、危ない頼みに答えやすくなったという研究がある<a class="ref" href="#src-24">[24]</a></li>
+            <li>家族や職場の人にも使わせるなら、断ってほしい頼みを試しておく</li>
+            <li>もともと制限を外したモデルについては<a href="local-llm-uncensored.html">⑦</a>に</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>モデルを替えたら、学習はやり直し</h3>
+        <p class="item-point">残しておくのは、アダプタより<strong>データ</strong></p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>アダプタは、学習に使ったモデルにしか付かない</li>
+            <li>データさえあれば、新しいモデルが出た日に同じ学習ができる</li>
+            <li>データ・設定・使ったモデル名を、1つのフォルダにまとめておく</li>
+            <li>元のモデルが配布終了になる前に、<a href="local-llm-model-kihon.html">保存しておく</a>と安心です</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>配るなら、元のモデルのライセンスを見る</h3>
+        <p class="item-point">アダプタにも、<strong>元のモデルの条件</strong>がついてくる</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>Qwen4-35B-A3BとGemma 4は、Apache 2.0で配られている</li>
+            <li>自分だけで使うなら、気にする場面は少ない</li>
+            <li>モデルごとの条件は<a href="local-llm-models-2026.html">⑥のモデル一覧</a>に並べた</li>
+          </ul>
+        </details>
+      </section>
+
+      <div class="note">
+        <p class="box-title">調べきれなかったこと</p>
+        <ul>
+          <li>GPUのあるパソコンでの学習と、Unsloth Desktopの画面は、私は試していません。手順は公式の説明によります。私が動かしたのは、GPUなしでの小さいモデルの学習だけです。</li>
+          <li>日本語の文体を、件数を変えて比べた調査は見つかりませんでした。件数の表は、書式のテストと、英語・日本語の個人の記録から置いた目安です。</li>
+          <li>キルパさんの点数は本人が作った採点方法によるもので、ほかの人の文章でも同じ伸びになるとは限りません。</li>
+        </ul>
+      </div>
+
+      <details class="sources-box" id="sources">
+        <summary>出典（24件）</summary>
+        <p class="sources-note">閲覧日はいずれも2026年12月24日</p>
+        <ol class="sources">
+          <li id="src-1"><a href="https://arxiv.org/abs/2305.11206" target="_blank" rel="noopener">LIMA: Less Is More for Alignment</a>（arXiv）</li>
+          <li id="src-2"><a href="https://arxiv.org/abs/2509.14543" target="_blank" rel="noopener">Catch Me If You Can? Not Yet: LLMs Still Struggle to Imitate the Implicit Writing Styles of Everyday Authors</a>（arXiv）</li>
+          <li id="src-3"><a href="https://arxiv.org/abs/2312.05934" target="_blank" rel="noopener">Fine-Tuning or Retrieval? Comparing Knowledge Injection in LLMs</a>（arXiv）</li>
+          <li id="src-4"><a href="https://arxiv.org/abs/2106.09685" target="_blank" rel="noopener">LoRA: Low-Rank Adaptation of Large Language Models</a>（arXiv）</li>
+          <li id="src-5"><a href="https://www.kirupa.com/ai_fundamentals/training_your_own_model_to_sound_like_you.htm" target="_blank" rel="noopener">Training Your Own Model to Sound Like You（2026年12月13日）</a>（KIRUPA）</li>
+          <li id="src-6"><a href="https://dev.classmethod.jp/articles/muscle-philosophy-trainer-lora/" target="_blank" rel="noopener">筋トレ哲学 押し付け トレーナーを作ってみた（2026年5月16日）</a>（DevelopersIO）</li>
+          <li id="src-7"><a href="https://arxiv.org/abs/2405.05904" target="_blank" rel="noopener">Does Fine-Tuning LLMs on New Knowledge Encourage Hallucinations?</a>（arXiv）</li>
+          <li id="src-8"><a href="https://arxiv.org/abs/2309.12288" target="_blank" rel="noopener">The Reversal Curse: LLMs trained on “A is B” fail to learn “B is A”</a>（arXiv）</li>
+          <li id="src-9"><a href="https://huggingface.co/sbintuitions/sarashina2.2-0.5b-instruct-v0.1" target="_blank" rel="noopener">sarashina2.2-0.5b-instruct-v0.1</a>（SB Intuitions／Hugging Face）</li>
+          <li id="src-10"><a href="https://arxiv.org/abs/2510.13939" target="_blank" rel="noopener">Readers Prefer Outputs of AI Trained on Copyrighted Books over Expert Human Writers</a>（arXiv）</li>
+          <li id="src-11"><a href="https://unsloth.ai/docs/get-started/fine-tuning-llms-guide/datasets-guide" target="_blank" rel="noopener">Datasets Guide</a>（Unsloth）</li>
+          <li id="src-12"><a href="https://arxiv.org/abs/2012.07805" target="_blank" rel="noopener">Extracting Training Data from Large Language Models</a>（arXiv）</li>
+          <li id="src-13"><a href="https://www.bunka.go.jp/seisaku/bunkashingikai/chosakuken/pdf/94037901_01.pdf" target="_blank" rel="noopener">AIと著作権に関する考え方について（2024年3月15日）</a>（文化審議会著作権分科会法制度小委員会）</li>
+          <li id="src-14"><a href="https://arxiv.org/abs/2305.14314" target="_blank" rel="noopener">QLoRA: Efficient Finetuning of Quantized LLMs</a>（arXiv）</li>
+          <li id="src-15"><a href="https://unsloth.ai/docs/get-started/fine-tuning-for-beginners/unsloth-requirements" target="_blank" rel="noopener">Unsloth Requirements（必要なVRAM）</a>（Unsloth）</li>
+          <li id="src-16"><a href="https://unsloth.ai/docs/models/qwen4/train" target="_blank" rel="noopener">Qwen4 Fine-tuning Guide</a>（Unsloth）</li>
+          <li id="src-17"><a href="https://unsloth.ai/docs/models/qwen3.5/fine-tune" target="_blank" rel="noopener">Qwen3.5 Fine-tuning Guide</a>（Unsloth）</li>
+          <li id="src-18"><a href="https://unsloth.ai/docs/models/gemma-4/train" target="_blank" rel="noopener">Gemma 4 Fine-tuning Guide</a>（Unsloth）</li>
+          <li id="src-19"><a href="https://github.com/ml-explore/mlx-lm/blob/main/mlx_lm/LORA.md" target="_blank" rel="noopener">Fine-Tuning with LoRA or QLoRA（mlx-lm）</a>（ml-explore／GitHub）</li>
+          <li id="src-20"><a href="https://unsloth.ai/docs/desktop" target="_blank" rel="noopener">Introducing Unsloth Desktop</a>（Unsloth）</li>
+          <li id="src-21"><a href="https://research.google.com/colaboratory/faq.html" target="_blank" rel="noopener">Colaboratory よくある質問</a>（Google）</li>
+          <li id="src-22"><a href="https://unsloth.ai/docs/get-started/fine-tuning-llms-guide/lora-hyperparameters-guide" target="_blank" rel="noopener">LoRA fine-tuning Hyperparameters Guide</a>（Unsloth）</li>
+          <li id="src-23"><a href="https://docs.ollama.com/import" target="_blank" rel="noopener">Importing a Model</a>（Ollama）</li>
+          <li id="src-24"><a href="https://arxiv.org/abs/2310.03693" target="_blank" rel="noopener">Fine-tuning Aligned Language Models Compromises Safety, Even When Users Do Not Intend To!</a>（arXiv）</li>
+        </ol>
+      </details>
+
+      <details class="sources-box" id="photo-credits">
+        <summary>写真・画像の出典（1件）</summary>
+        <ol class="sources">
+          <li>万年筆と手書きの文字<br>写真: Petar Milošević／<a href="https://commons.wikimedia.org/wiki/File:Fountain_pen_writing_(literacy).jpg" target="_blank" rel="noopener">Wikimedia Commons</a>（<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>）</li>
+        </ol>
+      </details>
+
+      <nav class="series-nav" aria-label="ローカルLLMノート シリーズ">
+        <p class="series-nav-title">ローカルLLMノート（全15回）</p>
+        <ol>
+          <li><a href="local-llm-hajimekata.html">ローカルLLMの始め方（入門）</a></li>
+          <li><a href="local-llm-pc.html">パソコンの選び方：メモリ・VRAMの計算</a></li>
+          <li><a href="local-llm-tools.html">ツールの選び方と設定</a></li>
+          <li><a href="local-llm-strata.html">Strata：大きなMoEを家庭のGPUで</a></li>
+          <li><a href="local-llm-model-kihon.html">モデルの基本と保存・バックアップ</a></li>
+          <li><a href="local-llm-models-2026.html">モデル一覧（2026年12月）</a></li>
+          <li><a href="local-llm-uncensored.html">制限を外したモデル（Uncensored）</a></li>
+          <li><a href="local-llm-katsuyou.html">活用と安全</a></li>
+          <li><a href="local-llm-models-home-2026.html">家庭向けモデルの詳しい比較</a></li>
+          <li><a href="local-llm-image-2026.html">画像を作る・直すモデル</a></li>
+          <li><a href="local-llm-video-2026.html">動画を作るモデル</a></li>
+          <li><a href="local-llm-audio-2026.html">音声のモデル：文字起こし・読み上げ・音楽</a></li>
+          <li><a href="local-llm-other-2026.html">そのほかの分野：OCR・翻訳・検索・3D</a></li>
+          <li><a href="local-llm-sumaho-2026.html">スマホの中だけで動くAI</a></li>
+          <li><span aria-current="page">自分の文章で追加学習させる（LoRA）</span></li>
+        </ol>
+      </nav>
+
+      <aside class="disclaimer">
+        <p>
+          調査日の時点の情報です。ソフトの機能やモデルの公開、必要なメモリは、そのあと変わることがあります。
+        </p>
+      </aside>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <a class="footer-brand" href="../index.html"><svg class="logo-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" style="fill:var(--accent)"/><rect x="13" y="15" width="38" height="11" rx="3.5" style="fill:var(--accent-ink)"/><path d="M17 30h30v14.5A4.5 4.5 0 0 1 42.5 49h-21A4.5 4.5 0 0 1 17 44.5z" style="fill:var(--accent-ink)"/><rect x="26" y="35" width="12" height="4.5" rx="2.25" style="fill:var(--accent)"/></svg>雑学アーカイブ</a>
+      <p class="footer-tagline">調べたことを、書きためているノートです。</p>
+      <ul class="footer-nav">
+        <li><a href="../index.html">記事一覧</a></li>
+        <li><a href="../about.html">このサイトについて</a></li>
+        <li><a href="../privacy.html">プライバシーポリシー</a></li>
+        <li><a href="../feed.xml">RSS（新着記事）</a></li>
+        <li><a href="https://github.com/atsatshub/research-notes/issues" target="_blank" rel="noopener">お問い合わせ（GitHub）</a></li>
+      </ul>
+      <p>掲載情報は各記事の調査日時点のものです。正確性には注意していますが、内容を保証するものではありません。</p>
+      <p class="copyright">© 2026 雑学アーカイブ</p>
+    </div>
+  </footer>
+  <script src="../assets/article.js" defer></script>
+</body>
+</html>

@@ -34,6 +34,7 @@
 | nenmatsu-nenshi-sale-2026 | 2027-11 | 期限は2027年1月15日。次の年末年始の記事を新しく書くか決める |
 | amazon-blackfriday-2026 | 2027-11 | 2026年12月7日に終了済み。次のブラックフライデーの記事を書くか決める |
 | kuruma-data-erabikata-2026 | 2027-01 | 次のEV補助金の発表（2026年11月20日で前の分は終了）と、前年の販売台数（1月に公表） |
+| kuruma-motsu-kariru-2026 | 2027-02 | オリックスカーシェアの新サービス（2027年1月から切り替え）の料金、任意保険の値上げ、タイムズカーの料金、ガソリンの値段 |
 | furima-otoku-2026 | 2027-06 | フリマの手数料・補償の改定 |
 | smartphone-kaikae-2026 | 2027-03 | スマホの値段と値引きのルール、OSの更新期限（変わりやすい） |
 | chuko-jutaku-taishin | 2027-04 | 耐震の補助と税の制度（年度替わり） |
@@ -42,6 +43,7 @@
 | car-buying-guide-2026 | 2027-04 | 次のEV補助金の発表、燃料の補助（春先まで175円）の続き、大綱の車の税の法律が成立したか |
 | **お金・税金** | | |
 | chochiku-kurabekata-2026 | 2027-02 | J-FLECの2026年の世論調査が出たら、中央値と「上から何%」の表を差し替える。5月に家計調査（貯蓄・負債編）、4月に年金額 |
+| seikatsuhi-kurabekata-2026 | 2027-02 | 2月上旬に家計調査の2026年平均が出たら、金額と割合を全部差し替える。スマホ料金はMMD研究所の次の調査で |
 | shokuhin-shohizei-1percent-2027 | 2027-01 | 支援金の金額と所得の基準、1月中旬の計算ツール、便乗値上げの相談窓口。4月に値段が実際どれだけ下がったかも見る |
 | kakutei-shinkoku-2026 | 2027-01 | 作成コーナーの公開（申告は2月16日から）。振替日・延滞税の割合は2026年12月に反映済み |
 | furusato-henreihin-2026 | 2027-03 | 返礼品の発送時期と受付の期限（2027年3月31日まで） |
@@ -157,6 +159,7 @@
 | local-llm-audio-2026 | 2027-02 | Haas-ja v1.5とCohere Transcribe 2の第三者の比較、Irodori-TTSとBeatriceの新しい版、法務省の声の指針 |
 | local-llm-other-2026 | 2027-03 | YomiTokuとNDLOCR-Liteの新しい版、PLaMo 3 Translateの条件、Direct3D-V3の質感の版、PLaMoとHy-MT3の比較 |
 | local-llm-sumaho-2026 | 2027-02 | AI Edge Gallery・PocketPal・Locally・Bionicの新しい版、日本語に強い小さいモデル、iPhone 18のメモリと対応、Gemini Nanoの対応機種（変わりが速い） |
+| local-llm-tuning-2026 | 2027-02 | Unsloth Desktopの正式版、Qwen4の小さい版が出ていないか、必要なVRAMの表、日本語の文体での試用の記録（変わりが速い） |
 | local-llm-uncensored | 2027-03 | 改造版の数と削除、もとのモデルの規約、判決・条例の動き |
 | local-llm-pc | 2027-01 | メモリとGPUの値段、新しいGPU・Mac・大容量メモリの機械、ツールのメモリの設定（変わりがとても速い） |
 | local-llm-model-kihon | 2027-03 | ツールの保存場所とコマンド、Hugging Faceの保存の方針、配布が終わった例、ベンチマークの入れ替わり |
