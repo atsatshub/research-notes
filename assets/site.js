@@ -1050,7 +1050,7 @@
     btn.appendChild(icon);
     btn.appendChild(label);
 
-    var panel = el("div", { class: "tools-panel menu-panel", id: "site-menu", role: "dialog", "aria-label": "メニュー", tabindex: "-1", hidden: "" });
+    var panel = el("div", { class: "menu-panel", id: "site-menu", role: "dialog", "aria-label": "メニュー", tabindex: "-1", hidden: "" });
     var scrim = el("div", { class: "menu-scrim", hidden: "" });
     var menu = { btn: btn, panel: panel, scrim: scrim, keep: [btn], onOpen: [], open: open, section: section };
 
