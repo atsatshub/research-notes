@@ -301,9 +301,7 @@ hr {
 .random-btn:hover,
 .view-btn:hover,
 .copy-btn:hover,
-.expand-all:hover,
-.more-btn:hover,
-.article-card:hover {
+.expand-all:hover {
   border-color: var(--accent);
 }
 
@@ -331,7 +329,6 @@ hr {
 }
 
 /* 読み上げだけに使う文字（画面には出さない） */
-
 .sr-only {
   position: absolute;
   width: 1px;
@@ -1023,6 +1020,10 @@ article h3[id],
   word-break: keep-all;
 }
 
+.article-card:hover {
+  border-color: var(--accent);
+}
+
 .article-card:hover .article-card-title {
   color: var(--accent);
 }
@@ -1414,6 +1415,7 @@ article h3[id],
 }
 
 .more-btn:hover {
+  border-color: var(--accent);
   background: var(--accent-soft);
 }
 
