@@ -47,16 +47,16 @@ def long_path(path):
 
 
 def read(path):
-    """改行をそのままにして読む"""
-    with open(long_path(path), encoding="utf-8", newline="") as f:
+    """ファイルを読む（改行は、CRLF でも \\n として読む）"""
+    with open(long_path(path), encoding="utf-8") as f:
         return f.read()
 
 
 def write_if_changed(path, text):
-    """中身が変わるときだけ書く（改行はそのまま）。書いたら True"""
+    """中身が変わるときだけ書く（改行は LF。.gitattributes と同じ）。書いたら True"""
     if os.path.exists(long_path(path)) and read(path) == text:
         return False
-    with open(long_path(path), "w", encoding="utf-8", newline="") as f:
+    with open(long_path(path), "w", encoding="utf-8", newline="\n") as f:
         f.write(text)
     return True
 
@@ -99,7 +99,7 @@ def short_title(title):
 def read_index():
     """トップページの（カテゴリの一覧, 記事カードの一覧）を、書いてある順に返す。
     カテゴリ: {"name", "icon"}、カード: {"name"（記事名）, "seq", "ends", "cat"（カテゴリ名）, "icon", "inner", "html"}"""
-    page = re.sub(r"<!--.*?-->", "", read("index.html").replace("\r\n", "\n"), flags=re.S)
+    page = re.sub(r"<!--.*?-->", "", read("index.html"), flags=re.S)
     cats, cards = [], []
     for m in INDEX_RE.finditer(page):
         if m.group("heading") is not None:

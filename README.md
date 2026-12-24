@@ -42,6 +42,7 @@
 ├── feed.xml           新着記事の RSS（tools/make_data.py が作る）
 ├── tools/             記事づくりの補助ツール（ビルド・チェック。サイト本体は依存しない）
 ├── CLAUDE.md          記事作成ルール
+├── .gitattributes    改行を LF にそろえるための設定
 ├── .nojekyll          GitHub Pages で Jekyll 処理をしないための設定
 └── README.md          このファイル
 ```

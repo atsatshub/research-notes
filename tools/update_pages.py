@@ -38,17 +38,17 @@ from common import BASE, SITE, plain  # noqa: E402
 SKIP = '<a class="skip-link" href="#main">本文へ移動</a>'
 FEED_TITLE = SITE + " 新着記事"
 FEED_LABEL = "RSS（新着記事）"
-LD_RE = re.compile(r'[ \t]*<script type="application/ld\+json">.*?</script>\r?\n', re.S)
+LD_RE = re.compile(r'[ \t]*<script type="application/ld\+json">.*?</script>\n', re.S)
 CSS_RE = re.compile(r'([ \t]*)<link rel="stylesheet" href="([^"]*)assets/style\.css">')
-PRIVACY_RE = re.compile(r'([ \t]*)<li><a href="[^"]*privacy\.html">プライバシーポリシー</a></li>(\r?\n)')
+PRIVACY_RE = re.compile(r'([ \t]*)<li><a href="[^"]*privacy\.html">プライバシーポリシー</a></li>\n')
 CARD_RE = re.compile(r'(<li data-seq="\d+")(?: data-ends="[^"]*")?(>\s*<a class="article-card" href="articles/([a-z0-9-]+)\.html")')
 CRUMB_RE = re.compile(r'(<p class="breadcrumb"><a href="\.\./index\.html">トップ</a> › )(?:<a href="[^"]*">)?([^<]+)(?:</a>)?</p>')
 
 
 # ---------- 構造化データ ----------
-def ld_script(data, nl):
+def ld_script(data):
     body = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-    return f'  <script type="application/ld+json">{body}</script>{nl}'
+    return f'  <script type="application/ld+json">{body}</script>\n'
 
 
 def article_ld(path, s):
@@ -97,7 +97,7 @@ def og_image(s):
 def add_skip_link(s):
     """1. 「本文へ移動」のリンクと、移動先の id"""
     if SKIP not in s:
-        s = re.sub(r"(<body[^>]*>)(\r?\n)", lambda m: m.group(0) + "  " + SKIP + m.group(2), s, count=1)
+        s = re.sub(r"<body[^>]*>\n", lambda m: m.group(0) + "  " + SKIP + "\n", s, count=1)
     if 'id="main"' not in s:
         s = s.replace('<main class="container">', '<main class="container" id="main">', 1)
     return s
@@ -112,9 +112,9 @@ def link_breadcrumb(s):
     return CRUMB_RE.sub(crumb, s, count=1)
 
 
-def set_ld(s, data, nl):
+def set_ld(s, data):
     """3. 構造化データ（</head> の直前に置く。あれば作り直す）"""
-    return LD_RE.sub("", s).replace("</head>", ld_script(data, nl) + "</head>", 1)
+    return LD_RE.sub("", s).replace("</head>", ld_script(data) + "</head>", 1)
 
 
 def set_og_image(s):
@@ -123,17 +123,17 @@ def set_og_image(s):
     return re.sub(r'(<meta property="og:image" content=")[^"]*(">)', lambda m: m.group(1) + image + m.group(2), s, count=1)
 
 
-def add_feed_links(s, nl):
+def add_feed_links(s):
     """5. RSS の案内（<head> と、フッターの「プライバシーポリシー」の次）"""
     css = CSS_RE.search(s)
     if not css:
         return s
     indent, prefix = css.groups()
     if 'type="application/rss+xml"' not in s:
-        link = f'{indent}<link rel="alternate" type="application/rss+xml" title="{FEED_TITLE}" href="{prefix}feed.xml">{nl}'
+        link = f'{indent}<link rel="alternate" type="application/rss+xml" title="{FEED_TITLE}" href="{prefix}feed.xml">\n'
         s = s[:css.start()] + link + s[css.start():]
     if f'feed.xml">{FEED_LABEL}</a>' not in s:
-        s = PRIVACY_RE.sub(lambda m: m.group(0) + f'{m.group(1)}<li><a href="{prefix}feed.xml">{FEED_LABEL}</a></li>{m.group(2)}', s, count=1)
+        s = PRIVACY_RE.sub(lambda m: m.group(0) + f'{m.group(1)}<li><a href="{prefix}feed.xml">{FEED_LABEL}</a></li>\n', s, count=1)
     return s
 
 
@@ -163,17 +163,16 @@ def article_ends():
 
 def apply(path, s):
     """ページの HTML（文字列）を受け取り、部品を入れた HTML を返す。path は「articles/xxx.html」の形。"""
-    nl = "\r\n" if "\r\n" in s else "\n"
     s = add_skip_link(s)
     if path.startswith("articles/"):
         s = link_breadcrumb(s)
-        s = set_ld(s, article_ld(path, s), nl)
+        s = set_ld(s, article_ld(path, s))
         s = set_og_image(s)
         s = show_ended_note(s)
     elif path == "index.html":
-        s = set_ld(s, index_ld(s), nl)
+        s = set_ld(s, index_ld(s))
         s = set_card_ends(s)
-    return add_feed_links(s, nl)
+    return add_feed_links(s)
 
 
 def main():
