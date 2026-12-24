@@ -767,6 +767,7 @@ article h3[id],
 }
 
 .menu-cats .chip-count {
+  flex-shrink: 0; /* 2けたの件数が縦に割れないように */
   margin-left: auto;
 }
 
