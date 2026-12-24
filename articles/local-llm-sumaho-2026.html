@@ -1,0 +1,751 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#2f55c9">
+  <title>ローカルLLMノート⑭ スマホの中だけで動くAI：圏外でも使える無料アプリと、機種に合うモデルの選び方｜雑学アーカイブ</title>
+  <meta name="description" content="iPhoneとAndroidの中だけで動くAIの入れ方。メモリの量で決まる動くモデル、Google AI Edge Galleryなど無料アプリの違い、Gemma 4 E2BやLFM2.5-1.2B-JPの選び方、速さ・熱・電池、向く使い道と指示文。">
+  <link rel="canonical" href="https://atsatshub.github.io/research-notes/articles/local-llm-sumaho-2026.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="雑学アーカイブ">
+  <meta property="og:title" content="ローカルLLMノート⑭ スマホの中だけで動くAI：圏外でも使える無料アプリと、機種に合うモデルの選び方">
+  <meta property="og:description" content="iPhoneとAndroidの中だけで動くAIの入れ方。メモリの量で決まる動くモデル、Google AI Edge Galleryなど無料アプリの違い、Gemma 4 E2BやLFM2.5-1.2B-JPの選び方、速さ・熱・電池、向く使い道と指示文。">
+  <meta property="og:url" content="https://atsatshub.github.io/research-notes/articles/local-llm-sumaho-2026.html">
+  <meta property="og:image" content="https://atsatshub.github.io/research-notes/articles/images/local-llm-sumaho-2026/smartphone-soto.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" type="application/rss+xml" title="雑学アーカイブ 新着記事" href="../feed.xml">
+  <link rel="stylesheet" href="../assets/style.css">
+  <script src="../assets/site.js"></script>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../assets/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"ローカルLLMノート⑭ スマホの中だけで動くAI：圏外でも使える無料アプリと、機種に合うモデルの選び方","description":"iPhoneとAndroidの中だけで動くAIの入れ方。メモリの量で決まる動くモデル、Google AI Edge Galleryなど無料アプリの違い、Gemma 4 E2BやLFM2.5-1.2B-JPの選び方、速さ・熱・電池、向く使い道と指示文。","inLanguage":"ja","datePublished":"2026-12-24","dateModified":"2026-12-24","mainEntityOfPage":"https://atsatshub.github.io/research-notes/articles/local-llm-sumaho-2026.html","image":["https://atsatshub.github.io/research-notes/assets/ogp.png","https://atsatshub.github.io/research-notes/articles/images/local-llm-sumaho-2026/smartphone-soto.jpg"],"author":{"@type":"Organization","name":"雑学アーカイブ","url":"https://atsatshub.github.io/research-notes/about.html"},"publisher":{"@type":"Organization","name":"雑学アーカイブ","url":"https://atsatshub.github.io/research-notes/about.html","logo":{"@type":"ImageObject","url":"https://atsatshub.github.io/research-notes/assets/apple-touch-icon.png"}}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://atsatshub.github.io/research-notes/"},{"@type":"ListItem","position":2,"name":"ローカルLLMノート","item":"https://atsatshub.github.io/research-notes/?cat=%E3%83%AD%E3%83%BC%E3%82%AB%E3%83%ABLLM%E3%83%8E%E3%83%BC%E3%83%88"},{"@type":"ListItem","position":3,"name":"ローカルLLMノート⑭ スマホの中だけで動くAI：圏外でも使える無料アプリと、機種に合うモデルの選び方"}]}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">本文へ移動</a>
+  <header class="site-header">
+    <div class="container">
+      <a class="site-title" href="../index.html"><svg class="logo-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" style="fill:var(--accent)"/><rect x="13" y="15" width="38" height="11" rx="3.5" style="fill:var(--accent-ink)"/><path d="M17 30h30v14.5A4.5 4.5 0 0 1 42.5 49h-21A4.5 4.5 0 0 1 17 44.5z" style="fill:var(--accent-ink)"/><rect x="26" y="35" width="12" height="4.5" rx="2.25" style="fill:var(--accent)"/></svg>雑学アーカイブ</a>
+      <nav class="site-nav" aria-label="サイト内"><a class="nav-link" href="../index.html">記事一覧</a><a class="nav-link" href="../about.html">このサイトについて</a></nav>
+    </div>
+  </header>
+
+  <main class="container" id="main">
+    <article>
+      <p class="breadcrumb"><a href="../index.html">トップ</a> › <a href="../index.html?cat=%E3%83%AD%E3%83%BC%E3%82%AB%E3%83%ABLLM%E3%83%8E%E3%83%BC%E3%83%88">ローカルLLMノート</a></p>
+
+      <h1>ローカルLLMノート⑭ スマホの中だけで動くAI：圏外でも使える無料アプリと、機種に合うモデルの選び方</h1>
+
+      <ul class="article-meta">
+        <li>調査日: <time datetime="2026-12-24">2026年12月24日</time></li>
+        <li><span class="tag">ローカルLLMノート 14/14</span></li>
+      </ul>
+
+      <section class="summary" aria-label="要点まとめ">
+        <p class="summary-title">要点まとめ</p>
+        <ul>
+          <li>スマホの中で動くAIは、内蔵の機能と無料アプリの2通り</li>
+          <li>アプリはGoogleのAI Edge Gallery、モデルはGemma 4 E2Bから<a class="ref" href="#src-1">[1]</a></li>
+          <li>メモリは<strong>8GB以上</strong>ほしい。4GBのiPhoneは1.2B級まで<a class="ref" href="#src-2">[2]</a></li>
+          <li>要約・言いかえ・翻訳に使い、調べものには使わない</li>
+          <li>続けて使うと数分で熱くなり、書く速さが落ちる<a class="ref" href="#src-3">[3]</a></li>
+        </ul>
+      </section>
+
+      <nav class="toc" aria-label="この記事の目次">
+        <p class="toc-title">目次</p>
+        <ol>
+          <li><a href="#sec-1">スマホの中で動くと、何が変わるか</a></li>
+          <li><a href="#sec-2">自分のスマホで動くか：まずメモリを見る</a></li>
+          <li><a href="#sec-3">アプリの前に：最初から入っているAI</a></li>
+          <li><a href="#sec-4">無料のアプリを入れる</a></li>
+          <li><a href="#sec-5">どのモデルを入れるか</a></li>
+          <li><a href="#sec-6">速さは、どれくらいか</a></li>
+          <li><a href="#sec-7">熱と電池は、どれくらい減るか</a></li>
+          <li><a href="#sec-8">向く使い道、向かない使い道</a></li>
+          <li><a href="#sec-9">外に出ていないかを確かめる</a></li>
+          <li><a href="#sec-10">外から、家のパソコンの大きなモデルを使う</a></li>
+          <li><a href="#sources">出典</a></li>
+        </ol>
+      </nav>
+
+      <button type="button" class="expand-all" hidden>くわしくをすべて開く</button>
+
+      <h2 id="sec-1">スマホの中で動くと、何が変わるか</h2>
+
+      <p>飛行機の中、地下、山の中。電波のないところでは、ChatGPTもGeminiも答えを返してくれません。電波があっても、社外に出せない議事録や家族のことを書いた文章は、よそのサーバーへ送りたくない。AIをスマホの中で動かせば、この2つは同時に片づきます。</p>
+
+      <figure class="photo">
+        <img src="images/local-llm-sumaho-2026/smartphone-soto.jpg" width="960" height="720" loading="lazy" alt="屋外で、湖の地図を表示したスマートフォンを片手で持っている">
+        <figcaption>外で使うスマホ。モデルを先に入れておけば、AIも電波なしで動く</figcaption>
+      </figure>
+
+      <p>少し前まで、スマホで動くAIは「動いた」と喜ぶためのものでした。いまはiPhone 17 Proで、Gemma 4 E2Bという無料のモデルが1秒に56.5トークン（日本語でおよそ50文字）を書きます<a class="ref" href="#src-4">[4]</a>。人が読むより速い。その代わり、知識の量と考える力はクラウドのAIにかないません。使い分けが決め手になるので、機種の見方、アプリ、モデル、向く使い道の順に書きます。</p>
+
+      <figure class="diagram">
+        <svg viewBox="0 0 340 330" width="340" height="330" role="img" aria-label="スマホでAIを使う3つの方法。1は最初から入っているAI（Apple Intelligence、Gemini Nano）で、サーバーも使う機能があり、通信が要るかは機能による。2は無料アプリとモデルの組み合わせで、計算は全部スマホの中、通信はモデルの入手のときだけ。3は家のパソコンにつなぐ方法で、大きなモデルは家で計算し、通信はいつも要る" font-family="inherit"><text x="8" y="20" font-size="14" font-weight="700" text-anchor="start" style="fill:var(--text)">1. 最初から入っているAI</text><rect x="8" y="30" width="164" height="66" rx="8" style="fill:var(--surface);stroke:var(--border);stroke-width:1.5"/><text x="90" y="58" font-size="13" font-weight="700" text-anchor="middle" style="fill:var(--text)">Apple Intelligence</text><text x="90" y="78" font-size="13" text-anchor="middle" style="fill:var(--text)">Gemini Nano</text><text x="184" y="56" font-size="13" font-weight="700" text-anchor="start" style="fill:var(--text)">通信：機能による</text><text x="184" y="78" font-size="12" text-anchor="start" style="fill:var(--text-muted)">サーバーも使う機能がある</text><text x="8" y="132" font-size="14" font-weight="700" text-anchor="start" style="fill:var(--text)">2. 無料アプリ＋モデル</text><rect x="8" y="142" width="164" height="66" rx="8" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:2"/><text x="90" y="170" font-size="13" font-weight="700" text-anchor="middle" style="fill:var(--text)">AI Edge Gallery など</text><text x="90" y="190" font-size="13" text-anchor="middle" style="fill:var(--text)">＋ Gemma 4 E2B など</text><text x="184" y="168" font-size="13" font-weight="700" text-anchor="start" style="fill:var(--text)">通信：モデルの入手だけ</text><text x="184" y="190" font-size="12" text-anchor="start" style="fill:var(--text-muted)">計算は全部スマホの中</text><text x="8" y="244" font-size="14" font-weight="700" text-anchor="start" style="fill:var(--text)">3. 家のパソコンにつなぐ</text><rect x="8" y="254" width="164" height="66" rx="8" style="fill:var(--surface);stroke:var(--border);stroke-width:1.5"/><text x="90" y="282" font-size="13" font-weight="700" text-anchor="middle" style="fill:var(--text)">スマホは画面だけ</text><text x="90" y="302" font-size="13" text-anchor="middle" style="fill:var(--text)">大きなモデルは家で計算</text><text x="184" y="280" font-size="13" font-weight="700" text-anchor="start" style="fill:var(--text)">通信：いつも要る</text><text x="184" y="302" font-size="12" text-anchor="start" style="fill:var(--text-muted)">自分の機械の間を暗号化</text></svg>
+        <figcaption>スマホでAIを使う3つの方法（Apple・Google・LM Studioの説明をもとに作図）</figcaption>
+      </figure>
+
+      <p>主に書くのは2番目です。1番目は手間がないので先に触れ、3番目は最後に回しました。</p>
+
+      <h2 id="sec-2">自分のスマホで動くか：まずメモリを見る</h2>
+
+      <p>動くかどうかは、値段や発売年よりメモリ（RAM）の量で決まります。モデルを丸ごとメモリに載せて計算するからで、写真を入れる256GBや512GBとは別の数字です。iPhoneの分は、Pocket AI Labというアプリの作者が機種ごとの一覧を出しています。</p>
+
+      <div class="table-wrap">
+        <table>
+          <caption>iPhoneのメモリと、最初に入れるモデル<a class="ref" href="#src-2">[2]</a></caption>
+          <thead><tr><th scope="col">メモリ</th><th scope="col">機種</th><th scope="col">最初の1つ</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">3〜4GB</th><td>11、12、12 mini、13、13 mini、SE（第2・第3世代）など</td><td>LFM2 1.2B</td></tr>
+            <tr><th scope="row">6GB</th><td>12 Pro、13 Pro、14シリーズ、15、15 Plus</td><td>LFM2 2.6B</td></tr>
+            <tr><th scope="row"><strong>8GB</strong></th><td>15 Pro、16シリーズ、16e、17、17e</td><td>LFM2 2.6B、Qwen3.5 2B</td></tr>
+            <tr><th scope="row">12GB</th><td>17 Pro、17 Pro Max、Air</td><td>Gemma 4 E2B</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>iPhone 18のシリーズは、この表にまだ載っていません。Androidは同じ名前の機種でもメモリの量が分かれるので、［設定］の端末の情報で確かめます。PocketPal AIというアプリは、小さいモデルで6GB以上、賢いモデルで8GB以上を目安に挙げています<a class="ref" href="#src-5">[5]</a>。</p>
+
+      <section class="item-card">
+        <h3>同じモデルでも、アプリで要るメモリが違う</h3>
+        <p class="item-point">Gemma 4 E2Bは、<strong>約1.5GB</strong>か5.0GBか</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>GoogleのアプリはLiteRT-LMという形式で、かなり軽い</li>
+            <li>iPhone 17 Proで画像用の回路（GPU）を使うと、1,450MBで動く<a class="ref" href="#src-4">[4]</a></li>
+            <li>ほかのアプリで使うGGUF形式は、目安が5.0GB<a class="ref" href="#src-2">[2]</a></li>
+            <li>GGUF版を8GBのiPhoneで動かすと、余裕が少ない<a class="ref" href="#src-2">[2]</a></li>
+            <li>長く話すと、モデルの読み直しが起きることがある<a class="ref" href="#src-2">[2]</a></li>
+            <li>8GBの機種なら、まずGoogleのアプリで試すほうが楽だと思います</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>空き容量は、モデルの大きさの分だけ減る</h3>
+        <p class="item-point">Gemma 4 E2Bで<strong>2.58GB</strong>、E4Bで3.65GB<a class="ref" href="#src-4">[4]</a><a class="ref" href="#src-6">[6]</a></p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>アプリ本体は120〜150MBほど<a class="ref" href="#src-1">[1]</a><a class="ref" href="#src-7">[7]</a><a class="ref" href="#src-8">[8]</a></li>
+            <li>モデルは2〜3個ためると、すぐ10GBに近づく</li>
+            <li>使わないモデルは、アプリの中の一覧から消す</li>
+            <li>ダウンロードはWi-Fiで。出かける前に済ませておく</li>
+          </ul>
+        </details>
+      </section>
+
+      <h2 id="sec-3">アプリの前に：最初から入っているAI</h2>
+
+      <p>対応した機種なら、AIはもう中に入っています。ややこしいのは、同じメーカーの機能でも、端末の中で済むものとサーバーへ送るものが混ざっているところです。Apple Intelligenceも、端末の中のモデルと、Appleのサーバーのモデルを使い分けています<a class="ref" href="#src-9">[9]</a>。圏外で使えるかは、機能ごとに見るしかありません。</p>
+
+      <div class="table-wrap">
+        <table>
+          <caption>通信なしで使える、内蔵の機能</caption>
+          <thead><tr><th scope="col">機能</th><th scope="col">使える機種</th><th scope="col">できること</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">ショートカットの端末内モデル</th><td>iPhone 15 Pro、16以降<a class="ref" href="#src-10">[10]</a></td><td>自分で組んだ手順の中で、要約や書き直し</td></tr>
+            <tr><th scope="row">Galaxy AIの端末内の設定</th><td>Galaxy S26など<a class="ref" href="#src-11">[11]</a></td><td>処理をスマホの中だけに絞る</td></tr>
+            <tr><th scope="row">Gemini Nanoを使うアプリ</th><td>Pixel 9以降、Galaxy S25以降など<a class="ref" href="#src-12">[12]</a></td><td>アプリの中の要約、校正、画像の説明</td></tr>
+            <tr><th scope="row">Google翻訳</th><td>AndroidとiPhone</td><td>先に入れた言語の翻訳<a class="ref" href="#src-13">[13]</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <section class="item-card">
+        <h3>iPhone：ショートカットから呼び出す</h3>
+        <p class="item-point">「Use Model」で<strong>On-Device</strong>を選ぶ<a class="ref" href="#src-10">[10]</a></p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>Appleの案内では、On-Deviceは通信なしで簡単な依頼をこなす<a class="ref" href="#src-10">[10]</a></li>
+            <li>ほかの選択肢は、Appleのサーバーのモデルと、ChatGPTなど<a class="ref" href="#src-10">[10]</a></li>
+            <li>要るのはiOS 27と、iPhone 15 Pro・15 Pro Max・16以降<a class="ref" href="#src-10">[10]</a></li>
+            <li>端末内のモデルが一度に扱えるのは4,096トークン<a class="ref" href="#src-14">[14]</a></li>
+            <li>日本語はほぼ1文字が1トークン。答えの分も含むので、4,000字が限界<a class="ref" href="#src-14">[14]</a></li>
+            <li>「コピーした文を3行で要約して、メモに足す」のような手順に向く</li>
+            <li>長い議事録は、章ごとに分けて渡す</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>Android：Gemini Nanoは、アプリしだい</h3>
+        <p class="item-point">要約と校正の部品は、<strong>日本語</strong>にも対応<a class="ref" href="#src-15">[15]</a><a class="ref" href="#src-16">[16]</a></p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>いちばん新しいNano 4は、Pixel 10・11やGalaxy S25・S26で動く<a class="ref" href="#src-12">[12]</a></li>
+            <li>日本のメーカーではAQUOS R11とXperia 1 VIII<a class="ref" href="#src-12">[12]</a></li>
+            <li>通信が不安定でも同じように動く、というのがGoogleの説明<a class="ref" href="#src-12">[12]</a></li>
+            <li>要約に渡せるのは4,000トークン未満<a class="ref" href="#src-15">[15]</a></li>
+            <li>校正は256トークン未満なので、メールの1段落くらい<a class="ref" href="#src-16">[16]</a></li>
+            <li>アプリを作る人向けの部品なので、入っているかはアプリごとに違う</li>
+            <li>Pixelのレコーダーは、録音の要約が日本語でも使える<a class="ref" href="#src-17">[17]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>Galaxy：端末の中だけに絞るスイッチ</h3>
+        <p class="item-point"><strong>［Galaxy AI］</strong>の設定の中にある<a class="ref" href="#src-11">[11]</a></p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>［設定］→［Galaxy AI］→「データをデバイスのみで処理」<a class="ref" href="#src-11">[11]</a></li>
+            <li>オンにすると、データの処理は本体の中だけになる<a class="ref" href="#src-11">[11]</a></li>
+            <li>サーバーを使う機能は、そのぶん使えなくなると考えておく</li>
+            <li>Galaxy AIを使うには、Samsungアカウントが要る<a class="ref" href="#src-11">[11]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>翻訳だけなら、Google翻訳で足りる</h3>
+        <p class="item-point"><strong>言語を先に入れておけば</strong>、通信なしで訳せる<a class="ref" href="#src-13">[13]</a></p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>翻訳アプリで言語を選び、横のダウンロードの印を押す<a class="ref" href="#src-13">[13]</a></li>
+            <li>言語によっては、カメラをかざす翻訳も圏外で使える<a class="ref" href="#src-13">[13]</a></li>
+            <li>旅行の前にやっておくなら、LLMのアプリよりこちらが先</li>
+            <li>LLMは、敬語に直す、短くする、といった注文が付けられる所が違う</li>
+          </ul>
+        </details>
+      </section>
+
+      <h2 id="sec-4">無料のアプリを入れる</h2>
+
+      <p>ここからが本題です。アプリは「入れ物」で、モデルはその中でダウンロードします。どれも会員登録なしで始められ、一度モデルを入れれば機内モードでも動きます。</p>
+
+      <div class="table-wrap">
+        <table>
+          <caption>スマホでLLMを動かす主なアプリ（2026年12月）<a class="ref" href="#src-18">[18]</a></caption>
+          <thead><tr><th scope="col">アプリ</th><th scope="col">使える機種</th><th scope="col">こんな人に</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Google AI Edge Gallery</th><td>iPhone（iOS 17以降）、Android</td><td>最初の1つ</td></tr>
+            <tr><th scope="row">PocketPal AI</th><td>iPhone（iOS 15.1以降）、iPad、Android</td><td>モデルを自分で選びたい</td></tr>
+            <tr><th scope="row">Locally AI</th><td>iPhone・iPad（iOS 18.1以降）、Mac</td><td>日本語の画面がいい。家のパソコンにもつなぐ</td></tr>
+            <tr><th scope="row">Pocket AI Lab</th><td>iPhone（iOS 26.1以降）</td><td>自分の機種での速さを測りたい</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <ol class="timeline">
+        <li><span class="timeline-day">1</span><p class="timeline-title">Wi-Fiでアプリを入れる</p><p class="timeline-note">ストアで「Google AI Edge Gallery」を探す。無料で、iPhone版は151.9MB<a class="ref" href="#src-1">[1]</a></p></li>
+        <li><span class="timeline-day">2</span><p class="timeline-title">AI Chatを開いて、モデルを入れる</p><p class="timeline-note">一覧からGemma 4 E2Bを選び、Downloadを押す。約2.5GB<a class="ref" href="#src-19">[19]</a><a class="ref" href="#src-20">[20]</a></p></li>
+        <li><span class="timeline-day">3</span><p class="timeline-title">Try itを押して、話しかける</p><p class="timeline-note">日本語でそのまま書いてよい。画面の案内は英語が多い<a class="ref" href="#src-20">[20]</a></p></li>
+        <li><span class="timeline-day">4</span><p class="timeline-title">機内モードにして、もう一度聞く</p><p class="timeline-note">同じように答えが返れば、スマホの中だけで動いている</p></li>
+        <li><span class="timeline-day">5</span><p class="timeline-title">下の指示文を貼って、要約させる</p><p class="timeline-note">いつも使う指示は、メモアプリに置いておくと早い</p></li>
+      </ol>
+
+      <section class="item-card">
+        <h3>Google AI Edge Gallery</h3>
+        <p class="item-point"><strong>Google公式</strong>で、Gemma 4がいちばん軽く動く</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>Google Playでは100万回以上ダウンロードされている<a class="ref" href="#src-21">[21]</a></li>
+            <li>写真への質問、録音の文字起こしと翻訳も、端末の中で動く<a class="ref" href="#src-1">[1]</a></li>
+            <li>写真を言葉で探す機能もある。「夕焼けの海」のように打つ<a class="ref" href="#src-1">[1]</a></li>
+            <li>考える手順を見せるモードは、Gemma 4で使える<a class="ref" href="#src-1">[1]</a></li>
+            <li>開発中のアプリで、画面の作りはよく変わる<a class="ref" href="#src-1">[1]</a></li>
+            <li>ケータイ Watchの記者は、Pixel 8aで「かなり軽快」と書いている<a class="ref" href="#src-19">[19]</a></li>
+            <li>同じ記事には、iPhone 15でも動いたとある<a class="ref" href="#src-19">[19]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>PocketPal AI</h3>
+        <p class="item-point"><strong>GGUF形式</strong>のモデルを、自由に入れられる</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>Hugging Faceにあるモデルを、アプリの中から探して入れる<a class="ref" href="#src-5">[5]</a></li>
+            <li>新しいモデルへの対応が早い。11月にLFM3とBonsai 2が加わった<a class="ref" href="#src-7">[7]</a></li>
+            <li>中のプログラムは公開されている（MITライセンス）<a class="ref" href="#src-18">[18]</a></li>
+            <li>無料で使えて、課金は任意<a class="ref" href="#src-18">[18]</a></li>
+            <li>自分のスマホでの速さを測る機能が付いている<a class="ref" href="#src-5">[5]</a></li>
+            <li>iPhone版の画面は英語だけ<a class="ref" href="#src-7">[7]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>Locally AI</h3>
+        <p class="item-point"><strong>日本語の画面</strong>で、iPhoneとiPadに向く<a class="ref" href="#src-8">[8]</a></p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>LM Studioの会社が出している。無料で、ログインなしで使える<a class="ref" href="#src-8">[8]</a></li>
+            <li>ストアの表示では、データは集めていない<a class="ref" href="#src-8">[8]</a></li>
+            <li>Appleが用意した端末内のモデルも選べる<a class="ref" href="#src-18">[18]</a></li>
+            <li>家のパソコンのLM Studioにつなぐ機能がある（後で書きます）</li>
+            <li>去年の秋には、「。」が入力しにくいという投稿があった<a class="ref" href="#src-8">[8]</a></li>
+            <li>Android版は見つからなかった</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>そのほかのアプリ</h3>
+        <p class="item-point"><strong>測りたい人</strong>、買い切りがいい人に</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>Pocket AI Labは、入れる前にメモリに載るかを教えてくれる<a class="ref" href="#src-18">[18]</a></li>
+            <li>Private LLMは米国のストアで4.99ドルの買い切り<a class="ref" href="#src-18">[18]</a></li>
+            <li>smallmは日本の会社のAndroidアプリ。広告と課金がある<a class="ref" href="#src-22">[22]</a></li>
+            <li>パソコンで有名なOllamaには、公式のスマホアプリがない<a class="ref" href="#src-23">[23]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <h2 id="sec-5">どのモデルを入れるか</h2>
+
+      <p>アプリを開くと、モデルの名前がずらりと並びます。名前の中の「2B」や「1.2B」はパラメータの数で、小さいほど軽く、賢さは落ちる。日本語で使うなら、候補は5つほどに絞れます。</p>
+
+      <div class="table-wrap">
+        <table>
+          <caption>日本語で使う、スマホ向けのモデル</caption>
+          <thead><tr><th scope="col">モデル</th><th scope="col">大きさ</th><th scope="col">向くこと</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><strong>Gemma 4 E2B</strong></th><td>2.58GB<a class="ref" href="#src-4">[4]</a></td><td>まずこれ。写真と音声も読める</td></tr>
+            <tr><th scope="row">Gemma 4 E4B</th><td>3.65GB<a class="ref" href="#src-6">[6]</a></td><td>12GBの機種で、答えの質を上げたいとき</td></tr>
+            <tr><th scope="row">LFM2.5-1.2B-JP</th><td>0.73GB<a class="ref" href="#src-24">[24]</a></td><td>日本語の短い文。古い機種</td></tr>
+            <tr><th scope="row">LFM3-1.7B</th><td>約1GB<a class="ref" href="#src-25">[25]</a></td><td>長い文を読ませる</td></tr>
+            <tr><th scope="row">Ternary Bonsai 2 9B</th><td>2.00GB<a class="ref" href="#src-26">[26]</a></td><td>小さい入れ物に、9B級の中身</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <section class="item-card">
+        <h3>Gemma 4 E2B・E4B（Google）</h3>
+        <p class="item-point">文章、写真、音声を<strong>1つのモデル</strong>で読める</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>日本語の聞き取りは、100文字のうちE2Bで11文字、E4Bで8文字の誤り<a class="ref" href="#src-27">[27]</a></li>
+            <li>利用条件はApache 2.0。仕事でも使える<a class="ref" href="#src-4">[4]</a></li>
+            <li>E4Bのほうが賢いが、速さは半分以下になる<a class="ref" href="#src-6">[6]</a></li>
+            <li>学習した知識は2025年の初めまで<a class="ref" href="#src-19">[19]</a></li>
+            <li>日本語が少し不自然なことがある、という記者の感想もある<a class="ref" href="#src-19">[19]</a></li>
+            <li>iPhone 17で、答えに外国語の文字が混ざったという投稿もある<a class="ref" href="#src-1">[1]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <figure class="bar-chart">
+        <figcaption class="chart-title">日本語のテスト8種類の平均点 <span class="chart-sub">（1B前後のモデル、開発元のLiquid AIが測定）</span><a class="ref" href="#src-28">[28]</a></figcaption>
+        <div role="img" aria-label="日本語のテストの平均点。LFM2.5-1.2B-JP 53.1、Qwen3-1.7B 44.8、TinySwallow-1.5B 28.2、sarashina2.2-1B 24.5、Gemma 3 1B 23.9、Llama 3.2 1B 21.2">
+          <div class="bar-row is-key"><span class="bar-label">LFM2.5-1.2B-JP</span><span class="bar-track"><span class="bar" style="width:53.1%"></span></span><span class="bar-value">53.1</span></div>
+          <div class="bar-row"><span class="bar-label">Qwen3-1.7B</span><span class="bar-track"><span class="bar" style="width:44.8%"></span></span><span class="bar-value">44.8</span></div>
+          <div class="bar-row"><span class="bar-label">TinySwallow-1.5B</span><span class="bar-track"><span class="bar" style="width:28.2%"></span></span><span class="bar-value">28.2</span></div>
+          <div class="bar-row"><span class="bar-label">sarashina2.2-1B</span><span class="bar-track"><span class="bar" style="width:24.5%"></span></span><span class="bar-value">24.5</span></div>
+          <div class="bar-row"><span class="bar-label">Gemma 3 1B</span><span class="bar-track"><span class="bar" style="width:23.9%"></span></span><span class="bar-value">23.9</span></div>
+          <div class="bar-row"><span class="bar-label">Llama 3.2 1B</span><span class="bar-track"><span class="bar" style="width:21.2%"></span></span><span class="bar-value">21.2</span></div>
+        </div>
+      </figure>
+
+      <section class="item-card">
+        <h3>LFM2.5-1.2B-JP（Liquid AI）</h3>
+        <p class="item-point"><strong>日本語専用</strong>に鍛えた、いちばん軽い候補</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>グラフのとおり、1B級の日本語では頭ひとつ抜けている<a class="ref" href="#src-28">[28]</a></li>
+            <li>ただし、開発元の測定。同じ条件の第三者の比較は見つからなかった</li>
+            <li>知識は2024年の半ばまで。知識を聞く使い方は開発元も勧めない<a class="ref" href="#src-28">[28]</a></li>
+            <li>Macでの検証では、箇条書きづくりは12Bのモデルと並んだ<a class="ref" href="#src-24">[24]</a></li>
+            <li>2026年6月版が新しい。名前の最後の「202606」が目印<a class="ref" href="#src-28">[28]</a></li>
+            <li>使える条件は独自のLFMライセンス。会社で使うなら先に読む</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>LFM3-1.7B（Liquid AI）</h3>
+        <p class="item-point"><strong>長い文章</strong>を読ませても、遅くなりにくい</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>2026年10月27日に出た。日本語を含む16の言語に対応<a class="ref" href="#src-25">[25]</a></li>
+            <li>32,000トークンを渡した状態で、iPhone 17 Proで毎秒43.6トークン<a class="ref" href="#src-25">[25]</a></li>
+            <li>同じ条件でGemma 4 E4Bは15.4、Qwen3.5 4Bは15.5<a class="ref" href="#src-25">[25]</a></li>
+            <li>使ったメモリも1.90GBで、E4Bの6.15GBより少ない<a class="ref" href="#src-25">[25]</a></li>
+            <li>知識は検索と組み合わせて補うよう、開発元が書いている<a class="ref" href="#src-25">[25]</a></li>
+            <li>日本語だけの点数は見つからなかった</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>Ternary Bonsai 2（PrismML）</h3>
+        <p class="item-point">重みを<strong>−1、0、+1の3種類</strong>だけにして縮めた</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>もとはQwen3.5。2B・4B・9Bが0.43GB・0.95GB・2.00GBになる<a class="ref" href="#src-26">[26]</a></li>
+            <li>iPhone 18 Pro Maxで、9Bが最高で毎秒34トークン<a class="ref" href="#src-26">[26]</a></li>
+            <li>知識や推論の点は、もとのモデルの9割を超える水準<a class="ref" href="#src-26">[26]</a></li>
+            <li>速さも点数も会社の発表で、日本語の点は出ていない<a class="ref" href="#src-26">[26]</a></li>
+            <li>スマホで試すなら、対応をうたうPocketPalから<a class="ref" href="#src-7">[7]</a></li>
+            <li>同じ方式で27Bを縮めた版も、iPhone 17 Proで動く<a class="ref" href="#src-29">[29]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>ほかに名前をよく見るモデル</h3>
+        <p class="item-point">Qwen3.5は賢いが、<strong>考えすぎ</strong>に注意</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>Qwen3.5 4Bは、小型23本の比較で13問中13問の正解<a class="ref" href="#src-30">[30]</a></li>
+            <li>ただし2Bは13問中5問に落ちる<a class="ref" href="#src-30">[30]</a></li>
+            <li>考えるモードだと、同じ所を回ることがあると公式も書いている<a class="ref" href="#src-31">[31]</a></li>
+            <li>MiniCPM5-2Bは12問正解だが、英語と中国語が中心<a class="ref" href="#src-30">[30]</a></li>
+            <li>モデルの名前の読み方は<a href="local-llm-model-kihon.html">モデルの基本</a>に書いた</li>
+          </ul>
+        </details>
+      </section>
+
+      <h2 id="sec-6">速さは、どれくらいか</h2>
+
+      <p>速さの単位はトークン/秒で、日本語はおよそ1トークンが1文字です。Googleが同じ条件で測った数字を並べます。</p>
+
+      <figure class="bar-chart">
+        <figcaption class="chart-title">Gemma 4が答えを書く速さ <span class="chart-sub">（トークン/秒、GPUを使った場合）</span><a class="ref" href="#src-4">[4]</a><a class="ref" href="#src-6">[6]</a></figcaption>
+        <div role="img" aria-label="Gemma 4が答えを書く速さ。E2BはiPhone 17 Proで毎秒56.5トークン、Galaxy S26 Ultraで52.1。E4BはiPhone 17 Proで25.1、Galaxy S26 Ultraで22.1">
+          <div class="bar-row is-key"><span class="bar-label">E2B・iPhone 17 Pro</span><span class="bar-track"><span class="bar" style="width:100%"></span></span><span class="bar-value">56.5</span></div>
+          <div class="bar-row"><span class="bar-label">E2B・Galaxy S26 Ultra</span><span class="bar-track"><span class="bar" style="width:92.2%"></span></span><span class="bar-value">52.1</span></div>
+          <div class="bar-row"><span class="bar-label">E4B・iPhone 17 Pro</span><span class="bar-track"><span class="bar" style="width:44.4%"></span></span><span class="bar-value">25.1</span></div>
+          <div class="bar-row"><span class="bar-label">E4B・Galaxy S26 Ultra</span><span class="bar-track"><span class="bar" style="width:39.1%"></span></span><span class="bar-value">22.1</span></div>
+        </div>
+      </figure>
+
+      <p>400字の要約なら、E2Bは400÷56.5で約7秒、E4Bは400÷25.1で約16秒。最初の1文字が出るまでは、1,024トークンを読ませてE2Bで0.3秒、E4Bで0.9秒です<a class="ref" href="#src-4">[4]</a><a class="ref" href="#src-6">[6]</a>。どれも最上位の機種の数字なので、2〜3年前の機種では遅くなります。</p>
+
+      <div class="table-wrap">
+        <table>
+          <caption>iPhone Airでの速さと、テストの正答率<a class="ref" href="#src-3">[3]</a></caption>
+          <thead><tr><th scope="col">モデル</th><th scope="col">速さ<br>（トークン/秒）</th><th scope="col">正答率<br>（118問）</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">LFM2 1.2B</th><td>77.3</td><td>58.5%</td></tr>
+            <tr><th scope="row">Qwen3.5 2B</th><td>36.6</td><td>64.4%</td></tr>
+            <tr><th scope="row">LFM2 2.6B</th><td>35.9</td><td>60.2%</td></tr>
+            <tr><th scope="row">Gemma 4 E2B（GGUF）</th><td>35.0</td><td>63.6%</td></tr>
+            <tr><th scope="row">Qwen3.5 4B</th><td>14.7</td><td><strong>68.6%</strong></td></tr>
+            <tr><th scope="row">Llama 3.1 8B</th><td>7.6</td><td>57.6%</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>Pocket AI Labの作者が、自分のアプリで測った値です。何語のテストかは書かれていないので、日本語の上手さの順位とは読めません。それでも、8Bまで大きくしても点が上がらず、速さだけ10分の1になるのは参考になります。スマホでは、4Bあたりが実用の上限だと思います。</p>
+
+      <h2 id="sec-7">熱と電池は、どれくらい減るか</h2>
+
+      <section class="item-card">
+        <h3>連続で使うと、数分で熱くなる</h3>
+        <p class="item-point">大きいモデルほど、<strong>熱で遅くなる</strong></p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>どのiPhoneも、続けて動かすと数分で高温の段階に入る<a class="ref" href="#src-3">[3]</a></li>
+            <li>続けて測ると、Qwen3.5 4Bは31%、Llama 3.1 8Bは66%遅くなった<a class="ref" href="#src-3">[3]</a></li>
+            <li>iPhone Airで12Bを動かし、3〜4回のやり取りで熱くなった人もいる<a class="ref" href="#src-1">[1]</a></li>
+            <li>短い依頼を1つずつ渡す使い方なら、気になりにくいはずです</li>
+            <li>充電しながら長く動かすのは、熱が重なるので避けたい</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>電池は、1回の要約で0.1〜0.5%ほど</h3>
+        <p class="item-point">100トークンの要約で<strong>50〜300ジュール</strong><a class="ref" href="#src-32">[32]</a></p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>Galaxy S25 Ultraで測った研究。計算はCPUだけで行っている<a class="ref" href="#src-32">[32]</a></li>
+            <li>いちばん小さい0.5Bで約50、9Bでは300を超える<a class="ref" href="#src-32">[32]</a></li>
+            <li>Pixel 8の電池は4.575Ahで3.89V<a class="ref" href="#src-33">[33]</a></li>
+            <li>4.575×3.89×3,600で、約64,000ジュール</li>
+            <li>50なら0.08%、300なら0.47%にあたる</li>
+            <li>300字の要約を20回させると、9Bでは28%ほど減る計算</li>
+            <li>電池を気にするなら、小さいモデルを選ぶのがいちばん効く<a class="ref" href="#src-32">[32]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>環境にやさしいわけではない</h3>
+        <p class="item-point">まとめて処理するサーバーより、<strong>3倍</strong>電気を使う<a class="ref" href="#src-33">[33]</a></p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>Pixel 8とiPhone 14で、18通りの組み合わせを測った研究<a class="ref" href="#src-33">[33]</a></li>
+            <li>サーバーは何人分もまとめて計算するので、効率がいい<a class="ref" href="#src-33">[33]</a></li>
+            <li>スマホで動かす理由は、節電ではなく、圏外と秘密のほう</li>
+          </ul>
+        </details>
+      </section>
+
+      <h2 id="sec-8">向く使い道、向かない使い道</h2>
+
+      <p>小さいモデルは、渡した文章を加工するのは得意で、何もない所から事実を思い出すのは苦手です。ここを外すと「使えない」という感想になります。</p>
+
+      <div class="table-wrap">
+        <table>
+          <caption>スマホの中のAIに頼むこと、頼まないこと</caption>
+          <thead><tr><th scope="col">頼むこと</th><th scope="col">向き</th><th scope="col">理由</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">長い文を3行にする</th><td>◎</td><td>材料が手元の文章だけで足りる</td></tr>
+            <tr><th scope="row">敬語に直す、短くする</th><td>◎</td><td>同じ</td></tr>
+            <tr><th scope="row">外国語の看板やメニュー</th><td>○</td><td>写真を読めるモデルなら。値段や成分は原文も見る</td></tr>
+            <tr><th scope="row">録音の文字起こし</th><td>○</td><td>固有名詞は直しが要る</td></tr>
+            <tr><th scope="row">アイデアを10個出す</th><td>○</td><td>間違っていても困らない</td></tr>
+            <tr><th scope="row">店、制度、薬、法律のこと</th><td>×</td><td>知識が古く、もっともらしく間違える</td></tr>
+            <tr><th scope="row">計算、長い調べもの</th><td>×</td><td>電卓と、クラウドのAIのほうが確か</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <section class="item-card">
+        <h3>知識を聞くと、ない物を作る</h3>
+        <p class="item-point">日本の高い山を聞いて、<strong>実在しない山</strong>が出た例<a class="ref" href="#src-24">[24]</a></p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>LFM2.5-1.2B-JPに、日本の高い山を5つ聞いた検証がある<a class="ref" href="#src-24">[24]</a></li>
+            <li>答えには富士山がなく、「間ノ湖山」という山が入っていた<a class="ref" href="#src-24">[24]</a></li>
+            <li>標高まで付いていて、文章だけ見ると本当らしい<a class="ref" href="#src-24">[24]</a></li>
+            <li>開発元も、知識が要る使い方には勧めていない<a class="ref" href="#src-28">[28]</a></li>
+            <li>地名、薬の名前、金額は、答えではなく元の文書で確かめる</li>
+          </ul>
+        </details>
+      </section>
+
+      <p>小さいモデルは、指示が短くてはっきりしているほど当たります。形と長さを先に決め、「書いていないことは足さない」と添えるのがこつです。次の3つは、そのまま貼って使えます。</p>
+
+      <div class="note prompt">
+        <p class="box-title">指示文：長い文を短くする</p>
+        <p>次の文章を、3つの箇条書きで要約してください。<br>・1つは40字以内<br>・日付、金額、人の名前は、元の文のまま残す<br>・元の文に書いていないことは足さない<br>文章：<br>［ここに貼る］</p>
+      </div>
+
+      <div class="note prompt">
+        <p class="box-title">指示文：言いにくいことを、ていねいに書く</p>
+        <p>次の下書きを、取引先に送るメールに直してください。<br>・です・ます調で、200字以内<br>・お願いしたいことを、最初の2文に入れる<br>・下書きにない約束や日付は足さない<br>下書き：<br>［ここに貼る］</p>
+      </div>
+
+      <div class="note prompt">
+        <p class="box-title">指示文：録音の文字起こしを整える</p>
+        <p>次は会議の文字起こしです。話した順のまま、読みやすく直してください。<br>・「えー」「あの」と、同じ言葉の繰り返しを消す<br>・聞き取れていない所は、直さずに［不明］と書く<br>・最後に、決まったことと、宿題を分けて書く<br>文字起こし：<br>［ここに貼る］</p>
+      </div>
+
+      <h2 id="sec-9">外に出ていないかを確かめる</h2>
+
+      <section class="item-card">
+        <h3>機内モードで動くかを見る</h3>
+        <p class="item-point">いちばん簡単で、<strong>確実な試し方</strong></p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>モデルを入れたあと、機内モードにしてWi-Fiも切る</li>
+            <li>その状態で答えが返れば、計算はスマホの中で済んでいる</li>
+            <li>返ってこなければ、サーバーを使う機能だとわかる</li>
+            <li>見られたくない文章を扱うときは、切ったまま作業して閉じる</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>同じアプリの中にも、通信する機能がある</h3>
+        <p class="item-point">検索や地図などの<strong>スキル</strong>は外とつながる</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>AI Edge GalleryのAgent Skillsは、Wikipediaや地図を使う<a class="ref" href="#src-1">[1]</a></li>
+            <li>URLからスキルを追加することもできる<a class="ref" href="#src-1">[1]</a></li>
+            <li>知らない人の作ったスキルは入れない</li>
+            <li>Bionicのように、クラウドのモデルも同じ画面で選べるアプリがある<a class="ref" href="#src-34">[34]</a></li>
+            <li>どのモデルで答えているかを、送る前に見る</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>ストアの「データ」の欄も見る</h3>
+        <p class="item-point">説明文と、<strong>データの欄</strong>が違うことがある</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>PocketPal AIは「データ送信ゼロ」と説明している<a class="ref" href="#src-5">[5]</a></li>
+            <li>一方でGoogle Playの欄には、個人情報などを集める場合があるとある<a class="ref" href="#src-5">[5]</a></li>
+            <li>人格の設定を配る機能などの分かもしれないが、内訳は読み取れなかった</li>
+            <li>気になるなら、機内モードのまま使えばよい</li>
+            <li>会話の履歴は端末に残る。画面のロックは忘れずに</li>
+          </ul>
+        </details>
+      </section>
+
+      <h2 id="sec-10">外から、家のパソコンの大きなモデルを使う</h2>
+
+      <p>スマホの中では4Bが限度でも、家のパソコンなら12Bや30Bが動きます。それを外から呼び出す方法もあります。計算は自分のパソコンなので、AIの会社には送られません。ただし、スマホの電波は要ります。</p>
+
+      <section class="item-card">
+        <h3>Locally AIとLM Link</h3>
+        <p class="item-point"><strong>同じアカウント</strong>で入るだけでつながる</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>パソコンにLM Studio、スマホにLocally AIを入れる<a class="ref" href="#src-35">[35]</a></li>
+            <li>両方で同じLM Studioのアカウントに入り、LM Linkをオンにする<a class="ref" href="#src-35">[35]</a></li>
+            <li>端末の間は、端から端まで暗号化される<a class="ref" href="#src-35">[35]</a></li>
+            <li>つなぐにはインターネットが必要<a class="ref" href="#src-35">[35]</a></li>
+            <li>アプリを裏に回すと、接続が切れることがある<a class="ref" href="#src-35">[35]</a></li>
+            <li>パソコンの電源は入れたままにしておく</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>Androidなら、PocketPalからつなぐ</h3>
+        <p class="item-point"><strong>LM StudioかOllama</strong>を、家のWi-Fiの中で使う</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>PocketPal AIは、ほかの機械で動くモデルにもつなげる<a class="ref" href="#src-7">[7]</a></li>
+            <li>つなぐ先は、OpenAIと同じ形式の窓口を持つLM StudioやOllamaなど<a class="ref" href="#src-7">[7]</a></li>
+            <li>LM Linkのような、間を暗号化する説明は見当たらない</li>
+            <li>なので使うのは、家のWi-Fiの中だけにしておく</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>Bionic for iOS（2026年12月22日に公開）</h3>
+        <p class="item-point">家のパソコンの<strong>AIエージェント</strong>を、外から動かす</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>同じLM Studioの新しいアプリで、iPhoneとiPadに対応<a class="ref" href="#src-34">[34]</a></li>
+            <li>外から仕事を頼み、終わったら通知で知らせてくれる<a class="ref" href="#src-34">[34]</a></li>
+            <li>ファイルを書き換える前の確認も、スマホから押せる<a class="ref" href="#src-34">[34]</a></li>
+            <li>出たばかりなので、大事なファイルのある所ではまだ使わない</li>
+          </ul>
+        </details>
+      </section>
+
+      <p>パソコン側の用意は<a href="local-llm-tools.html">ツールの選び方と設定</a>に、必要なメモリの計算は<a href="local-llm-pc.html">パソコンの選び方</a>に書きました。自分でルーターの穴を開けて外から届くようにするのは、危ないので勧めません。</p>
+
+      <div class="note">
+        <p class="box-title">調べきれなかったこと</p>
+        <ul>
+          <li>私は実機で試していません。速さは開発元と、アプリの作者の測定の値です。</li>
+          <li>日本語の上手さを、同じスマホで何本も比べた記録は見つかりませんでした。モデルの順番は、開発元の点数と、パソコンでの検証から決めています。</li>
+          <li>ショートカットの「Use Model」は英語の案内で確かめました。日本語の画面での名前はわかりません。</li>
+          <li>iPhone 18のシリーズのメモリの量は、Appleの資料では確かめられませんでした。</li>
+          <li>電池の計算は、測った機種と電池の容量の機種が違うので、桁の目安です。</li>
+        </ul>
+      </div>
+
+      <details class="sources-box" id="sources">
+        <summary>出典（35件）</summary>
+        <p class="sources-note">閲覧日はいずれも2026年12月24日</p>
+        <ol class="sources">
+          <li id="src-1"><a href="https://apps.apple.com/jp/app/id6749645337" target="_blank" rel="noopener">Google AI Edge Gallery（iPhone版）</a>（App Store（Apple））</li>
+          <li id="src-2"><a href="https://ananasdda.github.io/pocket-ai-lab/best-local-llm-iphone/" target="_blank" rel="noopener">Best local LLM for iPhone in 2026</a>（Pocket AI Lab）</li>
+          <li id="src-3"><a href="https://ananasdda.github.io/pocket-ai-lab/benchmarks/" target="_blank" rel="noopener">iPhone LLM Benchmark 2026</a>（Pocket AI Lab）</li>
+          <li id="src-4"><a href="https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm" target="_blank" rel="noopener">gemma-4-E2B-it-litert-lm（大きさ・速さ・メモリの測定）</a>（Google／Hugging Face）</li>
+          <li id="src-5"><a href="https://play.google.com/store/apps/details?id=com.pocketpalai&amp;hl=ja" target="_blank" rel="noopener">PocketPal AI（Android版）</a>（Google Play）</li>
+          <li id="src-6"><a href="https://huggingface.co/litert-community/gemma-4-E4B-it-litert-lm" target="_blank" rel="noopener">gemma-4-E4B-it-litert-lm（大きさ・速さ・メモリの測定）</a>（Google／Hugging Face）</li>
+          <li id="src-7"><a href="https://apps.apple.com/jp/app/id6502579498" target="_blank" rel="noopener">PocketPal AI（iPhone版、更新の履歴）</a>（App Store（Apple））</li>
+          <li id="src-8"><a href="https://apps.apple.com/jp/app/id6741426692" target="_blank" rel="noopener">Locally AI by LM Studio</a>（App Store（Apple））</li>
+          <li id="src-9"><a href="https://www.apple.com/jp/newsroom/2026/09/the-next-generation-of-apple-intelligence-is-available-today/" target="_blank" rel="noopener">次世代のApple Intelligenceを提供開始</a>（Apple）</li>
+          <li id="src-10"><a href="https://support.apple.com/guide/shortcuts/use-apple-intelligence-in-shortcuts-tpg3vrvwmclv/ios" target="_blank" rel="noopener">Use Apple Intelligence in Shortcuts</a>（Apple）</li>
+          <li id="src-11"><a href="https://www.au.com/online-manual/galaxy_s26/galaxy_s26_01/m_03_01_01.html" target="_blank" rel="noopener">Galaxy AIを利用する（Galaxy S26のオンラインマニュアル）</a>（au）</li>
+          <li id="src-12"><a href="https://developers.google.com/ml-kit/genai" target="_blank" rel="noopener">Overview of the ML Kit GenAI APIs（対応機種）</a>（Google）</li>
+          <li id="src-13"><a href="https://support.google.com/translate/answer/6142473?hl=ja&amp;co=GENIE.Platform%3DAndroid" target="_blank" rel="noopener">オフラインで使用する言語をダウンロードする</a>（Google）</li>
+          <li id="src-14"><a href="https://developer.apple.com/documentation/technotes/tn3193-managing-the-on-device-foundation-model-s-context-window" target="_blank" rel="noopener">TN3193: Managing the on-device foundation model’s context window</a>（Apple）</li>
+          <li id="src-15"><a href="https://developers.google.com/ml-kit/genai/summarization/android" target="_blank" rel="noopener">GenAI Summarization API</a>（Google）</li>
+          <li id="src-16"><a href="https://developers.google.com/ml-kit/genai/proofreading/android" target="_blank" rel="noopener">GenAI Proofreading API</a>（Google）</li>
+          <li id="src-17"><a href="https://blog.google/intl/ja-jp/products/devices-services/march-2025-pixel-feature-drop/" target="_blank" rel="noopener">3月のPixel Drop：レコーダーの要約の日本語対応など（2025年3月）</a>（Google）</li>
+          <li id="src-18"><a href="https://ananasdda.github.io/pocket-ai-lab/compare/" target="_blank" rel="noopener">iPhoneのLLMアプリの比較（2026年10月27日確認）</a>（Pocket AI Lab）</li>
+          <li id="src-19"><a href="https://k-tai.watch.impress.co.jp/docs/column/minna/2101682.html" target="_blank" rel="noopener">スマホに載せたローカルAI「Gemma4」に未来を感じる</a>（ケータイ Watch）</li>
+          <li id="src-20"><a href="https://tcd-theme.com/2026/08/gemma-4.html" target="_blank" rel="noopener">オフラインで情報漏洩に強いローカルAI「Gemma 4」の使い方と比較検証</a>（ワードプレステーマTCD）</li>
+          <li id="src-21"><a href="https://play.google.com/store/apps/details?id=com.google.ai.edge.gallery&amp;hl=ja" target="_blank" rel="noopener">Google AI Edge Gallery（Android版）</a>（Google Play）</li>
+          <li id="src-22"><a href="https://play.google.com/store/apps/details?id=jp.ne.alternative.smallm&amp;hl=ja" target="_blank" rel="noopener">smallm - ローカルAIチャット・完全オフライン</a>（Google Play）</li>
+          <li id="src-23"><a href="https://intelligibberish.com/articles/run-an-llm-locally-on-android-and-iphone/" target="_blank" rel="noopener">スマホでLLMを動かすアプリの案内</a>（Intelligibberish）</li>
+          <li id="src-24"><a href="https://note.com/kazu_t/n/n6504dec857fd" target="_blank" rel="noopener">日本語ローカルLLM LFM2.5-1.2B-JPをMacで検証</a>（kazu（note））</li>
+          <li id="src-25"><a href="https://huggingface.co/LiquidAI/LFM3-1.7B" target="_blank" rel="noopener">LFM3-1.7B（スマホでの速さの図）</a>（Liquid AI／Hugging Face）</li>
+          <li id="src-26"><a href="https://prismml.com/news/prismml-expands-bonsai-2-family-with-2b-4b-and-9b-models-for-on-device-ai" target="_blank" rel="noopener">PrismML Expands Bonsai 2 Family with 2B, 4B, and 9B Models</a>（PrismML）</li>
+          <li id="src-27"><a href="https://arxiv.org/pdf/2607.02770" target="_blank" rel="noopener">Gemma 4 Technical Report（PDF、表7）</a>（Google DeepMind）</li>
+          <li id="src-28"><a href="https://huggingface.co/LiquidAI/LFM2.5-1.2B-JP-202606" target="_blank" rel="noopener">LFM2.5-1.2B-JP-202606</a>（Liquid AI／Hugging Face）</li>
+          <li id="src-29"><a href="https://prismml.com/news/bonsai-27b" target="_blank" rel="noopener">Announcing Bonsai 27B</a>（PrismML）</li>
+          <li id="src-30"><a href="https://kimono-oyaji.com/small-llm-size-smartness-speed-2026/" target="_blank" rel="noopener">小さい生成AIモデル23本を賢さ・速さ・サイズで比べた</a>（着物オヤジの実験室）</li>
+          <li id="src-31"><a href="https://huggingface.co/Qwen/Qwen3.5-2B" target="_blank" rel="noopener">Qwen3.5-2B</a>（Qwen／Hugging Face）</li>
+          <li id="src-32"><a href="https://arxiv.org/html/2603.26603v2" target="_blank" rel="noopener">Sustainability Is Not Linear（Galaxy S25 Ultraでの電力の測定）</a>（arXiv）</li>
+          <li id="src-33"><a href="https://arxiv.org/html/2609.11940" target="_blank" rel="noopener">The Battery Price of edge AI（Pixel 8とiPhone 14での電力の測定）</a>（arXiv）</li>
+          <li id="src-34"><a href="https://lmstudio.ai/blog/bionic-ios" target="_blank" rel="noopener">Introducing Bionic for iOS（2026年12月22日）</a>（LM Studio）</li>
+          <li id="src-35"><a href="https://lmstudio.ai/docs/lmlink/lmlink-in-locally" target="_blank" rel="noopener">LM Link in Locally</a>（LM Studio）</li>
+        </ol>
+      </details>
+
+      <details class="sources-box" id="photo-credits">
+        <summary>写真・画像の出典（1件）</summary>
+        <ol class="sources">
+          <li>地図アプリを表示したスマートフォン（周りを切り抜いて使用）<br>写真: Santeri Viinamäki／<a href="https://commons.wikimedia.org/wiki/File:Smartphone_with_navigation_map_app.jpg" target="_blank" rel="noopener">Wikimedia Commons</a>（<a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener">CC BY-SA 4.0</a>）</li>
+        </ol>
+      </details>
+
+      <nav class="series-nav" aria-label="ローカルLLMノート シリーズ">
+        <p class="series-nav-title">ローカルLLMノート（全14回）</p>
+        <ol>
+          <li><a href="local-llm-hajimekata.html">ローカルLLMの始め方（入門）</a></li>
+          <li><a href="local-llm-pc.html">パソコンの選び方：メモリ・VRAMの計算</a></li>
+          <li><a href="local-llm-tools.html">ツールの選び方と設定</a></li>
+          <li><a href="local-llm-strata.html">Strata：大きなMoEを家庭のGPUで</a></li>
+          <li><a href="local-llm-model-kihon.html">モデルの基本と保存・バックアップ</a></li>
+          <li><a href="local-llm-models-2026.html">モデル一覧（2026年12月）</a></li>
+          <li><a href="local-llm-uncensored.html">制限を外したモデル（Uncensored）</a></li>
+          <li><a href="local-llm-katsuyou.html">活用と安全</a></li>
+          <li><a href="local-llm-models-home-2026.html">家庭向けモデルの詳しい比較</a></li>
+          <li><a href="local-llm-image-2026.html">画像を作る・直すモデル</a></li>
+          <li><a href="local-llm-video-2026.html">動画を作るモデル</a></li>
+          <li><a href="local-llm-audio-2026.html">音声のモデル：文字起こし・読み上げ・音楽</a></li>
+          <li><a href="local-llm-other-2026.html">そのほかの分野：OCR・翻訳・検索・3D</a></li>
+          <li><span aria-current="page">スマホの中だけで動くAI</span></li>
+        </ol>
+      </nav>
+
+      <aside class="disclaimer">
+        <p>
+          調査日の時点の情報です。アプリの機能や値段、モデルの公開、対応する機種は、そのあと変わったり終わったりすることがあります。
+        </p>
+      </aside>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <a class="footer-brand" href="../index.html"><svg class="logo-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" style="fill:var(--accent)"/><rect x="13" y="15" width="38" height="11" rx="3.5" style="fill:var(--accent-ink)"/><path d="M17 30h30v14.5A4.5 4.5 0 0 1 42.5 49h-21A4.5 4.5 0 0 1 17 44.5z" style="fill:var(--accent-ink)"/><rect x="26" y="35" width="12" height="4.5" rx="2.25" style="fill:var(--accent)"/></svg>雑学アーカイブ</a>
+      <p class="footer-tagline">調べたことを、書きためているノートです。</p>
+      <ul class="footer-nav">
+        <li><a href="../index.html">記事一覧</a></li>
+        <li><a href="../about.html">このサイトについて</a></li>
+        <li><a href="../privacy.html">プライバシーポリシー</a></li>
+        <li><a href="../feed.xml">RSS（新着記事）</a></li>
+        <li><a href="https://github.com/atsatshub/research-notes/issues" target="_blank" rel="noopener">お問い合わせ（GitHub）</a></li>
+      </ul>
+      <p>掲載情報は各記事の調査日時点のものです。正確性には注意していますが、内容を保証するものではありません。</p>
+      <p class="copyright">© 2026 雑学アーカイブ</p>
+    </div>
+  </footer>
+  <script src="../assets/article.js" defer></script>
+</body>
+</html>

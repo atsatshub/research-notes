@@ -156,6 +156,7 @@
 | local-llm-video-2026 | 2027-02 | MiniMax H3の利用できる国と条件、LTX-2.5の次の版、高速化LoRAの新しい版、GPUごとの時間 |
 | local-llm-audio-2026 | 2027-02 | Haas-ja v1.5とCohere Transcribe 2の第三者の比較、Irodori-TTSとBeatriceの新しい版、法務省の声の指針 |
 | local-llm-other-2026 | 2027-03 | YomiTokuとNDLOCR-Liteの新しい版、PLaMo 3 Translateの条件、Direct3D-V3の質感の版、PLaMoとHy-MT3の比較 |
+| local-llm-sumaho-2026 | 2027-02 | AI Edge Gallery・PocketPal・Locally・Bionicの新しい版、日本語に強い小さいモデル、iPhone 18のメモリと対応、Gemini Nanoの対応機種（変わりが速い） |
 | local-llm-uncensored | 2027-03 | 改造版の数と削除、もとのモデルの規約、判決・条例の動き |
 | local-llm-pc | 2027-01 | メモリとGPUの値段、新しいGPU・Mac・大容量メモリの機械、ツールのメモリの設定（変わりがとても速い） |
 | local-llm-model-kihon | 2027-03 | ツールの保存場所とコマンド、Hugging Faceの保存の方針、配布が終わった例、ベンチマークの入れ替わり |
