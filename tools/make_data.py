@@ -7,7 +7,7 @@
 index.html の記事カードと articles/*.html の本文から、次の3つを作る。
 1. assets/search-index.json
    トップページの検索が、記事の中の見出し・要点まとめ・ひとこと・表の見出しまで探せるようにするデータ。
-   検索欄を使うときだけ assets/site.js が読み込む。
+   検索欄を使うときだけ assets/index.js が読み込む。
 2. assets/related/<記事のファイル名>.html（記事ごとに1つ）
    記事の最後に出す「関連する記事」。本文に出てくる言葉の近さで、記事ごとに4件を選び、
    index.html のカード（とサムネイルの写真の出典）をそのまま写しておく。
@@ -24,15 +24,14 @@ import math
 import os
 import re
 import sys
+from collections import Counter
 from datetime import datetime, timedelta, timezone
 from email.utils import format_datetime
 
-# -I（隔離モード）ではこのフォルダが検索先に入らないので、自分で足してから読み込む
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import update_pages  # noqa: E402
+import common  # noqa: E402
+from common import BASE, SITE, plain  # noqa: E402
 
-BASE = update_pages.BASE
-SITE = update_pages.SITE
 SEARCH_PATH = "assets/search-index.json"
 RELATED_DIR = "assets/related"
 FEED_PATH = "feed.xml"
@@ -41,65 +40,38 @@ SAME_CATEGORY_BONUS = 0.03  # 同じカテゴリの記事を少しだけ優先�
 FEED_COUNT = 30  # RSS に載せる件数
 
 
-def lp(path):
-    """Windows で 260 文字を超えるパスも読めるようにする（作業フォルダが深いときのため）"""
-    if os.name == "nt":
-        return "\\\\?\\" + os.path.abspath(path)
-    return path
-
-
-def plain(fragment, sep=" "):
-    """タグと出典番号 [n] を除いた文字列。空白は1つにまとめる"""
-    fragment = re.sub(r'<a class="ref"[^>]*>.*?</a>', "", fragment, flags=re.S)
-    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", sep, fragment))).strip()
-
-
-def read_index():
-    """index.html の記事カードを、書いてある順に返す"""
-    with open("index.html", encoding="utf-8") as f:
-        s = re.sub(r"<!--.*?-->", "", f.read(), flags=re.S)
-    pat = re.compile(
-        r'<h3 class="article-group-title"[^>]*>(.*?)</h3>'
-        r'|<li data-seq="(\d+)"(?: data-ends="[^"]*")?>\s*<a class="article-card" href="articles/([a-z0-9-]+)\.html">(.*?)</a>', re.S)
-    arts, cat = [], ""
-    for m in pat.finditer(s):
-        if m.group(1) is not None:
-            cat = re.sub(r"（.*?）", "", plain(m.group(1), "")).strip()
-            continue
-        card = m.group(4)
-        arts.append({
-            "name": m.group(3),
-            "seq": int(m.group(2)),
-            "cat": cat,
-            "title": plain(re.search(r'<span class="article-card-title">(.*?)</span>', card, re.S).group(1), ""),
-            "desc": plain(re.search(r'<span class="article-card-desc">(.*?)</span>', card, re.S).group(1), ""),
-            "date": re.search(r'<time datetime="(\d{4}-\d\d-\d\d)">', card).group(1),
-        })
+def read_articles():
+    """トップページの記事カードを、書いてある順に返す（題名・説明・調査日も取り出す）"""
+    arts = []
+    for card in common.read_index()[1]:
+        def span(name):
+            return plain(re.search(rf'<span class="article-card-{name}">(.*?)</span>', card["inner"], re.S).group(1))
+        arts.append(dict(card, seq=int(card["seq"] or 0), title=span("title"), desc=span("desc"),
+                         date=re.search(rf'<time datetime="({common.DATE})">', card["inner"]).group(1)))
     return arts
 
 
 def read_article(name):
     """記事の本文（出典・目次・免責・図の中の文字を除く）を、検索と関連記事の計算用に読む"""
-    with open(lp(f"articles/{name}.html"), encoding="utf-8") as f:
-        s = f.read()
+    s = common.read(f"articles/{name}.html")
     body = re.search(r"<article\b[^>]*>(.*?)</article>", s, re.S).group(1)
     body = re.sub(r'<details class="sources-box".*?</details>', "", body, flags=re.S)
     body = re.sub(r"<svg\b.*?</svg>", "", body, flags=re.S)
     body = re.sub(r'<a class="ref"[^>]*>.*?</a>', "", body, flags=re.S)
     summary = re.search(r'<section class="summary".*?</section>', body, re.S)
-    points = [plain(x) for x in re.findall(r"<li>(.*?)</li>", summary.group(0), re.S)] if summary else []
+    points = [plain(x, " ") for x in re.findall(r"<li>(.*?)</li>", summary.group(0), re.S)] if summary else []
     body = re.sub(r"<(nav|aside)\b.*?</\1>", "", body, flags=re.S)
     sections = []
     for part in re.split(r'(?=<h2 id="sec-\d+")', body)[1:]:
         m = re.match(r'<h2 id="(sec-\d+)"[^>]*>(.*?)</h2>', part, re.S)
-        heads = [plain(x, "") for x in re.findall(r"<h3[^>]*>(.*?)</h3>", part, re.S)]
+        heads = [plain(x) for x in re.findall(r"<h3[^>]*>(.*?)</h3>", part, re.S)]
         extra = []
         for pat in (r'<p class="item-point">(.*?)</p>', r"<caption>(.*?)</caption>", r"<th[^>]*>(.*?)</th>", r"<dt[^>]*>(.*?)</dt>"):
-            extra += [plain(x) for x in re.findall(pat, part, re.S)]
+            extra += [plain(x, " ") for x in re.findall(pat, part, re.S)]
         extra = [x for x in dict.fromkeys(extra) if x]  # 同じ言葉（表の見出しなど）は1回だけ
-        sections.append([m.group(1), plain(m.group(2), ""), heads, " ".join(extra)])
-    headings = [plain(x, "") for x in re.findall(r"<h[123][^>]*>(.*?)</h[123]>", body, re.S)]
-    return {"points": points, "sections": sections, "text": plain(body), "headings": headings}
+        sections.append([m.group(1), plain(m.group(2)), heads, " ".join(extra)])
+    headings = [plain(x) for x in re.findall(r"<h[123][^>]*>(.*?)</h[123]>", body, re.S)]
+    return {"points": points, "sections": sections, "text": plain(body, " "), "headings": headings}
 
 
 def dump_lines(data):
@@ -129,7 +101,7 @@ def add_terms(t, weight, out):
             continue
         keys = [run] if re.match(r"[a-z]", run) else [run[i:i + 2] for i in range(len(run) - 1)]
         for k in keys:
-            out[k] = out.get(k, 0) + weight
+            out[k] += weight
 
 
 def build_related(arts, bodies):
@@ -139,16 +111,13 @@ def build_related(arts, bodies):
     counts = []
     for a in arts:
         b = bodies[a["name"]]
-        c = {}
+        c = Counter()
         add_terms(b["text"], 1, c)
         for h in b["headings"]:
             add_terms(h, 3, c)
         add_terms(a["title"], 6, c)
         counts.append(c)
-    df = {}
-    for c in counts:
-        for k in c:
-            df[k] = df.get(k, 0) + 1
+    df = Counter(k for c in counts for k in c)  # その言葉が出る記事の数
     vecs = []
     for c in counts:
         v = {k: (1 + math.log(x)) * math.log(n / df[k]) for k, x in c.items() if df[k] <= n * 0.4}
@@ -171,28 +140,21 @@ def build_related(arts, bodies):
     return data
 
 
-def index_blocks():
-    """index.html の記事カード（<li>…</li>）と、サムネイルの写真の出典の行を、記事のファイル名ごとに返す"""
-    with open("index.html", encoding="utf-8") as f:
-        s = re.sub(r"<!--.*?-->", "", f.read(), flags=re.S).replace("\r\n", "\n")
-    cards = {}
-    for m in re.finditer(r'<li data-seq="\d+"(?: data-ends="[^"]*")?>\s*<a class="article-card" href="articles/([a-z0-9-]+)\.html">.*?</a>\s*</li>', s, re.S):
-        cards[m.group(1)] = m.group(0)
-    credits = {m.group(1): m.group(0) for m in re.finditer(r'<li id="credit-([a-z0-9-]+)">.*?</li>', s, re.S)}
-    return cards, credits
+def thumb_credits():
+    """トップページの「記事一覧の写真の出典」の行（記事名 → <li>…</li>）"""
+    page = common.read("index.html").replace("\r\n", "\n")
+    return {m.group(1): m.group(0) for m in re.finditer(r'<li id="credit-([a-z0-9-]+)">.*?</li>', page, re.S)}
 
 
 def build_related_pages(arts, related):
     """記事ごとの「関連する記事」のファイル（{パス: 中身}）"""
-    cards, credits = index_blocks()
-    cat_of = {a["name"]: a["cat"] for a in arts}
-    cat_count = {}
-    for a in arts:
-        cat_count[a["cat"]] = cat_count.get(a["cat"], 0) + 1
-    esc = lambda t: html.escape(t, quote=True)  # noqa: E731
+    credits = thumb_credits()
+    by_name = {a["name"]: a for a in arts}
+    cat_count = Counter(a["cat"] for a in arts)
+    esc = html.escape
     pages = {}
     for a in arts:
-        picks = [p for p in related[a["name"]] if p in cards]
+        picks = related[a["name"]]
         out = [
             "<!DOCTYPE html>",
             '<html lang="ja">',
@@ -206,8 +168,8 @@ def build_related_pages(arts, related):
             f'<ul class="article-list" data-cat="{esc(a["cat"])}" data-cat-count="{cat_count[a["cat"]]}">',
         ]
         for p in picks:
-            card = "\n".join(line.strip() for line in cards[p].strip().split("\n"))
-            out.append(card.replace("<li ", f'<li data-cat="{esc(cat_of[p])}" ', 1))
+            card = "\n".join(line.strip() for line in by_name[p]["html"].split("\n"))
+            out.append(card.replace("<li ", f'<li data-cat="{esc(by_name[p]["cat"])}" ', 1))
         out.append("</ul>")
         out.append('<ol class="sources">')
         out += [credits[p].strip() for p in picks if p in credits]
@@ -223,9 +185,6 @@ def rfc822(date):
 
 
 def build_feed(arts):
-    with open("index.html", encoding="utf-8") as f:
-        desc = html.unescape(re.search(r'name="description" content="([^"]*)"', f.read()).group(1))
-
     def esc(t):
         return html.escape(t, quote=False)
 
@@ -236,7 +195,7 @@ def build_feed(arts):
         "<channel>",
         f"  <title>{esc(SITE)}</title>",
         f"  <link>{BASE}</link>",
-        f"  <description>{esc(desc)}</description>",
+        f"  <description>{esc(common.description(common.read('index.html')))}</description>",
         "  <language>ja</language>",
         f'  <atom:link href="{BASE}{FEED_PATH}" rel="self" type="application/rss+xml"/>',
     ]
@@ -260,7 +219,7 @@ def build_feed(arts):
 
 def build_all():
     """{ファイル名: 中身} を返す"""
-    arts = read_index()
+    arts = read_articles()
     bodies = {a["name"]: read_article(a["name"]) for a in arts}
     out = {SEARCH_PATH: build_search(arts, bodies), FEED_PATH: build_feed(arts)}
     out.update(build_related_pages(arts, build_related(arts, bodies)))
@@ -274,29 +233,16 @@ def leftovers(want):
     return sorted(f"{RELATED_DIR}/{f}" for f in os.listdir(RELATED_DIR) if f"{RELATED_DIR}/{f}" not in want)
 
 
-def read_text(path):
-    try:
-        with open(path, encoding="utf-8", newline="") as f:
-            return f.read()
-    except FileNotFoundError:
-        return None
-
-
 def stale():
     """作り直すと中身が変わるファイル（＝古くなっているファイル）と、消すべき古いファイルの一覧"""
     want = build_all()
-    return [path for path, text in want.items() if read_text(path) != text] + leftovers(want)
+    return [path for path, text in want.items() if not os.path.exists(path) or common.read(path) != text] + leftovers(want)
 
 
 def write_all():
     want = build_all()
-    changed = []
     os.makedirs(RELATED_DIR, exist_ok=True)
-    for path, text in want.items():
-        if read_text(path) != text:
-            with open(path, "w", encoding="utf-8", newline="\n") as f:
-                f.write(text)
-            changed.append(path)
+    changed = [path for path, text in want.items() if common.write_if_changed(path, text)]
     for path in leftovers(want):
         os.remove(path)
         changed.append(path + "（削除）")
@@ -312,15 +258,19 @@ def summarize(paths):
     return rest + rel
 
 
+def update():
+    """作り直して、何を更新したかを表示する（tools/update_pages.py も使う）"""
+    changed = write_all()
+    print("検索用データ・関連する記事・RSS: " + ("更新 " + ", ".join(summarize(changed)) if changed else "変更なし"))
+
+
 def main():
-    if not os.path.exists("CLAUDE.md"):
-        sys.exit("リポジトリのルートで実行してください")
+    common.require_root()
     if "--check" in sys.argv[1:]:
         old = stale()
         print("古くなっている: " + ", ".join(summarize(old)) if old else "最新です")
         sys.exit(1 if old else 0)
-    changed = write_all()
-    print("検索用データ・関連する記事・RSS: " + ("更新 " + ", ".join(summarize(changed)) if changed else "変更なし"))
+    update()
 
 
 if __name__ == "__main__":
