@@ -1,10 +1,22 @@
 /* =========================================================
-   雑学アーカイブ 共通スタイル
+   雑学アーカイブ 共通スタイル（全ページで使う）
    - スマホ優先（モバイルファースト）
    - ライト / ダークモード対応
+
+   並び順
+     1. 色と文字・基本の要素・共通の部品
+     2. 全体の配置・ヘッダー・フッター・メニュー・検索欄
+     3. 記事カードと一覧・トップページ・カテゴリのアイコン
+     4. 記事（題名のまわり・本文の部品・項目カード・表・写真と図・グラフ・出典・読むための道具）
+     5. 印刷
+   画面の幅で変える指定（@media）は、もとの指定のすぐ下に書く。
    ========================================================= */
 
-/* ---------- カラートークン ---------- */
+/* ==================== 色と文字（カラートークン） ==================== */
+
+/* 色は、ここで決めた名前（--text など）だけを使って指定する。
+   ダークの色は「端末の設定」と「表示設定で選んだとき」の2か所に同じものを書く（片方だけ直すと tools/check_site.py が知らせる）。
+   印刷のときの色は、このファイルの最後にある */
 :root {
   /* 背景は、読みやすさを優先して元の明るい灰白色と白に戻した（2026年12月、オーナーの希望） */
   --bg: #f6f5f1;
@@ -112,7 +124,9 @@
   color-scheme: dark;
 }
 
-/* ---------- ベース ---------- */
+
+/* ==================== 基本の要素 ==================== */
+
 *,
 *::before,
 *::after {
@@ -128,14 +142,6 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-}
-
-/* 入力欄やボタンも、本文と同じ日本語のフォントにする（ブラウザの既定のフォントを使わない） */
-button,
-input,
-select,
-textarea {
-  font-family: inherit;
 }
 
 /* 表示設定「文字の大きさ：大きめ」 */
@@ -154,27 +160,20 @@ body {
   word-break: normal;
 }
 
+/* 入力欄やボタンも、本文と同じ日本語のフォントにする（ブラウザの既定のフォントを使わない） */
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
 img,
 video,
 svg,
 canvas {
   max-width: 100%;
   height: auto;
-}
-
-a {
-  color: var(--link);
-  text-underline-offset: 2px;
-}
-
-a:visited {
-  color: var(--link-visited);
-}
-
-a:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-  border-radius: 2px;
 }
 
 h1,
@@ -201,6 +200,16 @@ h3 {
   font-size: 1.1rem;
 }
 
+@media (min-width: 768px) {
+  h1 {
+    font-size: 1.9rem;
+  }
+
+  h2 {
+    font-size: 1.4rem;
+  }
+}
+
 p,
 ul,
 ol {
@@ -214,6 +223,32 @@ ol {
 
 li + li {
   margin-top: 0.3em;
+}
+
+a {
+  color: var(--link);
+  text-underline-offset: 2px;
+}
+
+a:visited {
+  color: var(--link-visited);
+}
+
+/* キーボードで選んだとき */
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+a:focus-visible,
+summary:focus-visible {
+  border-radius: 2px;
+}
+
+main:focus {
+  outline: none;
 }
 
 code {
@@ -230,7 +265,87 @@ hr {
   margin: 2em 0;
 }
 
-/* ---------- レイアウト ---------- */
+
+/* ==================== 共通の部品 ==================== */
+
+/* ボタン（メニュー・目次・共有・カテゴリ・並び順・コピー・すべて開く など） */
+.tools-btn,
+.share-btn,
+.chip,
+.random-btn,
+.view-btn,
+.copy-btn,
+.expand-all {
+  font: inherit;
+  font-size: 0.8rem;
+  padding: 4px 12px;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.tools-btn,
+.share-btn {
+  font-size: 0.82rem;
+}
+
+.random-btn,
+.copy-btn {
+  color: var(--link);
+}
+
+.tools-btn:hover,
+.share-btn:hover,
+.random-btn:hover,
+.view-btn:hover,
+.copy-btn:hover,
+.expand-all:hover {
+  border-color: var(--accent);
+}
+
+/* 選んでいるボタン */
+.chip[aria-pressed="true"],
+.view-btn[aria-pressed="true"],
+.saved-btn[aria-pressed="true"] {
+  color: var(--accent-ink);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+/* ボタンに添える件数 */
+.chip-count {
+  margin-left: 6px;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.chip[aria-pressed="true"] .chip-count,
+.saved-btn[aria-pressed="true"] .chip-count {
+  color: inherit;
+  opacity: 0.85;
+}
+
+/* 読み上げだけに使う文字（画面には出さない） */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* 途中で改行しない（表の行見出しなどに付ける） */
+.nowrap {
+  white-space: nowrap;
+}
+
+
+/* ==================== 全体の配置 ==================== */
+
 .container {
   max-width: var(--content-width);
   margin: 0 auto;
@@ -242,6 +357,53 @@ main.container {
   padding-top: 24px;
   padding-bottom: 48px;
 }
+
+@media (max-width: 639px) {
+  main.container {
+    padding-top: 16px;
+  }
+}
+
+@media (min-width: 768px) {
+  main.container {
+    padding-top: 40px;
+  }
+}
+
+/* キーボード操作向け: 本文へ移動（フォーカスしたときだけ見える） */
+.skip-link {
+  position: absolute;
+  left: 8px;
+  top: -60px;
+  z-index: 40;
+  padding: 8px 14px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--accent-ink);
+  background: var(--accent);
+  border-radius: 0 0 8px 8px;
+  text-decoration: none;
+}
+
+.skip-link:visited {
+  color: var(--accent-ink);
+}
+
+.skip-link:focus {
+  top: 0;
+}
+
+/* 固定ヘッダーの下に隠れないように、移動先の位置をずらす */
+.article-search-box,
+article h2[id],
+article h3[id],
+.sources-box,
+.sources li {
+  scroll-margin-top: 72px;
+}
+
+
+/* ==================== ヘッダー ==================== */
 
 .site-header {
   position: sticky;
@@ -301,13 +463,21 @@ main.container {
   text-decoration: underline;
 }
 
-/* スマホでは「記事一覧」と「表示」だけにする（ごく狭い画面ではサイト名と「表示」だけ） */
+/* いま開いているページ */
+.site-nav a[aria-current="page"] {
+  color: var(--text);
+  font-weight: 700;
+}
+
+/* スマホでは「記事一覧」と「メニュー」だけにする。記事ページでは「記事一覧」の代わりに「目次」を出す
+   （一覧へはサイト名とメニューから戻れる）。ごく狭い画面ではサイト名と「メニュー」だけ */
 @media (max-width: 479px) {
   .site-nav {
     gap: 10px;
   }
 
-  .site-nav .nav-link + .nav-link {
+  .site-nav .nav-link + .nav-link,
+  .site-nav.has-toc-btn .nav-link {
     display: none;
   }
 }
@@ -317,6 +487,120 @@ main.container {
     display: none;
   }
 }
+
+.menu-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+}
+
+.menu-btn.is-open {
+  border-color: var(--accent);
+}
+
+/* 三本線（開いているときは ×） */
+.menu-icon {
+  position: relative;
+  width: 16px;
+  height: 12px;
+  flex-shrink: 0;
+}
+
+.menu-icon span {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  border-radius: 1px;
+  background: currentColor;
+  transition: transform 0.15s, opacity 0.15s;
+}
+
+.menu-icon span:nth-child(1) {
+  top: 0;
+}
+
+.menu-icon span:nth-child(2) {
+  top: 5px;
+}
+
+.menu-icon span:nth-child(3) {
+  top: 10px;
+}
+
+.menu-btn.is-open .menu-icon span:nth-child(1) {
+  transform: translateY(5px) rotate(45deg);
+}
+
+.menu-btn.is-open .menu-icon span:nth-child(2) {
+  opacity: 0;
+}
+
+.menu-btn.is-open .menu-icon span:nth-child(3) {
+  transform: translateY(-5px) rotate(-45deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-icon span {
+    transition: none;
+  }
+}
+
+/* ラベル「メニュー」と「閉じる」を同じ場所に重ね、見せるほうだけを切り替える。
+   幅は長いほうで決まるので、開閉してもボタンの大きさが変わらず、隣のリンクが動かない */
+.menu-btn-label {
+  display: inline-grid;
+}
+
+.menu-btn-text {
+  grid-area: 1 / 1;
+  text-align: center;
+}
+
+.menu-btn .is-opened,
+.menu-btn.is-open .is-closed {
+  visibility: hidden;
+}
+
+.menu-btn.is-open .is-opened {
+  visibility: visible;
+}
+
+@media (max-width: 359px) {
+  .menu-btn-label {
+    display: none;
+  }
+}
+
+/* 記事ページの「目次」ボタン（横の目次が出る広い画面では出さない） */
+.toc-btn {
+  padding: 6px 12px;
+}
+
+@media (min-width: 1280px) {
+  .toc-btn {
+    display: none;
+  }
+}
+
+/* 文字を大きめにしたスマホでは、ヘッダーのボタンの余白を詰めて、横にはみ出さないようにする */
+@media (max-width: 399px) {
+  :root[data-font="large"] .site-nav {
+    gap: 6px;
+  }
+
+  :root[data-font="large"] .site-header .tools-btn {
+    padding-inline: 8px;
+  }
+
+  :root[data-font="large"] .site-title {
+    font-size: 1rem;
+  }
+}
+
+
+/* ==================== フッター ==================== */
 
 .site-footer {
   margin-top: 24px;
@@ -372,74 +656,281 @@ main.container {
   font-size: 0.8rem;
 }
 
-/* ---------- トップページ ---------- */
-.hero {
-  margin: 0 0 28px;
-  padding: 8px 0 20px;
-  border-bottom: 1px dashed var(--rule);
+
+/* ==================== メニュー（assets/site.js が作る） ==================== */
+
+.menu-panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 12px;
+  z-index: 25;
+  width: min(340px, calc(100vw - 24px));
+  max-height: calc(100vh - 76px);
+  max-height: calc(100dvh - 76px);
+  padding: 6px 16px 14px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--pop-shadow);
 }
 
-.hero h1 {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 0 0 0.3em;
-  font-size: 1.7rem;
-  letter-spacing: 0.02em;
+.menu-panel:focus {
+  outline: none;
 }
 
-.hero h1 .logo-mark {
-  width: 36px;
-  height: 36px;
-  flex-shrink: 0;
+.menu-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 14;
+  background: rgba(0, 0, 0, 0.28);
 }
 
-.hero .tagline {
-  margin: 0 0 0.6em;
-  font-size: 1.05rem;
+/* メニューを開いている間は、画面の下の案内と「↑」をメニューに重ねない */
+.menu-open .resume-toast,
+.menu-open .to-top {
+  visibility: hidden;
+}
+
+.menu-section + .menu-section {
+  margin-top: 12px;
+  padding-top: 4px;
+  border-top: 1px solid var(--border);
+}
+
+.menu-title {
+  margin: 10px 0 6px;
+  padding: 0;
+  border: none;
+  font-size: 0.8rem;
   font-weight: 700;
-  color: var(--text);
-}
-
-.hero p {
-  margin: 0 0 0.5em;
   color: var(--text-muted);
 }
 
-.hero .hero-links {
-  margin-top: 12px;
+.menu-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.menu-list li + li {
+  margin-top: 0;
+}
+
+.menu-list a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  margin: 0 -10px;
+  border-radius: 8px;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.menu-list a:visited {
+  color: var(--text);
+}
+
+.menu-list a:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+/* いま読んでいる章 */
+.menu-toc a.is-current {
+  font-weight: 700;
+  color: var(--accent);
+}
+
+/* カテゴリは2列に並べて、メニューが長くなりすぎないようにする */
+.menu-cats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 24px;
+}
+
+.menu-cats a {
+  justify-content: flex-start;
+  padding: 7px 10px;
+  font-size: 0.86rem;
+}
+
+.menu-cat-icon {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+}
+
+.menu-cats .chip-count {
+  margin-left: auto;
+}
+
+/* 検索欄の下のボタンと、「お気に入り」「保存した記事」へのリンク */
+.menu-random {
+  margin-top: 10px;
+}
+
+.menu-lists {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin: 10px 0 0;
+}
+
+.menu-saved {
+  font-size: 0.88rem;
+}
+
+/* 表示設定と記録 */
+.tools-group {
+  margin: 0 0 10px;
+  padding: 0;
+  border: none;
+}
+
+.tools-group legend {
+  padding: 0;
+  margin-bottom: 4px;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.menu-panel .tools-group:last-of-type {
+  margin-bottom: 6px;
+}
+
+.tools-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0 12px 4px 0;
   font-size: 0.9rem;
+  cursor: pointer;
 }
 
-/* スマホ: サイト名とロゴはヘッダーにあるので、紹介枠では読み上げ用に残して見た目は省き、検索欄を上に寄せる */
-@media (max-width: 639px) {
-  main.container {
-    padding-top: 16px;
-  }
-
-  .hero {
-    margin-bottom: 20px;
-    padding: 0 0 16px;
-  }
-
-  .hero h1 {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: -1px;
-    padding: 0;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
-    border: 0;
-  }
-
-  .hero .hero-links {
-    margin-top: 8px;
-  }
+.tools-note {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--text-muted);
 }
 
-/* 記事一覧 */
+.clear-btn {
+  margin: 0 0 8px;
+}
+
+/* ほかの端末と揃える（GitHub。設定した端末と「#sync-setup」で開いたときだけ出る） */
+.sync-box {
+  margin: 12px 0 4px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.sync-title {
+  margin: 0 0 4px;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.sync-status {
+  margin: 0 0 8px;
+  font-size: 0.82rem;
+  line-height: 1.6;
+}
+
+.sync-status:empty {
+  display: none;
+}
+
+.sync-status.is-error {
+  color: var(--warn-text);
+}
+
+.sync-form {
+  display: grid;
+  gap: 4px;
+  margin: 8px 0;
+}
+
+.sync-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.sync-form .search-input {
+  padding: 8px 10px;
+  margin-bottom: 4px;
+}
+
+.sync-form button {
+  justify-self: start;
+}
+
+.sync-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 8px;
+}
+
+.sync-box .tools-note a {
+  margin-left: 4px;
+}
+
+
+/* ==================== 検索欄 ==================== */
+
+.search-input {
+  width: 100%;
+  padding: 10px 12px;
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.search-input:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* 入力欄とボタンを横に並べたもの（メニューと404ページ） */
+.search-form {
+  display: flex;
+  gap: 8px;
+  margin: 12px 0 20px;
+}
+
+.search-form .search-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.search-form button {
+  flex-shrink: 0;
+  font: inherit;
+  font-size: 0.9rem;
+  padding: 0 16px;
+  color: var(--accent-ink);
+  background: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.menu-search .search-input {
+  padding: 8px 10px;
+}
+
+
+/* ==================== 記事カードと一覧（トップ・関連する記事） ==================== */
+
 .article-list {
   list-style: none;
   padding: 0;
@@ -463,8 +954,7 @@ main.container {
   min-width: 0;
 }
 
-/* カード: 左上にサムネイル、その右に題名。説明と調査日は下に全幅で並べる
-   （サムネイルは tools/make_thumbs.py が入れる。写真がない記事はカテゴリのアイコン） */
+/* カード: 左上にサムネイル、その右に題名。説明と調査日は下に全幅で並べる（サムネイルは tools/make_thumbs.py が入れる） */
 .article-card {
   display: grid;
   grid-template-columns: 88px minmax(0, 1fr);
@@ -487,10 +977,6 @@ main.container {
 
 .article-card:visited {
   color: var(--text);
-}
-
-.article-card:hover {
-  border-color: var(--accent);
 }
 
 @media (min-width: 640px) {
@@ -534,6 +1020,10 @@ main.container {
   word-break: keep-all;
 }
 
+.article-card:hover {
+  border-color: var(--accent);
+}
+
 .article-card:hover .article-card-title {
   color: var(--accent);
 }
@@ -562,31 +1052,100 @@ main.container {
   margin-top: 10px;
 }
 
+/* 調査日の行。右端に、カテゴリ名と印を添える */
 .article-card-date {
   grid-area: date;
   align-self: end;
-  display: block;
+  display: flow-root;
   padding-top: 8px;
   font-size: 0.78rem;
   color: var(--text-muted);
 }
 
-/* カテゴリの見出し（先頭に丸い点。アイコンがあるときはアイコンに置き換わる） */
-.article-group-title {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+/* カテゴリ名（カテゴリの見出しがない並びだけで見せる） */
+.card-cat {
+  display: none;
 }
 
-.article-group-title::before {
-  content: "";
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
+.flat-list .card-cat,
+.more-articles .card-cat {
+  display: inline-block;
+  float: right;
+  margin-left: 8px;
+  padding: 0 8px;
+  font-size: 0.72rem;
+  line-height: 1.6;
+  border-radius: 4px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+/* 印（終了・新着・保存済み・お気に入り・読みかけ・読了） */
+.card-flag {
+  float: right;
+  margin-left: 6px;
+  padding: 0 8px;
+  font-size: 0.72rem;
+  line-height: 1.6;
+  color: var(--text-muted);
+  background: var(--surface);
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+
+.card-flag.is-saved {
+  color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.card-flag.is-new {
+  color: var(--accent-ink);
   background: var(--accent);
-  flex-shrink: 0;
+  box-shadow: none;
 }
 
+/* お気に入りは、保存済み（アクセント色）と見分けられるように山吹色にする */
+.card-flag.is-fav {
+  color: var(--warn-text);
+  background: var(--warning-bg);
+  box-shadow: inset 0 0 0 1px var(--warning-border);
+}
+
+/* 期限（セール・催しの期間）が過ぎた記事 */
+.card-flag.is-ended {
+  color: var(--surface);
+  background: var(--text-muted);
+  box-shadow: none;
+}
+
+/* 検索に一致した章へのリンク（カードのすぐ下に、小さく並べる） */
+.article-list > li.has-hits {
+  display: flex;
+  flex-direction: column;
+}
+
+.article-list > li.has-hits > .article-card {
+  flex: 1 1 auto;
+  height: auto;
+}
+
+.card-hits {
+  margin: 6px 4px 4px;
+  font-size: 0.8rem;
+  line-height: 1.7;
+}
+
+.card-hits-label {
+  margin-right: 8px;
+  color: var(--text-muted);
+}
+
+.card-hits a {
+  margin-right: 12px;
+  overflow-wrap: anywhere;
+}
+
+/* 一覧の見出し（右端にリンクや件数を添える） */
 .section-head {
   display: flex;
   flex-wrap: wrap; /* 狭い画面では、件数を見出しの下に回す */
@@ -608,20 +1167,204 @@ main.container {
   color: var(--text-muted);
 }
 
-/* 広告枠（導入時に使う。高さを先に確保して、表示後のずれを防ぐ） */
-.ad-slot {
-  min-height: 100px;
-  margin: 24px 0;
-  text-align: center;
+.section-head .more-link {
+  font-size: 0.85rem;
+  white-space: nowrap;
 }
 
-.ad-slot-label {
-  display: block;
-  margin: 0 0 4px;
-  font-size: 0.7rem;
+
+/* ==================== トップページ ==================== */
+
+.hero {
+  margin: 0 0 28px;
+  padding: 8px 0 20px;
+  border-bottom: 1px dashed var(--rule);
+}
+
+.hero h1 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 0.3em;
+  font-size: 1.7rem;
+  letter-spacing: 0.02em;
+}
+
+.hero h1 .logo-mark {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+}
+
+.hero .tagline {
+  margin: 0 0 0.6em;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.hero p {
+  margin: 0 0 0.5em;
   color: var(--text-muted);
 }
 
+.hero .hero-links {
+  margin-top: 12px;
+  font-size: 0.9rem;
+}
+
+/* スマホ: サイト名とロゴはヘッダーにあるので、見出しは読み上げ用に残して見た目は省き、検索欄を上に寄せる */
+@media (max-width: 639px) {
+  .hero {
+    margin-bottom: 20px;
+    padding: 0 0 16px;
+  }
+
+  .hero h1 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .hero .hero-links {
+    margin-top: 8px;
+  }
+}
+
+/* 検索・カテゴリ・並び順（assets/index.js） */
+.article-search-box {
+  margin: 0 0 8px;
+}
+
+.search-label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.category-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0 6px;
+}
+
+/* 検索語に当たる記事が0件のカテゴリ（押せるが、薄く見せる） */
+.chip.is-empty:not([aria-pressed="true"]) {
+  opacity: 0.5;
+}
+
+/* 検索欄の下の行: 左に件数と「前回から N件追加」、右にボタン */
+.search-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+}
+
+.search-foot-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 10px;
+}
+
+.article-count {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.new-note {
+  font: inherit;
+  font-size: 0.8rem;
+  padding: 0;
+  color: var(--link);
+  background: none;
+  border: none;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.search-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* 読みかけの記事への近道（検索欄の下に1行） */
+.resume-line {
+  margin: 10px 0 0;
+  font-size: 0.86rem;
+  line-height: 1.7;
+}
+
+.resume-line .card-flag {
+  float: none;
+  display: inline-block;
+  margin: 0 8px 0 0;
+}
+
+.resume-note {
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+/* GitHub と揃えられていないときの案内（検索欄の下に1行） */
+.sync-alert {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin: 10px 0 0;
+  font-size: 0.86rem;
+  color: var(--warn-text);
+}
+
+/* 「カテゴリ別の記事一覧」の始まり: 区切り線と、記事ページと同じペンの下線つきの見出し */
+.section-head.is-major {
+  margin-top: 36px;
+  padding-top: 28px;
+  border-top: 1px dashed var(--rule);
+  scroll-margin-top: 72px;
+}
+
+.section-head.is-major h2 {
+  position: relative;
+  padding-bottom: 0.2em;
+  border-bottom: 2px solid var(--accent);
+  font-size: 1.35rem;
+}
+
+/* 並び順の切り替え（カテゴリ別・新しい順・古い順） */
+.view-switch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 4px;
+}
+
+.view-switch-label {
+  margin-right: 4px;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+/* 新しい順・古い順の一覧（カテゴリの見出しがないので、少し間をあけて始める） */
+.flat-list {
+  margin-top: 14px;
+}
+
+/* 検索で見つからなかったとき */
 .empty {
   background: var(--surface);
   border: 1px dashed var(--border);
@@ -631,11 +1374,138 @@ main.container {
   color: var(--text-muted);
 }
 
-/* ---------- 記事ページ ---------- */
+/* カテゴリの見出し（アイコン・名前・件数） */
+.article-group-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 1.8em 0 0.6em;
+  font-size: 1.05rem;
+}
+
+.article-group-title::before {
+  content: "";
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+}
+
+.group-count {
+  margin-left: 2px;
+  font-size: 0.78rem;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+/* カテゴリごとの「残りN件を表示」 */
+.more-row {
+  margin: 4px 0 8px;
+}
+
+.more-btn {
+  width: 100%;
+  font: inherit;
+  font-size: 0.88rem;
+  padding: 10px 14px;
+  color: var(--link);
+  background: transparent;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.more-btn:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+
+/* ==================== カテゴリのアイコン（見出し・メニュー） ==================== */
+
+/* index.html の見出し h3.article-group-title の data-icon と同じキーで指定する。
+   絵は自作の線画（24×24）。mask で切り抜き、アクセント色で塗る */
+.article-group-title::before,
+.menu-cat-icon {
+  background: var(--accent);
+  -webkit-mask: var(--icon) center / contain no-repeat;
+  mask: var(--icon) center / contain no-repeat;
+}
+
+[data-icon="age"] {
+ /* 年代・人生の節目（階段） */
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 20h5v-5h5v-5h5V5h3'/%3E%3Cpath d='M3 20h18'/%3E%3C/svg%3E");
+}
+
+[data-icon="life"] {
+ /* 暮らし・健康（ハート） */
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z'/%3E%3C/svg%3E");
+}
+
+[data-icon="home"] {
+ /* 住まい・車・買い物（家） */
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 11l9-7 9 7'/%3E%3Cpath d='M5 9.5V20h14V9.5'/%3E%3Cpath d='M10 20v-5.5h4V20'/%3E%3C/svg%3E");
+}
+
+[data-icon="money"] {
+ /* お金・税金（円の硬貨） */
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M8.5 7l3.5 4.5L15.5 7'/%3E%3Cpath d='M12 11.5V17.5'/%3E%3Cpath d='M9 12.5h6'/%3E%3Cpath d='M9 15h6'/%3E%3C/svg%3E");
+}
+
+[data-icon="work"] {
+ /* 仕事・キャリア（かばん） */
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='7' width='18' height='13' rx='2'/%3E%3Cpath d='M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7'/%3E%3Cpath d='M3 13h18'/%3E%3C/svg%3E");
+}
+
+[data-icon="exam"] {
+ /* 資格・語学・学び直し（チェックした用紙） */
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 3h8.5L19 7.5V21H6z'/%3E%3Cpath d='M14 3v5h5'/%3E%3Cpath d='M9 14l2 2 4-4'/%3E%3C/svg%3E");
+}
+
+[data-icon="tools"] {
+ /* パソコン・ネット・AI（ノートパソコン） */
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='5' width='16' height='11' rx='1.5'/%3E%3Cpath d='M2 20h20'/%3E%3C/svg%3E");
+}
+
+[data-icon="outing"] {
+ /* おでかけ・旅行（地図のピン） */
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z'/%3E%3Ccircle cx='12' cy='10' r='2.5'/%3E%3C/svg%3E");
+}
+
+[data-icon="hobby"] {
+ /* 趣味・アウトドア（山と太陽） */
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 20l7-11 4 6 3-4 6 9z'/%3E%3Ccircle cx='17' cy='5.5' r='2'/%3E%3C/svg%3E");
+}
+
+[data-icon="science"] {
+ /* 身近な科学（フラスコ） */
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 3h6'/%3E%3Cpath d='M10 3v6.5L4.6 18.6A1.6 1.6 0 0 0 6 21h12a1.6 1.6 0 0 0 1.4-2.4L14 9.5V3'/%3E%3Cpath d='M7.2 15h9.6'/%3E%3C/svg%3E");
+}
+
+[data-icon="plant"] {
+ /* プラント・工場設備（工場） */
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 21V12l5 3v-3l5 3v-3l4 2.5V4h3v17z'/%3E%3Cpath d='M7 18h2'/%3E%3Cpath d='M12 18h2'/%3E%3C/svg%3E");
+}
+
+[data-icon="series"] {
+ /* シリーズ（ノート） */
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 3h13v18H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z'/%3E%3Cpath d='M8 3v18'/%3E%3Cpath d='M11.5 8h4.5'/%3E%3Cpath d='M11.5 12h4.5'/%3E%3C/svg%3E");
+}
+
+
+/* ==================== 記事: 題名のまわり ==================== */
+
 .breadcrumb {
   font-size: 0.85rem;
   color: var(--text-muted);
   margin-bottom: 8px;
+}
+
+.breadcrumb a {
+  color: var(--text-muted);
+}
+
+.breadcrumb a:hover {
+  color: var(--accent);
 }
 
 .article-meta {
@@ -653,6 +1523,11 @@ main.container {
   margin-top: 0;
 }
 
+/* 調査日からの経過 */
+.ago {
+  color: var(--text-muted);
+}
+
 .tag {
   display: inline-block;
   font-size: 0.75rem;
@@ -663,36 +1538,41 @@ main.container {
   color: var(--accent);
 }
 
-/* 状態ラベル（新制度・改悪・終了） */
-.label {
-  display: inline-block;
-  font-size: 0.72rem;
-  font-weight: 700;
-  line-height: 1.6;
-  padding: 0 6px;
-  border-radius: 4px;
-  vertical-align: 0.15em;
-  white-space: nowrap;
+/* 共有・お気に入り・あとで読む */
+.share-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: -8px 0 20px;
 }
 
-.label-new {
-  background: var(--note-bg);
-  color: var(--link);
+.share-status {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
 }
 
-.label-warn {
-  background: var(--warning-bg);
+/* 「あとで読む」は、保存済みのときはアクセント色 */
+.save-btn[aria-pressed="true"] {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+/* 「お気に入り」は、入れているときはカードの印と同じ山吹色 */
+.fav-btn[aria-pressed="true"] {
   color: var(--warn-text);
+  background: var(--warning-bg);
+  border-color: var(--warning-border);
 }
 
-.label-end {
-  background: var(--table-head);
-  color: var(--text-muted);
-}
-
-.label-legend {
-  font-size: 0.82rem;
-  color: var(--text-muted);
+/* 期限が過ぎた記事の知らせ（assets/article.js が期限の翌日から出す） */
+.ended-note {
+  background: var(--warning-bg);
+  border-left: 3px solid var(--warning-border);
+  border-radius: var(--radius);
+  padding: 10px 16px;
+  margin: 0 0 1.2em;
 }
 
 /* 目次・シリーズナビ */
@@ -725,9 +1605,40 @@ main.container {
   font-weight: 700;
 }
 
-.article-group-title {
-  font-size: 1.05rem;
-  margin: 1.8em 0 0.6em;
+/* すべて開く／閉じる（JS が有効なときだけ表示） */
+.expand-all {
+  font: inherit;
+  font-size: 0.85rem;
+  padding: 6px 14px;
+  margin: 0 0 16px;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+
+/* ==================== 記事: 本文の部品 ==================== */
+
+/* 本文中の出典番号 [1] */
+.ref {
+  font-size: 0.75em;
+  vertical-align: super;
+  line-height: 0;
+  text-decoration: none;
+  margin-left: 1px;
+}
+
+/* 強調（数字など）は黄色マーカー。文字色は本文のまま */
+article strong {
+  background: linear-gradient(transparent 58%, var(--marker) 58%);
+  padding: 0 1px;
+}
+
+/* 中国語の発音記号（ピンイン）。日本語のフォントでは ǎ・ǐ などの幅が広がるので、欧文のフォントで出す */
+.pinyin {
+  font-family: "Helvetica Neue", Arial, Roboto, "Liberation Sans", sans-serif;
 }
 
 /* 要点まとめ */
@@ -775,7 +1686,18 @@ article .summary strong {
   color: var(--warn-text);
 }
 
-/* 指示文の箱のコピーボタン（assets/site.js が付ける。JS が動かないときは出ない） */
+.note > :last-child,
+.warning > :last-child,
+.summary > :last-child {
+  margin-bottom: 0;
+}
+
+.box-title {
+  font-weight: 700;
+  margin: 0 0 0.3em;
+}
+
+/* 指示文の箱のコピーボタン（assets/article.js が付ける。JS が動かないときは出ない） */
 .note.has-copy {
   position: relative;
 }
@@ -800,163 +1722,56 @@ article .summary strong {
   cursor: pointer;
 }
 
-.copy-btn:hover {
-  border-color: var(--accent);
-}
-
-.copy-btn:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-@media print {
-  .copy-btn {
-    display: none;
-  }
-}
-
-/* 期限が過ぎた記事の知らせ（記事の冒頭。assets/site.js が期限の翌日から出す） */
-.ended-note {
-  background: var(--warning-bg);
-  border-left: 3px solid var(--warning-border);
-  border-radius: var(--radius);
-  padding: 10px 16px;
-  margin: 0 0 1.2em;
-}
-
-.ended-note[hidden] {
-  display: none;
-}
-
-.note > :last-child,
-.warning > :last-child,
-.summary > :last-child {
-  margin-bottom: 0;
-}
-
-.box-title {
+/* 状態ラベル（新制度・改悪・終了） */
+.label {
+  display: inline-block;
+  font-size: 0.72rem;
   font-weight: 700;
-  margin: 0 0 0.3em;
-}
-
-/* 表（スマホでは横スクロール） */
-.table-wrap {
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-  margin: 0 0 1.2em;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-}
-
-table {
-  border-collapse: collapse;
-  width: 100%;
-  font-size: 0.92rem;
-  background: var(--surface);
-}
-
-th,
-td {
-  padding: 8px 12px;
-  border-bottom: 1px solid var(--border);
-  text-align: left;
-  vertical-align: top;
-  overflow-wrap: normal;
-}
-
-thead th {
-  background: var(--table-head);
-  white-space: nowrap;
-}
-
-/* 行見出しが1文字ずつ折り返されないよう、4文字ぶんの幅を確保する */
-tbody th[scope="row"] {
-  min-width: calc(4.5em + 24px); /* 左右の余白 12px×2 を含む */
-}
-
-/* スマホ幅では表の余白を詰めて、横にはみ出さないようにする */
-@media (max-width: 480px) {
-  th,
-  td {
-    padding: 8px;
-  }
-
-  tbody th[scope="row"] {
-    min-width: calc(4.5em + 16px);
-  }
-
-  thead th {
-    white-space: normal;
-  }
-}
-
-tbody tr:last-child th,
-tbody tr:last-child td {
-  border-bottom: none;
-}
-
-/* 列が多く横に長い表だけ、横スクロールさせる（.table-wrap.is-wide） */
-.table-wrap.is-wide table {
-  min-width: 480px;
-}
-
-caption {
-  caption-side: bottom;
-  text-align: left;
-  font-size: 0.8rem;
-  color: var(--text-muted);
-  padding: 6px 12px;
-}
-
-/* 本文中の出典番号 [1] */
-.ref {
-  font-size: 0.75em;
-  vertical-align: super;
-  line-height: 0;
-  text-decoration: none;
-  margin-left: 1px;
-}
-
-/* ---------- 読みやすさ用の部品 ---------- */
-
-/* 強調（数字など）は黄色マーカー。文字色は本文のまま */
-article strong {
-  background: linear-gradient(transparent 58%, var(--marker) 58%);
-  padding: 0 1px;
-}
-
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-}
-
-/* すべて開く／閉じる（JS が有効なときだけ表示） */
-.expand-all {
-  font: inherit;
-  font-size: 0.85rem;
-  padding: 6px 14px;
-  margin: 0 0 16px;
-  color: var(--text);
-  background: var(--surface);
-  border: 1px solid var(--border);
+  line-height: 1.6;
+  padding: 0 6px;
   border-radius: 4px;
-  cursor: pointer;
+  vertical-align: 0.15em;
+  white-space: nowrap;
 }
 
-.expand-all:hover {
-  border-color: var(--accent);
+.label-new {
+  background: var(--note-bg);
+  color: var(--link);
 }
 
-.expand-all:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+.label-warn {
+  background: var(--warning-bg);
+  color: var(--warn-text);
 }
 
-/* 項目カード（白いカード。文字の後ろを白くして読みやすくする。2026年12月、オーナーの希望で戻した） */
+.label-end {
+  background: var(--table-head);
+  color: var(--text-muted);
+}
+
+.label-legend {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+/* 広告枠（導入時に使う。高さを先に確保して、表示後のずれを防ぐ） */
+.ad-slot {
+  min-height: 100px;
+  margin: 24px 0;
+  text-align: center;
+}
+
+.ad-slot-label {
+  display: block;
+  margin: 0 0 4px;
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+
+
+/* ==================== 記事: 項目カード ==================== */
+
+/* 文字の後ろを白くして読みやすくする（2026年12月、オーナーの希望） */
 .item-card {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -1065,6 +1880,29 @@ article strong {
   font-weight: 700;
 }
 
+/* 折りたたみの見出しの先頭の「▸」（開くと下向きに回る） */
+.item-more > summary,
+.sources-box > summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+.item-more > summary::-webkit-details-marker,
+.sources-box > summary::-webkit-details-marker {
+  display: none;
+}
+
+.item-more > summary::before,
+.sources-box > summary::before {
+  content: "▸";
+  transition: transform 0.15s;
+}
+
+.item-more[open] > summary::before,
+.sources-box[open] > summary::before {
+  transform: rotate(90deg);
+}
+
 /* くわしく（折りたたみ） */
 .item-more {
   margin-top: 8px;
@@ -1077,27 +1915,6 @@ article strong {
   padding: 2px 0;
   font-size: 0.88rem;
   color: var(--link);
-  cursor: pointer;
-  list-style: none;
-}
-
-.item-more > summary::-webkit-details-marker {
-  display: none;
-}
-
-.item-more > summary::before {
-  content: "▸";
-  transition: transform 0.15s;
-}
-
-.item-more[open] > summary::before {
-  transform: rotate(90deg);
-}
-
-.item-more > summary:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-  border-radius: 2px;
 }
 
 .item-more > ul {
@@ -1111,11 +1928,107 @@ article strong {
   margin-top: 0.35em;
 }
 
-/* 写真（.photo）と画面の画像（.screenshot）。下には短い説明だけを書き、
-   作者・出典・ライセンスは記事末尾の「写真・画像の出典」（details#photo-credits）にまとめる */
+
+/* ==================== 記事: 表 ==================== */
+
+/* スマホでは横にスクロールする */
+.table-wrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin: 0 0 1.2em;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.92rem;
+  background: var(--surface);
+}
+
+th,
+td {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: normal;
+}
+
+thead th {
+  background: var(--table-head);
+  white-space: nowrap;
+}
+
+/* 行見出しが1文字ずつ折り返されないよう、4文字ぶんの幅を確保する */
+tbody th[scope="row"] {
+  min-width: calc(4.5em + 24px); /* 左右の余白 12px×2 を含む */
+}
+
+tbody tr:last-child th,
+tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* スマホ幅では表の余白を詰めて、横にはみ出さないようにする */
+@media (max-width: 480px) {
+  th,
+  td {
+    padding: 8px;
+  }
+
+  tbody th[scope="row"] {
+    min-width: calc(4.5em + 16px);
+  }
+
+  thead th {
+    white-space: normal;
+  }
+}
+
+/* 改行しない行見出しは、幅を確保しなくてよい */
+tbody th.nowrap {
+  min-width: 0;
+}
+
+/* 列が多く横に長い表だけ、横スクロールさせる（.table-wrap.is-wide） */
+.table-wrap.is-wide table {
+  min-width: 480px;
+}
+
+caption {
+  caption-side: bottom;
+  text-align: left;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  padding: 6px 12px;
+}
+
+/* はみ出しているときの案内（assets/article.js が付ける） */
+.table-hint {
+  margin: 0 0 4px;
+  font-size: 0.78rem;
+  text-align: right;
+  color: var(--text-muted);
+}
+
+
+/* ==================== 記事: 写真と図 ==================== */
+
+/* 写真（.photo）と模式図（.diagram）。下には短い説明だけを書き、
+   写真の作者・出典・ライセンスは記事末尾の「写真・画像の出典」（details#photo-credits）にまとめる */
 .photo,
-.screenshot {
+.diagram {
   margin: 12px 0 0;
+}
+
+.photo figcaption,
+.diagram figcaption {
+  margin-top: 6px;
+  font-size: 0.82rem;
+  line-height: 1.6;
+  color: var(--text-muted);
 }
 
 .photo {
@@ -1136,54 +2049,23 @@ article strong {
   transform: translateX(-50%) rotate(-2.5deg);
 }
 
-.photo img,
-.screenshot img {
-  display: block;
-  border-radius: 2px;
-}
-
-.photo img {
-  box-shadow: 0 1px 3px rgba(60, 45, 20, 0.18);
-}
-
-.screenshot img {
-  border: 1px solid var(--border);
-  border-radius: 6px;
-}
-
 /* 縦長の写真が画面を占めすぎないよう、高さに上限を付けて中央に置く */
 .photo img {
+  display: block;
   width: auto;
   max-height: 26rem;
   margin-inline: auto;
+  border-radius: 2px;
+  box-shadow: 0 1px 3px rgba(60, 45, 20, 0.18);
 }
 
-.photo figcaption,
-.screenshot figcaption {
-  margin-top: 6px;
-  font-size: 0.82rem;
-  line-height: 1.6;
-  color: var(--text-muted);
-}
-
-/* 模式図（.diagram）: 筆者が描いたインラインSVG。色は CSS 変数で指定し、ライト／ダークの両方で読める */
-.diagram {
-  margin: 12px 0 0;
-}
-
+/* 模式図は自分で描いたインラインSVG。色は CSS 変数で指定し、ライト／ダークの両方で読める */
 .diagram svg {
   display: block;
   width: 100%;
   max-width: 560px;
   height: auto;
   margin-inline: auto;
-}
-
-.diagram figcaption {
-  margin-top: 6px;
-  font-size: 0.82rem;
-  line-height: 1.6;
-  color: var(--text-muted);
 }
 
 /* 写真・図・グラフのすぐ下に本文や表が続くとき、くっつかないように間をあける */
@@ -1193,15 +2075,13 @@ article strong {
   margin-bottom: 18px;
 }
 
-/* 中国語の発音記号（ピンイン）。日本語のフォントでは ǎ・ǐ などの幅が広がるので、欧文のフォントで出す */
-.pinyin {
-  font-family: "Helvetica Neue", Arial, Roboto, "Liberation Sans", sans-serif;
-}
-
 /* 記事の冒頭（要点まとめの下）に置く写真は、少し間をあける */
 .summary + .photo {
   margin: 16px 0 20px;
 }
+
+
+/* ==================== 記事: グラフ ==================== */
 
 /* 横棒グラフ（1系列。注目する棒だけアクセント色、他は控えめな灰色。値は文字で表示） */
 .bar-chart {
@@ -1300,6 +2180,45 @@ article strong {
   margin-top: 10px;
 }
 
+/* 合格ラインなどのゲージ（0〜満点の帯に、基準点以上の範囲を表示） */
+.gauge-row {
+  display: grid;
+  grid-template-columns: minmax(6.5em, 34%) 1fr auto;
+  gap: 8px;
+  align-items: center;
+  font-size: 0.85rem;
+}
+
+.gauge-row + .gauge-row {
+  margin-top: 10px;
+}
+
+.gauge-track {
+  position: relative;
+  height: 14px;
+  background: var(--table-head);
+  border-radius: 4px;
+}
+
+.gauge-zone {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  background: var(--accent-soft);
+  border-left: 2px solid var(--accent);
+  border-radius: 0 4px 4px 0;
+}
+
+.gauge-text {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+
+/* ==================== 記事: 一覧・手順・書類の図 ==================== */
+
 /* 縦並びのサービス一覧（スマホで表が窮屈になる場合の代わり） */
 .service-list {
   list-style: none;
@@ -1327,6 +2246,66 @@ article strong {
   margin: 2px 0 0;
   font-size: 0.88rem;
   color: var(--text-muted);
+}
+
+/* タイムライン（学習プランなど） */
+.timeline {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0 0;
+}
+
+.timeline > li {
+  position: relative;
+  padding: 0 0 14px 28px;
+  margin: 0;
+}
+
+.timeline > li::before {
+  content: "";
+  position: absolute;
+  left: 7px;
+  top: 0.6em;
+  bottom: -0.6em;
+  width: 2px;
+  background: var(--border);
+}
+
+.timeline > li:last-child::before {
+  display: none;
+}
+
+.timeline > li::after {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 0.35em;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 2px solid var(--accent);
+  box-sizing: border-box;
+}
+
+.timeline-day {
+  display: inline-block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.timeline-title {
+  margin: 0;
+  font-weight: 700;
+  line-height: 1.6;
+}
+
+.timeline-note {
+  margin: 2px 0 0;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  line-height: 1.6;
 }
 
 /* 書類の簡略図（源泉徴収票など）。番号付きの欄を格子で並べる */
@@ -1410,101 +2389,8 @@ article strong {
   color: var(--text-muted);
 }
 
-/* 合格ラインなどのゲージ（0〜満点の帯に、基準点以上の範囲を表示） */
-.gauge-row {
-  display: grid;
-  grid-template-columns: minmax(6.5em, 34%) 1fr auto;
-  gap: 8px;
-  align-items: center;
-  font-size: 0.85rem;
-}
 
-.gauge-row + .gauge-row {
-  margin-top: 10px;
-}
-
-.gauge-track {
-  position: relative;
-  height: 14px;
-  background: var(--table-head);
-  border-radius: 4px;
-}
-
-.gauge-zone {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  right: 0;
-  background: var(--accent-soft);
-  border-left: 2px solid var(--accent);
-  border-radius: 0 4px 4px 0;
-}
-
-.gauge-text {
-  font-size: 0.8rem;
-  color: var(--text-muted);
-  white-space: nowrap;
-}
-
-/* タイムライン（学習プランなど） */
-.timeline {
-  list-style: none;
-  padding: 0;
-  margin: 12px 0 0;
-}
-
-.timeline > li {
-  position: relative;
-  padding: 0 0 14px 28px;
-  margin: 0;
-}
-
-.timeline > li::before {
-  content: "";
-  position: absolute;
-  left: 7px;
-  top: 0.6em;
-  bottom: -0.6em;
-  width: 2px;
-  background: var(--border);
-}
-
-.timeline > li:last-child::before {
-  display: none;
-}
-
-.timeline > li::after {
-  content: "";
-  position: absolute;
-  left: 2px;
-  top: 0.35em;
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: var(--surface);
-  border: 2px solid var(--accent);
-  box-sizing: border-box;
-}
-
-.timeline-day {
-  display: inline-block;
-  font-size: 0.78rem;
-  font-weight: 700;
-  color: var(--accent);
-}
-
-.timeline-title {
-  margin: 0;
-  font-weight: 700;
-  line-height: 1.6;
-}
-
-.timeline-note {
-  margin: 2px 0 0;
-  font-size: 0.88rem;
-  color: var(--text-muted);
-  line-height: 1.6;
-}
+/* ==================== 記事: 出典・免責・関連する記事 ==================== */
 
 /* 出典の吹き出し（assets/article.js が表示） */
 .ref-pop {
@@ -1539,28 +2425,10 @@ article strong {
   gap: 0.4em;
   padding: 0.6em 0;
   font-weight: 700;
-  cursor: pointer;
-  list-style: none;
-}
-
-.sources-box > summary::-webkit-details-marker {
-  display: none;
 }
 
 .sources-box > summary::before {
-  content: "▸";
   color: var(--text-muted);
-  transition: transform 0.15s;
-}
-
-.sources-box[open] > summary::before {
-  transform: rotate(90deg);
-}
-
-.sources-box > summary:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-  border-radius: 2px;
 }
 
 .sources-note {
@@ -1579,17 +2447,9 @@ article strong {
   margin-top: 0.2em;
 }
 
-.sources li {
-  scroll-margin-top: 16px;
-}
-
 .sources li:target {
   background: var(--accent-soft);
   border-radius: 4px;
-}
-
-.source-date {
-  color: var(--text-muted);
 }
 
 /* 免責 */
@@ -1606,108 +2466,29 @@ article strong {
   margin: 0;
 }
 
-/* ---------- 画面幅が広い場合 ---------- */
-@media (min-width: 768px) {
-  h1 {
-    font-size: 1.9rem;
+/* 誤りを知らせるリンク */
+.disclaimer .report-line {
+  margin-top: 0.5em;
+}
+
+/* 関連する記事（スマホでは3件まで） */
+.more-articles {
+  margin-top: 8px;
+}
+
+@media (max-width: 639px) {
+  .more-articles .article-list > li:nth-child(n + 4) {
+    display: none;
   }
-
-  h2 {
-    font-size: 1.4rem;
-  }
-
-  main.container {
-    padding-top: 40px;
-  }
 }
 
-/* ---------- サイトの便利機能（assets/site.js） ---------- */
-
-/* 表示設定 */
-.tools-btn,
-.share-btn {
-  font: inherit;
-  font-size: 0.82rem;
-  padding: 4px 12px;
-  color: var(--text);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  cursor: pointer;
+/* 関連する記事の写真の出典 */
+.more-credits {
+  margin-top: 12px;
 }
 
-.tools-btn:hover,
-.share-btn:hover {
-  border-color: var(--accent);
-}
 
-.tools-btn:focus-visible,
-.share-btn:focus-visible,
-.chip:focus-visible,
-.to-top:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-.tools-panel {
-  position: absolute;
-  top: calc(100% + 6px);
-  right: 16px;
-  z-index: 25;
-  width: min(280px, calc(100vw - 32px));
-  padding: 12px 14px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  box-shadow: var(--pop-shadow);
-}
-
-.tools-group {
-  margin: 0 0 10px;
-  padding: 0;
-  border: none;
-}
-
-.tools-group legend {
-  padding: 0;
-  margin-bottom: 4px;
-  font-size: 0.82rem;
-  font-weight: 700;
-}
-
-.tools-option {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  margin: 0 12px 4px 0;
-  font-size: 0.9rem;
-  cursor: pointer;
-}
-
-.tools-note {
-  margin: 0;
-  font-size: 0.75rem;
-  color: var(--text-muted);
-}
-
-/* 記事ページ: 経過日数・共有 */
-.ago {
-  color: var(--text-muted);
-}
-
-.share-row {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: -8px 0 20px;
-}
-
-.share-status {
-  font-size: 0.8rem;
-  color: var(--text-muted);
-  overflow-wrap: anywhere;
-}
+/* ==================== 記事: 読むための道具（assets/article.js） ==================== */
 
 /* 読み進み具合のバー */
 .read-progress {
@@ -1740,683 +2521,6 @@ article strong {
   border-radius: 50%;
   box-shadow: var(--pop-shadow);
   cursor: pointer;
-}
-
-/* トップページ: 検索・カテゴリ */
-.article-search-box {
-  margin: 0 0 8px;
-}
-
-.search-label {
-  display: block;
-  margin-bottom: 4px;
-  font-size: 0.85rem;
-  font-weight: 700;
-}
-
-.search-input {
-  width: 100%;
-  padding: 10px 12px;
-  font: inherit;
-  color: var(--text);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-}
-
-.search-input:focus {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
-}
-
-.category-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 10px 0 6px;
-}
-
-.chip {
-  font: inherit;
-  font-size: 0.8rem;
-  padding: 4px 12px;
-  color: var(--text);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  cursor: pointer;
-}
-
-.chip[aria-pressed="true"] {
-  color: var(--accent-ink);
-  background: var(--accent);
-  border-color: var(--accent);
-}
-
-.article-count {
-  margin: 0;
-  font-size: 0.8rem;
-  color: var(--text-muted);
-}
-
-/* ---------- 探しやすさ・回遊（assets/site.js） ---------- */
-
-/* キーボード操作向け: 本文へ移動（フォーカスしたときだけ見える） */
-.skip-link {
-  position: absolute;
-  left: 8px;
-  top: -60px;
-  z-index: 40;
-  padding: 8px 14px;
-  font-size: 0.9rem;
-  font-weight: 700;
-  color: var(--accent-ink);
-  background: var(--accent);
-  border-radius: 0 0 8px 8px;
-  text-decoration: none;
-}
-
-.skip-link:visited {
-  color: var(--accent-ink);
-}
-
-.skip-link:focus {
-  top: 0;
-}
-
-main:focus {
-  outline: none;
-}
-
-/* 固定ヘッダーの下に隠れないように、移動先の位置をずらす */
-.article-search-box,
-article h2[id],
-article h3[id],
-.sources-box,
-.sources li {
-  scroll-margin-top: 72px;
-}
-
-/* パンくずのカテゴリ */
-.breadcrumb a {
-  color: var(--text-muted);
-}
-
-.breadcrumb a:hover {
-  color: var(--accent);
-}
-
-/* カテゴリのボタンの件数 */
-.chip-count {
-  margin-left: 6px;
-  font-size: 0.72rem;
-  color: var(--text-muted);
-  font-variant-numeric: tabular-nums;
-}
-
-.chip[aria-pressed="true"] .chip-count {
-  color: inherit;
-  opacity: 0.85;
-}
-
-/* 検索語に当たる記事が0件のカテゴリ（押せるが、薄く見せる） */
-.chip.is-empty:not([aria-pressed="true"]) {
-  opacity: 0.5;
-}
-
-/* メニューを開いている間は、画面の下の案内と「↑」をメニューに重ねない */
-.menu-open .resume-toast,
-.menu-open .to-top {
-  visibility: hidden;
-}
-
-/* カテゴリごとの「残りN件を表示」 */
-.more-row {
-  margin: 4px 0 8px;
-}
-
-.more-btn {
-  width: 100%;
-  font: inherit;
-  font-size: 0.88rem;
-  padding: 10px 14px;
-  color: var(--link);
-  background: transparent;
-  border: 1px dashed var(--border);
-  border-radius: var(--radius);
-  cursor: pointer;
-}
-
-.more-btn:hover {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-}
-
-.more-btn:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-/* ---------- トップ: 記事一覧の見出し（区切り線つき） ---------- */
-/* 「カテゴリ別の記事一覧」の始まり: 区切り線と、記事ページと同じペンの下線つきの見出し */
-.section-head.is-major {
-  margin-top: 36px;
-  padding-top: 28px;
-  border-top: 1px dashed var(--rule);
-  scroll-margin-top: 72px;
-}
-
-.section-head.is-major h2 {
-  position: relative;
-  padding-bottom: 0.2em;
-  border-bottom: 2px solid var(--accent);
-  font-size: 1.35rem;
-}
-
-/* カテゴリの見出し: 件数を添え、カテゴリどうしの間をあける */
-.article-group-title {
-  margin-top: 1.8em;
-}
-
-.group-count {
-  margin-left: 2px;
-  font-size: 0.78rem;
-  font-weight: 400;
-  color: var(--text-muted);
-}
-
-/* ---------- メニュー（assets/site.js） ---------- */
-.site-nav a[aria-current="page"] {
-  color: var(--text);
-  font-weight: 700;
-}
-
-.menu-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 12px;
-}
-
-.menu-btn.is-open {
-  border-color: var(--accent);
-}
-
-/* 三本線（開いているときは ×） */
-.menu-icon {
-  position: relative;
-  width: 16px;
-  height: 12px;
-  flex-shrink: 0;
-}
-
-.menu-icon span {
-  position: absolute;
-  left: 0;
-  width: 100%;
-  height: 2px;
-  border-radius: 1px;
-  background: currentColor;
-  transition: transform 0.15s, opacity 0.15s;
-}
-
-.menu-icon span:nth-child(1) {
-  top: 0;
-}
-
-.menu-icon span:nth-child(2) {
-  top: 5px;
-}
-
-.menu-icon span:nth-child(3) {
-  top: 10px;
-}
-
-/* 記事ページの「目次」ボタン（横の目次が出る広い画面では出さない） */
-.toc-btn {
-  padding: 6px 12px;
-}
-
-@media (min-width: 1280px) {
-  .toc-btn {
-    display: none;
-  }
-}
-
-/* スマホの記事ページでは「記事一覧」の代わりに「目次」を出す（一覧へはサイト名とメニューから戻れる） */
-@media (max-width: 479px) {
-  .site-nav.has-toc-btn .nav-link {
-    display: none;
-  }
-}
-
-/* 文字を大きめにしたスマホでは、ヘッダーのボタンの余白を詰めて、横にはみ出さないようにする */
-@media (max-width: 399px) {
-  :root[data-font="large"] .site-nav {
-    gap: 6px;
-  }
-
-  :root[data-font="large"] .site-header .tools-btn {
-    padding-inline: 8px;
-  }
-
-  :root[data-font="large"] .site-title {
-    font-size: 1rem;
-  }
-}
-
-.menu-btn.is-open .menu-icon span:nth-child(1) {
-  transform: translateY(5px) rotate(45deg);
-}
-
-.menu-btn.is-open .menu-icon span:nth-child(2) {
-  opacity: 0;
-}
-
-.menu-btn.is-open .menu-icon span:nth-child(3) {
-  transform: translateY(-5px) rotate(-45deg);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .menu-icon span {
-    transition: none;
-  }
-}
-
-/* ラベル「メニュー」と「閉じる」を同じ場所に重ね、見せるほうだけを切り替える。
-   幅は長いほうで決まるので、開閉してもボタンの大きさが変わらず、隣のリンクが動かない */
-.menu-btn-label {
-  display: inline-grid;
-}
-
-.menu-btn-text {
-  grid-area: 1 / 1;
-  text-align: center;
-}
-
-.menu-btn .is-opened,
-.menu-btn.is-open .is-closed {
-  visibility: hidden;
-}
-
-.menu-btn.is-open .is-opened {
-  visibility: visible;
-}
-
-@media (max-width: 359px) {
-  .menu-btn-label {
-    display: none;
-  }
-}
-
-.menu-panel {
-  right: 12px;
-  width: min(340px, calc(100vw - 24px));
-  max-height: calc(100vh - 76px);
-  max-height: calc(100dvh - 76px);
-  padding: 6px 16px 14px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-
-.menu-panel:focus {
-  outline: none;
-}
-
-.menu-scrim {
-  position: fixed;
-  inset: 0;
-  z-index: 14;
-  background: rgba(0, 0, 0, 0.28);
-}
-
-.menu-section + .menu-section {
-  margin-top: 12px;
-  padding-top: 4px;
-  border-top: 1px solid var(--border);
-}
-
-.menu-title {
-  margin: 10px 0 6px;
-  padding: 0;
-  border: none;
-  font-size: 0.8rem;
-  font-weight: 700;
-  color: var(--text-muted);
-}
-
-.menu-title::before {
-  display: none;
-}
-
-.menu-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.menu-list li + li {
-  margin-top: 0;
-}
-
-.menu-list a {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 8px 10px;
-  margin: 0 -10px;
-  border-radius: 8px;
-  font-size: 0.92rem;
-  line-height: 1.5;
-  color: var(--text);
-  text-decoration: none;
-}
-
-.menu-list a:visited {
-  color: var(--text);
-}
-
-.menu-list a:hover {
-  background: var(--accent-soft);
-  color: var(--accent);
-}
-
-/* カテゴリは2列に並べて、メニューが長くなりすぎないようにする */
-.menu-cats {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: 24px;
-}
-
-.menu-cats a {
-  font-size: 0.86rem;
-  padding: 7px 10px;
-}
-
-.menu-search {
-  margin: 0 0 4px;
-}
-
-.menu-search .search-input {
-  padding: 8px 10px;
-}
-
-.menu-panel .tools-group:last-of-type {
-  margin-bottom: 6px;
-}
-
-/* 記事の最後: 同じカテゴリの記事（スマホでは3件まで） */
-.more-articles {
-  margin-top: 8px;
-}
-
-@media (max-width: 639px) {
-  .more-articles .article-list > li:nth-child(n + 4) {
-    display: none;
-  }
-}
-
-.section-head .more-link {
-  font-size: 0.85rem;
-  white-space: nowrap;
-}
-
-/* 404 ページの検索欄 */
-.search-form {
-  display: flex;
-  gap: 8px;
-  margin: 12px 0 20px;
-}
-
-.search-form .search-input {
-  flex: 1;
-  min-width: 0;
-}
-
-.search-form button {
-  flex-shrink: 0;
-  font: inherit;
-  font-size: 0.9rem;
-  padding: 0 16px;
-  color: var(--accent-ink);
-  background: var(--accent);
-  border: 1px solid var(--accent);
-  border-radius: 10px;
-  cursor: pointer;
-}
-
-.search-form button:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-/* ---------- カテゴリのアイコン（見出し・メニュー・写真のない記事のサムネイル） ----------
-   index.html の見出し h3.article-group-title の data-icon と同じキーで指定する。
-   絵は自作の線画（24×24）。mask で切り抜き、文字色やアクセント色で塗る */
-[data-icon="age"] { /* 年代・人生の節目（階段） */
-  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 20h5v-5h5v-5h5V5h3'/%3E%3Cpath d='M3 20h18'/%3E%3C/svg%3E");
-}
-
-[data-icon="life"] { /* 暮らし・健康（ハート） */
-  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z'/%3E%3C/svg%3E");
-}
-
-[data-icon="home"] { /* 住まい・車・買い物（家） */
-  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 11l9-7 9 7'/%3E%3Cpath d='M5 9.5V20h14V9.5'/%3E%3Cpath d='M10 20v-5.5h4V20'/%3E%3C/svg%3E");
-}
-
-[data-icon="money"] { /* お金・税金（円の硬貨） */
-  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M8.5 7l3.5 4.5L15.5 7'/%3E%3Cpath d='M12 11.5V17.5'/%3E%3Cpath d='M9 12.5h6'/%3E%3Cpath d='M9 15h6'/%3E%3C/svg%3E");
-}
-
-[data-icon="work"] { /* 仕事・キャリア（かばん） */
-  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='7' width='18' height='13' rx='2'/%3E%3Cpath d='M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7'/%3E%3Cpath d='M3 13h18'/%3E%3C/svg%3E");
-}
-
-[data-icon="exam"] { /* 資格・語学・学び直し（チェックした用紙） */
-  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 3h8.5L19 7.5V21H6z'/%3E%3Cpath d='M14 3v5h5'/%3E%3Cpath d='M9 14l2 2 4-4'/%3E%3C/svg%3E");
-}
-
-[data-icon="tools"] { /* パソコン・ネット・AI（ノートパソコン） */
-  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='5' width='16' height='11' rx='1.5'/%3E%3Cpath d='M2 20h20'/%3E%3C/svg%3E");
-}
-
-[data-icon="outing"] { /* おでかけ・旅行（地図のピン） */
-  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z'/%3E%3Ccircle cx='12' cy='10' r='2.5'/%3E%3C/svg%3E");
-}
-
-[data-icon="hobby"] { /* 趣味・アウトドア（山と太陽） */
-  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 20l7-11 4 6 3-4 6 9z'/%3E%3Ccircle cx='17' cy='5.5' r='2'/%3E%3C/svg%3E");
-}
-
-[data-icon="science"] { /* 身近な科学（フラスコ） */
-  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 3h6'/%3E%3Cpath d='M10 3v6.5L4.6 18.6A1.6 1.6 0 0 0 6 21h12a1.6 1.6 0 0 0 1.4-2.4L14 9.5V3'/%3E%3Cpath d='M7.2 15h9.6'/%3E%3C/svg%3E");
-}
-
-[data-icon="plant"] { /* プラント・工場設備（工場） */
-  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 21V12l5 3v-3l5 3v-3l4 2.5V4h3v17z'/%3E%3Cpath d='M7 18h2'/%3E%3Cpath d='M12 18h2'/%3E%3C/svg%3E");
-}
-
-[data-icon="series"] { /* シリーズ（ノート） */
-  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 3h13v18H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z'/%3E%3Cpath d='M8 3v18'/%3E%3Cpath d='M11.5 8h4.5'/%3E%3Cpath d='M11.5 12h4.5'/%3E%3C/svg%3E");
-}
-
-/* マスクでアイコンを描く共通の指定（色は background で決める） */
-.article-group-title[data-icon]::before,
-.menu-cat-icon,
-.article-card-thumb.is-icon::after {
-  content: "";
-  background: currentColor;
-  -webkit-mask: var(--icon) center / contain no-repeat;
-  mask: var(--icon) center / contain no-repeat;
-}
-
-/* カテゴリの見出し: 丸い点の代わりにアイコン */
-.article-group-title[data-icon]::before {
-  width: 22px;
-  height: 22px;
-  border-radius: 0;
-  background: var(--accent);
-}
-
-/* 写真のない記事のサムネイル: 淡い地にカテゴリのアイコン */
-.article-card-thumb.is-icon {
-  display: grid;
-  place-items: center;
-  color: var(--accent);
-}
-
-.article-card-thumb.is-icon::after {
-  width: 40%;
-  aspect-ratio: 1;
-  opacity: 0.85;
-}
-
-/* メニューのカテゴリ: アイコン・名前・件数 */
-.menu-cats a {
-  justify-content: flex-start;
-}
-
-.menu-cat-icon {
-  width: 16px;
-  height: 16px;
-  flex-shrink: 0;
-  color: var(--accent);
-}
-
-.menu-cats .chip-count {
-  margin-left: auto;
-}
-
-/* 記事ページの「同じカテゴリの記事」の下に添える写真の出典 */
-.more-credits {
-  margin-top: 12px;
-}
-
-/* ---------- 探しやすさの追加: 記事の中まで探す検索・並び順・おまかせ・横の目次（assets/site.js） ---------- */
-
-/* 検索欄の下: 左に件数、右に「おまかせで1本読む」 */
-.search-foot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px 12px;
-}
-
-.random-btn,
-.view-btn {
-  font: inherit;
-  font-size: 0.8rem;
-  padding: 4px 12px;
-  color: var(--text);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  cursor: pointer;
-}
-
-.random-btn {
-  color: var(--link);
-}
-
-.random-btn:hover,
-.view-btn:hover {
-  border-color: var(--accent);
-}
-
-.random-btn:focus-visible,
-.view-btn:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-/* メニューの中では、検索欄の下に置く */
-.menu-random {
-  margin-top: 10px;
-}
-
-/* 並び順の切り替え（カテゴリ別／新しい順）。カテゴリのボタンと同じ見た目にそろえる */
-.view-switch {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  margin: 0 0 4px;
-}
-
-.view-switch-label {
-  margin-right: 4px;
-  font-size: 0.8rem;
-  color: var(--text-muted);
-}
-
-.view-btn[aria-pressed="true"] {
-  color: var(--accent-ink);
-  background: var(--accent);
-  border-color: var(--accent);
-}
-
-/* 新しい順・古い順の一覧（カテゴリの見出しがないので、少し間をあけて始める） */
-.flat-list {
-  margin-top: 14px;
-}
-
-/* カードに添えるカテゴリ名（調査日の行の右端）。カテゴリの見出しがない並びだけで見せる */
-.card-cat {
-  display: none;
-}
-
-.flat-list .card-cat,
-.more-articles .card-cat {
-  display: inline-block;
-  float: right;
-  margin-left: 8px;
-  padding: 0 8px;
-  font-size: 0.72rem;
-  line-height: 1.6;
-  border-radius: 4px;
-  background: var(--accent-soft);
-  color: var(--accent);
-}
-
-/* 検索に一致した章へのリンク（カードのすぐ下に、小さく並べる） */
-.article-list > li.has-hits {
-  display: flex;
-  flex-direction: column;
-}
-
-.article-list > li.has-hits > .article-card {
-  flex: 1 1 auto;
-  height: auto;
-}
-
-.card-hits {
-  margin: 6px 4px 4px;
-  font-size: 0.8rem;
-  line-height: 1.7;
-}
-
-.card-hits-label {
-  margin-right: 8px;
-  color: var(--text-muted);
-}
-
-.card-hits a {
-  margin-right: 12px;
-  overflow-wrap: anywhere;
-}
-
-/* 記事の最後の「関連する記事」: 見出しとカテゴリへのリンクが長いときは折り返す */
-.more-articles .section-head {
-  flex-wrap: wrap;
-}
-
-/* メニューの目次: いま読んでいる章 */
-.menu-toc a.is-current {
-  font-weight: 700;
-  color: var(--accent);
 }
 
 /* 横の目次（広い画面だけ。本文の右の余白に固定し、本文の目次が画面の外に出たら現れる） */
@@ -2492,215 +2596,7 @@ article h3[id],
   }
 }
 
-/* ---------- この端末の記録と、読むための道具（assets/site.js） ---------- */
-
-/* カードの印（終了・新着・保存済み・お気に入り・読みかけ・読了）。調査日の行の右端に並べる */
-.article-card-date {
-  display: flow-root;
-}
-
-.card-flag {
-  float: right;
-  margin-left: 6px;
-  padding: 0 8px;
-  font-size: 0.72rem;
-  line-height: 1.6;
-  color: var(--text-muted);
-  background: var(--surface);
-  border-radius: 4px;
-  box-shadow: inset 0 0 0 1px var(--border);
-}
-
-.card-flag.is-saved {
-  color: var(--accent);
-  box-shadow: inset 0 0 0 1px var(--accent);
-}
-
-.card-flag.is-new {
-  color: var(--accent-ink);
-  background: var(--accent);
-  box-shadow: none;
-}
-
-/* お気に入りは、保存済み（アクセント色）と見分けられるように山吹色にする */
-.card-flag.is-fav {
-  color: var(--warn-text);
-  background: var(--warning-bg);
-  box-shadow: inset 0 0 0 1px var(--warning-border);
-}
-
-/* 期限（セール・催しの期間）が過ぎた記事 */
-.card-flag.is-ended {
-  color: var(--surface);
-  background: var(--text-muted);
-  box-shadow: none;
-}
-
-/* 検索欄の下の行: 左に件数と「前回から N件追加」、右にボタン */
-.search-foot-main {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 2px 10px;
-}
-
-.search-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.saved-btn[aria-pressed="true"] {
-  color: var(--accent-ink);
-  background: var(--accent);
-  border-color: var(--accent);
-}
-
-.saved-btn[aria-pressed="true"] .chip-count {
-  color: inherit;
-  opacity: 0.85;
-}
-
-.new-note {
-  font: inherit;
-  font-size: 0.8rem;
-  padding: 0;
-  color: var(--link);
-  background: none;
-  border: none;
-  text-decoration: underline;
-  cursor: pointer;
-}
-
-.new-note:focus-visible,
-.heading-link:focus-visible,
-.resume-close:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-/* 読みかけの記事への近道（検索欄の下に1行） */
-.resume-line {
-  margin: 10px 0 0;
-  font-size: 0.86rem;
-  line-height: 1.7;
-}
-
-.resume-line .card-flag {
-  float: none;
-  display: inline-block;
-  margin: 0 8px 0 0;
-}
-
-.resume-note {
-  color: var(--text-muted);
-  white-space: nowrap;
-}
-
-/* メニュー: お気に入り・保存した記事へのリンク（「おまかせ」の下に1行）と、記録を消すボタン */
-.menu-lists {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 18px;
-  margin: 10px 0 0;
-}
-
-.menu-saved {
-  font-size: 0.88rem;
-}
-
-.clear-btn {
-  margin: 0 0 8px;
-}
-
-/* メニュー: ほかの端末と揃える（GitHub。設定した端末と「#sync-setup」で開いたときだけ出る） */
-.sync-box {
-  margin: 12px 0 4px;
-  padding: 10px 12px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-}
-
-.sync-box[hidden] {
-  display: none;
-}
-
-.sync-title {
-  margin: 0 0 4px;
-  font-size: 0.82rem;
-  font-weight: 700;
-}
-
-.sync-status {
-  margin: 0 0 8px;
-  font-size: 0.82rem;
-  line-height: 1.6;
-}
-
-.sync-status:empty {
-  display: none;
-}
-
-.sync-status.is-error {
-  color: var(--warn-text);
-}
-
-.sync-form {
-  display: grid;
-  gap: 4px;
-  margin: 8px 0;
-}
-
-.sync-label {
-  font-size: 0.78rem;
-  font-weight: 700;
-}
-
-.sync-form .search-input {
-  padding: 8px 10px;
-  margin-bottom: 4px;
-}
-
-.sync-form button {
-  justify-self: start;
-}
-
-.sync-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 0 0 8px;
-}
-
-.sync-box .tools-note a {
-  margin-left: 4px;
-}
-
-/* トップ: GitHub と揃えられていないときの案内（検索欄の下に1行） */
-.sync-alert {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 10px;
-  margin: 10px 0 0;
-  font-size: 0.86rem;
-  color: var(--warn-text);
-}
-
-/* 記事: 「あとで読む」（保存済みのときはアクセント色） */
-.save-btn[aria-pressed="true"] {
-  color: var(--accent);
-  border-color: var(--accent);
-}
-
-/* 記事: 「お気に入り」（入れているときは、カードの印と同じ山吹色） */
-.fav-btn[aria-pressed="true"] {
-  color: var(--warn-text);
-  background: var(--warning-bg);
-  border-color: var(--warning-border);
-}
-
-/* 記事: 見出しの「#」（その見出しへのリンクをコピー）。マウスでは見出しに乗せたときに濃くする */
+/* 見出しの「#」（その見出しへのリンクをコピー）。マウスでは見出しに乗せたときに濃くする */
 .heading-link {
   position: relative;
   margin-left: 6px;
@@ -2740,20 +2636,7 @@ h2:hover .heading-link,
   box-shadow: var(--pop-shadow);
 }
 
-/* 記事: 横に長い表の案内 */
-.table-hint {
-  margin: 0 0 4px;
-  font-size: 0.78rem;
-  text-align: right;
-  color: var(--text-muted);
-}
-
-/* 記事: 誤りを知らせるリンク（免責の枠の中） */
-.disclaimer .report-line {
-  margin-top: 0.5em;
-}
-
-/* 記事: 「続きから読む」（画面の下に出す。右下の「↑」ボタンに重ならない幅にする） */
+/* 「続きから読む」（画面の下に出す。右下の「↑」ボタンに重ならない幅にする） */
 .resume-toast {
   position: fixed;
   left: 16px;
@@ -2804,10 +2687,12 @@ h2:hover .heading-link,
   cursor: pointer;
 }
 
-/* ---------- 印刷 ---------- */
-@media print {
-  /* ダーク表示のまま印刷すると紙で読めないので、印刷は常にライト配色にする
+
+/* ==================== 印刷 ==================== */
+
+/* ダーク表示のまま印刷すると紙で読めないので、印刷は常にライト配色にする
      （ダーク側の指定と同じ詳細度のセレクタを、後に書いて上書きする） */
+@media print {
   :root,
   :root:not([data-theme="light"]),
   :root[data-theme="dark"] {
@@ -2846,7 +2731,8 @@ h2:hover .heading-link,
   .to-top,
   .share-row,
   .expand-all,
-  .tools-panel,
+  .copy-btn,
+  .menu-panel,
   .menu-scrim,
   .ref-pop,
   .skip-link,

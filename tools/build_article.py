@@ -20,7 +20,6 @@ import re
 import sys
 from pathlib import Path
 
-# -I（隔離モード）ではこのフォルダが検索先に入らないので、自分で足してから読み込む
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import update_pages  # noqa: E402
 

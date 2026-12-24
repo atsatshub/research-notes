@@ -18,12 +18,13 @@ import os
 import re
 import sys
 
-# -I（隔離モード）ではこのフォルダが検索先に入らないので、自分で足してから読み込む
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import common  # noqa: E402
 import make_data  # noqa: E402
 import update_pages  # noqa: E402
 
 PLAN_PATH = "tools/review_plan.md"
+MONTH_RE = re.compile(r"20\d\d-(0[1-9]|1[0-2])")
 ROW_RE = re.compile(r"^\|\s*([a-z0-9][a-z0-9-]*)\s*\|\s*([^|]*?)\s*\|\s*([^|]*?)\s*\|\s*$")
 
 
@@ -36,7 +37,7 @@ def read_plan():
             if not m:
                 continue
             name, month, what = m.groups()
-            if not re.fullmatch(r"20\d\d-(0[1-9]|1[0-2])", month):
+            if not MONTH_RE.fullmatch(month):
                 errs.append(f"{PLAN_PATH} {n}行目: 月は YYYY-MM で書く（{name}: {month}）")
                 continue
             if not what:
@@ -50,27 +51,21 @@ def read_plan():
 def plan_errors():
     """表の誤りと、表と記事の食い違い（check_site.py も使う）"""
     plan, errs = read_plan()
-    names = [a["name"] for a in make_data.read_index()]
+    names = [card["name"] for card in common.read_index()[1]]
     errs += [f"{PLAN_PATH} にない記事: {n}（1行足す）" for n in names if n not in plan]
     errs += [f"{PLAN_PATH} の {n} に当たる記事が index.html にない" for n in plan if n not in names]
     return errs
 
 
-def short_title(title):
-    """記事の題名の「：」より前（カードで大きく出る部分）"""
-    return title.split("：")[0]
-
-
 def main():
-    if not os.path.exists("CLAUDE.md"):
-        sys.exit("リポジトリのルートで実行してください")
+    common.require_root()
     sys.stdout.reconfigure(errors="backslashreplace")
     args = sys.argv[1:]
-    today = update_pages.today_jst()
+    today = common.today_jst()
     show_all = "--all" in args
-    until = next((a for a in args if re.fullmatch(r"20\d\d-(0[1-9]|1[0-2])", a)), today[:7])
+    until = next((a for a in args if MONTH_RE.fullmatch(a)), today[:7])
     plan, _ = read_plan()
-    titles = {a["name"]: short_title(a["title"]) for a in make_data.read_index()}
+    titles = {a["name"]: common.short_title(a["title"]) for a in make_data.read_articles()}
 
     # 1. 見直しの時期が来た記事
     due = sorted((m, n, w) for n, (m, w) in plan.items() if n in titles and (show_all or m <= until))

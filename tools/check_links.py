@@ -10,19 +10,19 @@
   200 以外が出たら、すぐ「リンク切れ」と決めつけず、ブラウザ相当の取得（Claude の WebFetch など）で
   ページが本当に無いかを確かめる。ブラウザのふりをするヘッダーを付けて回避することはしない。
 """
-import glob
 import html
+import os
 import re
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
 
-files = sys.argv[1:] or sorted(glob.glob("articles/*.html")) + ["index.html", "about.html"]
-urls = set()
-for f in files:
-    s = open(f, encoding="utf-8").read()
-    urls |= {html.unescape(u) for u in re.findall(r'href="(https?://[^"]+)"', s)}
-urls = sorted(u for u in urls if "atsatshub.github.io" not in u)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import common  # noqa: E402
+
+files = sys.argv[1:] or common.paths("articles/*.html") + ["index.html", "about.html"]
+urls = {html.unescape(u) for f in files for u in re.findall(r'href="(https?://[^"]+)"', common.read(f))}
+urls = sorted(u for u in urls if not u.startswith(common.BASE))
 
 
 def status(u):
