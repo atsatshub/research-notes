@@ -20,7 +20,7 @@
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="../assets/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"ローカルLLMノート⑤ モデルの基本と保存：名前の読み方、量子化と品質、ファイルの形式、入手と確認、配布終了に備えるバックアップ、評価の読み方","description":"ローカルLLMのモデルの名前の読み方、量子化の大きさと品質、safetensors・GGUF・pickleの違い、Hugging FaceやOllamaでの入手と照合、配布が終わった実例、何をどう残すかのバックアップ、ライセンス、ベンチマークの読み方を、公式の説明書きと論文で調べた","inLanguage":"ja","datePublished":"2026-12-20","dateModified":"2026-12-20","mainEntityOfPage":"https://atsatshub.github.io/research-notes/articles/local-llm-model-kihon.html","image":["https://atsatshub.github.io/research-notes/assets/ogp.png","https://atsatshub.github.io/research-notes/articles/images/local-llm-model-kihon/hard-disk.jpg"],"author":{"@type":"Organization","name":"雑学アーカイブ","url":"https://atsatshub.github.io/research-notes/about.html"},"publisher":{"@type":"Organization","name":"雑学アーカイブ","url":"https://atsatshub.github.io/research-notes/about.html","logo":{"@type":"ImageObject","url":"https://atsatshub.github.io/research-notes/assets/apple-touch-icon.png"}}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://atsatshub.github.io/research-notes/"},{"@type":"ListItem","position":2,"name":"ローカルLLMノート","item":"https://atsatshub.github.io/research-notes/?cat=%E3%83%AD%E3%83%BC%E3%82%AB%E3%83%ABLLM%E3%83%8E%E3%83%BC%E3%83%88"},{"@type":"ListItem","position":3,"name":"ローカルLLMノート⑤ モデルの基本と保存：名前の読み方、量子化と品質、ファイルの形式、入手と確認、配布終了に備えるバックアップ、評価の読み方"}]}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"ローカルLLMノート⑤ モデルの基本と保存：名前の読み方、量子化と品質、ファイルの形式、入手と確認、配布終了に備えるバックアップ、評価の読み方","description":"ローカルLLMのモデルの名前の読み方、量子化の大きさと品質、safetensors・GGUF・pickleの違い、Hugging FaceやOllamaでの入手と照合、配布が終わった実例、何をどう残すかのバックアップ、ライセンス、ベンチマークの読み方を、公式の説明書きと論文で調べた","inLanguage":"ja","datePublished":"2026-12-20","dateModified":"2026-12-26","mainEntityOfPage":"https://atsatshub.github.io/research-notes/articles/local-llm-model-kihon.html","image":["https://atsatshub.github.io/research-notes/assets/ogp.png","https://atsatshub.github.io/research-notes/articles/images/local-llm-model-kihon/hard-disk.jpg"],"author":{"@type":"Organization","name":"雑学アーカイブ","url":"https://atsatshub.github.io/research-notes/about.html"},"publisher":{"@type":"Organization","name":"雑学アーカイブ","url":"https://atsatshub.github.io/research-notes/about.html","logo":{"@type":"ImageObject","url":"https://atsatshub.github.io/research-notes/assets/apple-touch-icon.png"}}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://atsatshub.github.io/research-notes/"},{"@type":"ListItem","position":2,"name":"ローカルLLMノート","item":"https://atsatshub.github.io/research-notes/?cat=%E3%83%AD%E3%83%BC%E3%82%AB%E3%83%ABLLM%E3%83%8E%E3%83%BC%E3%83%88"},{"@type":"ListItem","position":3,"name":"ローカルLLMノート⑤ モデルの基本と保存：名前の読み方、量子化と品質、ファイルの形式、入手と確認、配布終了に備えるバックアップ、評価の読み方"}]}]}</script>
 </head>
 <body>
   <a class="skip-link" href="#main">本文へ移動</a>
@@ -39,7 +39,8 @@
 
       <ul class="article-meta">
         <li>調査日: <time datetime="2026-12-20">2026年12月20日</time></li>
-        <li><span class="tag">ローカルLLMノート 5/15</span></li>
+        <li>更新日: <time datetime="2026-12-26">2026年12月26日</time></li>
+        <li><span class="tag">ローカルLLMノート 5/16</span></li>
       </ul>
 
       <section class="summary" aria-label="要点まとめ">
@@ -81,7 +82,7 @@
 
       <h2 id="sec-1">モデルの名前の読み方</h2>
 
-      <p>モデルの名前には、作った会社とシリーズ名のあとに、大きさ、調整の種類、配布の形式がつながっています。よく見る部品を並べました。</p>
+      <p>モデルの名前には、作った会社とシリーズ名のあとに、大きさ、調整の種類、配布の形式がつながっています。よく見る部品を並べました。トークンやtemperatureなど、名前のほかの言葉は<a href="local-llm-yougo-2026.html">⑯用語の読み方</a>にあります。</p>
 
       <div class="table-wrap">
         <table>
@@ -146,6 +147,7 @@
             <li>そのほかに約200億の埋め込みなどがあり、Hubの表示は57B<a class="ref" href="#src-1">[1]</a></li>
             <li>Llama 4 Scoutは、使うのが170億で、全体は1,090億<a class="ref" href="#src-15">[15]</a></li>
             <li>gpt-oss-20bは全体210億・使うのは36億。名前の数字とは少し違う<a class="ref" href="#src-19">[19]</a></li>
+            <li>「A」はactive（使う量）の頭文字だと、Gemma 4の説明にある<a class="ref" href="#src-12">[12]</a></li>
             <li>Gemmaの「E」はeffective。E4Bは実効45億、埋め込み込みで80億<a class="ref" href="#src-2">[2]</a><a class="ref" href="#src-12">[12]</a></li>
           </ul>
         </details>
@@ -559,7 +561,7 @@
       <div class="note">
         <p class="box-title">調べきれなかったこと</p>
         <ul>
-          <li>「A3B」のAがactive（使う量）を表す、という決まりを書いた公式の文書は見つかりませんでした。カードの書き方から読み取れるだけです。</li>
+          <li>「A」がactiveの略だという説明は、Gemma 4のカードにはありますが、Qwenの側では見つかりませんでした。</li>
           <li>Q4_K_MのK・S・M・Lや、Unslothの「UD」が何の略かを、1文で定義した公式の文書も見つかりませんでした。</li>
           <li>Ollamaのフォルダの作りは、利用者向けの説明書きではなくソースコードで確かめたもので、新しい版で変わっていないかは確かめていません。</li>
           <li>Stable Diffusion 1.5の元のページがいつ、なぜ消えたのかは、公式の発表が見つかりませんでした。</li>
@@ -672,7 +674,7 @@
       </details>
 
       <nav class="series-nav" aria-label="ローカルLLMノート シリーズ">
-        <p class="series-nav-title">ローカルLLMノート（全15回）</p>
+        <p class="series-nav-title">ローカルLLMノート（全16回）</p>
         <ol>
           <li><a href="local-llm-hajimekata.html">ローカルLLMの始め方（入門）</a></li>
           <li><a href="local-llm-pc.html">パソコンの選び方：メモリ・VRAMの計算</a></li>
@@ -689,6 +691,7 @@
           <li><a href="local-llm-other-2026.html">そのほかの分野：OCR・翻訳・検索・3D</a></li>
           <li><a href="local-llm-sumaho-2026.html">スマホの中だけで動くAI</a></li>
           <li><a href="local-llm-tuning-2026.html">自分の文章で追加学習させる（LoRA）</a></li>
+          <li><a href="local-llm-yougo-2026.html">モデルの用語の読み方（8B・A3Bなど）</a></li>
         </ol>
       </nav>
 
@@ -696,6 +699,7 @@
         <p>
           調査日の時点の情報です。モデルの配布の場所や条件、ツールの使い方は、そのあと変わることがあります。ライセンスの説明は私の読み取りで、法的な判断ではありません。
         </p>
+        <p>2026年12月26日更新: 「A3B」のAの意味を、Gemma 4の説明で確かめて書き直しました。</p>
       </aside>
     </article>
   </main>

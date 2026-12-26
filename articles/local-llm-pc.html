@@ -39,7 +39,7 @@
 
       <ul class="article-meta">
         <li>調査日: <time datetime="2026-12-20">2026年12月20日</time></li>
-        <li><span class="tag">ローカルLLMノート 2/15</span></li>
+        <li><span class="tag">ローカルLLMノート 2/16</span></li>
       </ul>
 
       <section class="summary" aria-label="要点まとめ">
@@ -83,7 +83,7 @@
 
       <h2 id="sec-1">必要なメモリの計算</h2>
 
-      <p>モデルの大きさは、パラメータ（重み）の数で表します。「8B」なら80億個です。1個を何ビットで持つかで、要るメモリが決まります。Hugging Faceの説明では、16ビット（bfloat16）なら「パラメータ数（B）×2GB」、32ビットならその倍です<a class="ref" href="#src-1">[1]</a>。NVIDIAも、7Bのモデルを16ビットで読み込むと約14GBになると書いています<a class="ref" href="#src-3">[3]</a>。</p>
+      <p>モデルの大きさは、パラメータ（重み）の数で表します。<a href="local-llm-yougo-2026.html">「8B」なら80億個</a>です。1個を何ビットで持つかで、要るメモリが決まります。Hugging Faceの説明では、16ビット（bfloat16）なら「パラメータ数（B）×2GB」、32ビットならその倍です<a class="ref" href="#src-1">[1]</a>。NVIDIAも、7Bのモデルを16ビットで読み込むと約14GBになると書いています<a class="ref" href="#src-3">[3]</a>。</p>
 
       <div class="note">
         <p class="box-title">重みの量の目安（計算のしかた）</p>
@@ -696,7 +696,7 @@
       </details>
 
       <nav class="series-nav" aria-label="ローカルLLMノート シリーズ">
-        <p class="series-nav-title">ローカルLLMノート（全15回）</p>
+        <p class="series-nav-title">ローカルLLMノート（全16回）</p>
         <ol>
           <li><a href="local-llm-hajimekata.html">ローカルLLMの始め方（入門）</a></li>
           <li><span aria-current="page">パソコンの選び方：メモリ・VRAMの計算</span></li>
@@ -713,6 +713,7 @@
           <li><a href="local-llm-other-2026.html">そのほかの分野：OCR・翻訳・検索・3D</a></li>
           <li><a href="local-llm-sumaho-2026.html">スマホの中だけで動くAI</a></li>
           <li><a href="local-llm-tuning-2026.html">自分の文章で追加学習させる（LoRA）</a></li>
+          <li><a href="local-llm-yougo-2026.html">モデルの用語の読み方（8B・A3Bなど）</a></li>
         </ol>
       </nav>
 

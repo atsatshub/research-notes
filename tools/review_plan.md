@@ -160,6 +160,7 @@
 | local-llm-other-2026 | 2027-03 | YomiTokuとNDLOCR-Liteの新しい版、PLaMo 3 Translateの条件、Direct3D-V3の質感の版、PLaMoとHy-MT3の比較 |
 | local-llm-sumaho-2026 | 2027-02 | AI Edge Gallery・PocketPal・Locally・Bionicの新しい版、日本語に強い小さいモデル、iPhone 18のメモリと対応、Gemini Nanoの対応機種（変わりが速い） |
 | local-llm-tuning-2026 | 2027-02 | Unsloth Desktopの正式版、Qwen4の小さい版が出ていないか、必要なVRAMの表、日本語の文体での試用の記録（変わりが速い） |
+| local-llm-yougo-2026 | 2027-03 | 名前に増えた新しい印（縮め方・下書き役）、llama.cppの初期値、上位500件の名前の集計、Gemma・Qwenの次の世代の点数 |
 | local-llm-uncensored | 2027-03 | 改造版の数と削除、もとのモデルの規約、判決・条例の動き |
 | local-llm-pc | 2027-01 | メモリとGPUの値段、新しいGPU・Mac・大容量メモリの機械、ツールのメモリの設定（変わりがとても速い） |
 | local-llm-model-kihon | 2027-03 | ツールの保存場所とコマンド、Hugging Faceの保存の方針、配布が終わった例、ベンチマークの入れ替わり |
