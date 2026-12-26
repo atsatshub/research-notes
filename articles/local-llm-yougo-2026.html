@@ -1,0 +1,813 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#2f55c9">
+  <title>ローカルLLMノート⑯ モデルの用語の読み方：8B・A3B・Q4_K_M・トークン・temperatureの意味｜雑学アーカイブ</title>
+  <meta name="description" content="「8B」は何が80億個あるのか。Qwen3-8Bの中身を数えて確かめ、ファイルの大きさの暗算、A3B、トークン、コンテキスト、Distill、QAT、GSQ-RCO、MTP、temperatureまで、モデル名と設定に出てくる言葉を実物で読み解く。">
+  <link rel="canonical" href="https://atsatshub.github.io/research-notes/articles/local-llm-yougo-2026.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="雑学アーカイブ">
+  <meta property="og:title" content="ローカルLLMノート⑯ モデルの用語の読み方：8B・A3B・Q4_K_M・トークン・temperatureの意味">
+  <meta property="og:description" content="「8B」は何が80億個あるのか。Qwen3-8Bの中身を数えて確かめ、ファイルの大きさの暗算、A3B、トークン、コンテキスト、Distill、QAT、GSQ-RCO、MTP、temperatureまで、モデル名と設定に出てくる言葉を実物で読み解く。">
+  <meta property="og:url" content="https://atsatshub.github.io/research-notes/articles/local-llm-yougo-2026.html">
+  <meta property="og:image" content="https://atsatshub.github.io/research-notes/articles/images/local-llm-yougo-2026/knobs.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" type="application/rss+xml" title="雑学アーカイブ 新着記事" href="../feed.xml">
+  <link rel="stylesheet" href="../assets/style.css">
+  <script src="../assets/site.js"></script>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../assets/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"ローカルLLMノート⑯ モデルの用語の読み方：8B・A3B・Q4_K_M・トークン・temperatureの意味","description":"「8B」は何が80億個あるのか。Qwen3-8Bの中身を数えて確かめ、ファイルの大きさの暗算、A3B、トークン、コンテキスト、Distill、QAT、GSQ-RCO、MTP、temperatureまで、モデル名と設定に出てくる言葉を実物で読み解く。","inLanguage":"ja","datePublished":"2026-12-26","dateModified":"2026-12-26","mainEntityOfPage":"https://atsatshub.github.io/research-notes/articles/local-llm-yougo-2026.html","image":["https://atsatshub.github.io/research-notes/assets/ogp.png","https://atsatshub.github.io/research-notes/articles/images/local-llm-yougo-2026/knobs.jpg"],"author":{"@type":"Organization","name":"雑学アーカイブ","url":"https://atsatshub.github.io/research-notes/about.html"},"publisher":{"@type":"Organization","name":"雑学アーカイブ","url":"https://atsatshub.github.io/research-notes/about.html","logo":{"@type":"ImageObject","url":"https://atsatshub.github.io/research-notes/assets/apple-touch-icon.png"}}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://atsatshub.github.io/research-notes/"},{"@type":"ListItem","position":2,"name":"ローカルLLMノート","item":"https://atsatshub.github.io/research-notes/?cat=%E3%83%AD%E3%83%BC%E3%82%AB%E3%83%ABLLM%E3%83%8E%E3%83%BC%E3%83%88"},{"@type":"ListItem","position":3,"name":"ローカルLLMノート⑯ モデルの用語の読み方：8B・A3B・Q4_K_M・トークン・temperatureの意味"}]}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">本文へ移動</a>
+  <header class="site-header">
+    <div class="container">
+      <a class="site-title" href="../index.html"><svg class="logo-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" style="fill:var(--accent)"/><rect x="13" y="15" width="38" height="11" rx="3.5" style="fill:var(--accent-ink)"/><path d="M17 30h30v14.5A4.5 4.5 0 0 1 42.5 49h-21A4.5 4.5 0 0 1 17 44.5z" style="fill:var(--accent-ink)"/><rect x="26" y="35" width="12" height="4.5" rx="2.25" style="fill:var(--accent)"/></svg>雑学アーカイブ</a>
+      <nav class="site-nav" aria-label="サイト内"><a class="nav-link" href="../index.html">記事一覧</a><a class="nav-link" href="../about.html">このサイトについて</a></nav>
+    </div>
+  </header>
+
+  <main class="container" id="main">
+    <article>
+      <p class="breadcrumb"><a href="../index.html">トップ</a> › <a href="../index.html?cat=%E3%83%AD%E3%83%BC%E3%82%AB%E3%83%ABLLM%E3%83%8E%E3%83%BC%E3%83%88">ローカルLLMノート</a></p>
+
+      <h1>ローカルLLMノート⑯ モデルの用語の読み方：8B・A3B・Q4_K_M・トークン・temperatureの意味</h1>
+
+      <ul class="article-meta">
+        <li>調査日: <time datetime="2026-12-26">2026年12月26日</time></li>
+        <li><span class="tag">ローカルLLMノート 16/16</span></li>
+      </ul>
+
+      <section class="summary" aria-label="要点まとめ">
+        <p class="summary-title">要点まとめ</p>
+        <ul>
+          <li>8Bは、モデルの中にある数字が<strong>約80億個</strong>という意味</li>
+          <li>ファイルの大きさは、個数×1個のビット数。4ビット系なら約5GB</li>
+          <li>A3Bは、1回に使うのが30億個。置く場所は全体の分がいる</li>
+          <li>トークンは文を刻む単位。同じ日本語でも49〜140個と開いた</li>
+          <li>大きいほど賢いとは限らない。比べるのは同じ世代の中だけ</li>
+        </ul>
+      </section>
+
+      <nav class="toc" aria-label="この記事の目次">
+        <p class="toc-title">目次</p>
+        <ol>
+          <li><a href="#sec-1">長い名前は、区切って読む</a></li>
+          <li><a href="#sec-2">8Bは、何が80億個あるのか</a></li>
+          <li><a href="#sec-3">8Bのファイルは、何GBになるか</a></li>
+          <li><a href="#sec-4">8Bと70B、大きいほど賢いのか</a></li>
+          <li><a href="#sec-5">トークンとコンテキスト</a></li>
+          <li><a href="#sec-6">名前の後ろに付く言葉</a></li>
+          <li><a href="#sec-7">設定画面に出てくる言葉</a></li>
+          <li><a href="#sec-8">速さの言葉</a></li>
+          <li><a href="#sec-9">説明書きに出てくる、作り方の言葉</a></li>
+          <li><a href="#sec-10">実在の名前で、読む練習</a></li>
+          <li><a href="#sources">出典</a></li>
+        </ol>
+      </nav>
+
+      <button type="button" class="expand-all" hidden>くわしくをすべて開く</button>
+
+      <h2 id="sec-1">長い名前は、区切って読む</h2>
+
+      <p>ローカルLLMを落とそうとすると、「gemma-4-26B-A4B-it-qat-UD-Q4_K_XL.gguf」のようなファイル名に出くわします。呪文に見えますが、部品ごとに区切れば、書いてあることは7つだけです。</p>
+
+      <figure class="diagram">
+        <svg viewBox="0 0 340 314" width="340" height="314" role="img" aria-label="ファイル名 gemma-4-26B-A4B-it-qat-UD-Q4_K_XL.gguf を7つに分けた図。gemma-4：作った系列と世代。26B：全体で約260億個の数字を持つ。A4B：1回に使うのは、そのうち約40億個。it：指示に答えるように調整ずみ。qat：縮めても崩れにくいように学習ずみ。UD-Q4_K_XL：1個を約4ビットに縮めた。.gguf：llama.cppなどで読む形式" font-family="inherit"><text x="8" y="20" font-size="12" style="fill:var(--text-muted)">gemma-4-26B-A4B-it-qat-UD-Q4_K_XL.gguf</text><rect x="8" y="34" width="112" height="32" rx="6" stroke-width="1" style="fill:var(--surface);stroke:var(--border)"/><text x="64" y="55" font-size="13" font-weight="700" text-anchor="middle" style="fill:var(--text)">gemma-4</text><line x1="120" y1="50" x2="134" y2="50" stroke-width="1.5" style="stroke:var(--text-muted)"/><text x="140" y="55" font-size="12" style="fill:var(--text)">作った系列と世代</text><rect x="8" y="74" width="112" height="32" rx="6" stroke-width="2" style="fill:var(--accent-soft);stroke:var(--accent)"/><text x="64" y="95" font-size="13" font-weight="700" text-anchor="middle" style="fill:var(--text)">26B</text><line x1="120" y1="90" x2="134" y2="90" stroke-width="1.5" style="stroke:var(--text-muted)"/><text x="140" y="95" font-size="12" style="fill:var(--text)">全体で約260億個の数字を持つ</text><rect x="8" y="114" width="112" height="32" rx="6" stroke-width="2" style="fill:var(--accent-soft);stroke:var(--accent)"/><text x="64" y="135" font-size="13" font-weight="700" text-anchor="middle" style="fill:var(--text)">A4B</text><line x1="120" y1="130" x2="134" y2="130" stroke-width="1.5" style="stroke:var(--text-muted)"/><text x="140" y="135" font-size="12" style="fill:var(--text)">1回に使うのは、そのうち約40億個</text><rect x="8" y="154" width="112" height="32" rx="6" stroke-width="1" style="fill:var(--surface);stroke:var(--border)"/><text x="64" y="175" font-size="13" font-weight="700" text-anchor="middle" style="fill:var(--text)">it</text><line x1="120" y1="170" x2="134" y2="170" stroke-width="1.5" style="stroke:var(--text-muted)"/><text x="140" y="175" font-size="12" style="fill:var(--text)">指示に答えるように調整ずみ</text><rect x="8" y="194" width="112" height="32" rx="6" stroke-width="1" style="fill:var(--surface);stroke:var(--border)"/><text x="64" y="215" font-size="13" font-weight="700" text-anchor="middle" style="fill:var(--text)">qat</text><line x1="120" y1="210" x2="134" y2="210" stroke-width="1.5" style="stroke:var(--text-muted)"/><text x="140" y="215" font-size="12" style="fill:var(--text)">縮めても崩れにくいように学習ずみ</text><rect x="8" y="234" width="112" height="32" rx="6" stroke-width="1" style="fill:var(--surface);stroke:var(--border)"/><text x="64" y="255" font-size="13" font-weight="700" text-anchor="middle" style="fill:var(--text)">UD-Q4_K_XL</text><line x1="120" y1="250" x2="134" y2="250" stroke-width="1.5" style="stroke:var(--text-muted)"/><text x="140" y="255" font-size="12" style="fill:var(--text)">1個を約4ビットに縮めた</text><rect x="8" y="274" width="112" height="32" rx="6" stroke-width="1" style="fill:var(--surface);stroke:var(--border)"/><text x="64" y="295" font-size="13" font-weight="700" text-anchor="middle" style="fill:var(--text)">.gguf</text><line x1="120" y1="290" x2="134" y2="290" stroke-width="1.5" style="stroke:var(--text-muted)"/><text x="140" y="295" font-size="12" style="fill:var(--text)">llama.cppなどで読む形式</text></svg>
+        <figcaption>名前は、左から「誰の・どれだけ・どう調整・どう縮めた」の順に並ぶことが多い</figcaption>
+      </figure>
+
+      <p>このファイルは14.25GBあります<a class="ref" href="#src-1">[1]</a>。260億個の数字を、1個あたり4ビット強に縮めると、だいたいこの大きさになる。名前を読めると、落とす前に大きさと速さの見当がつくわけです。</p>
+
+      <p>どんな部品がよく出てくるのか、Hugging Faceのダウンロード数が多いGGUFのモデル500件を、2026年12月26日に数えてみました。</p>
+
+      <figure class="bar-chart">
+        <figcaption class="chart-title">名前に入っていた部品 <span class="chart-sub">ダウンロード数の上位500件のうち</span><a class="ref" href="#src-2">[2]</a></figcaption>
+        <div role="img" aria-label="上位500件のうち、名前に入っていた部品の件数。大きさ355件、制限を外した版の印107件、A3BやA4Bなど104件、itやInstruct 62件、GSQ-RCO 24件、MTPやDFlash 21件、公開時期の4けたの数字19件、Distill 16件、QAT 11件">
+          <div class="bar-row is-key"><span class="bar-label">大きさ（8Bなど）</span><span class="bar-track"><span class="bar" style="width:71%"></span></span><span class="bar-value">355件</span></div>
+          <div class="bar-row"><span class="bar-label">制限を外した版の印</span><span class="bar-track"><span class="bar" style="width:21.4%"></span></span><span class="bar-value">107件</span></div>
+          <div class="bar-row"><span class="bar-label">A3B・A4Bなど</span><span class="bar-track"><span class="bar" style="width:20.8%"></span></span><span class="bar-value">104件</span></div>
+          <div class="bar-row"><span class="bar-label">it・Instruct</span><span class="bar-track"><span class="bar" style="width:12.4%"></span></span><span class="bar-value">62件</span></div>
+          <div class="bar-row"><span class="bar-label">GSQ-RCO</span><span class="bar-track"><span class="bar" style="width:4.8%"></span></span><span class="bar-value">24件</span></div>
+          <div class="bar-row"><span class="bar-label">MTP・DFlash</span><span class="bar-track"><span class="bar" style="width:4.2%"></span></span><span class="bar-value">21件</span></div>
+          <div class="bar-row"><span class="bar-label">公開時期の4けた</span><span class="bar-track"><span class="bar" style="width:3.8%"></span></span><span class="bar-value">19件</span></div>
+          <div class="bar-row"><span class="bar-label">Distill（蒸留）</span><span class="bar-track"><span class="bar" style="width:3.2%"></span></span><span class="bar-value">16件</span></div>
+          <div class="bar-row"><span class="bar-label">QAT</span><span class="bar-track"><span class="bar" style="width:2.2%"></span></span><span class="bar-value">11件</span></div>
+        </div>
+      </figure>
+
+      <p>「8B」のような大きさは、7割の名前に入っています。まずここから見ていきます。</p>
+
+      <h2 id="sec-2">8Bは、何が80億個あるのか</h2>
+
+      <p>Bはbillion、10億のことです。8Bなら約80億。数えているのは<strong>パラメータ</strong>、つまりモデルの中に入っている数字の個数です。Googleの用語集では、学習で覚えた「重みとバイアス」と説明されています<a class="ref" href="#src-3">[3]</a>。</p>
+
+      <figure class="photo">
+        <img src="images/local-llm-yougo-2026/knobs.jpg" width="1200" height="900" loading="lazy" alt="つまみとスイッチがぎっしり並んだ、古い録音用の機材の棚">
+        <figcaption>パラメータは、機材のつまみに似ている。8Bなら、つまみが80億個ある</figcaption>
+      </figure>
+
+      <p>つまみの1つ1つに意味が書いてあるわけではありません。大量の文章を読ませながら、次に来る言葉がよく当たるように、全部のつまみを少しずつ回していく。それが学習で、使うときはもう回さず、決まった位置のまま計算に使います。</p>
+
+      <p>本当に80億個あるのか、AlibabaのQwen3-8Bで数えてみました。設定ファイル（config.json）に、層の数や1層の幅が書いてあります<a class="ref" href="#src-4">[4]</a>。</p>
+
+      <figure class="bar-chart">
+        <figcaption class="chart-title">Qwen3-8Bの、約82億個の内訳 <span class="chart-sub">設定ファイルから計算した個数</span></figcaption>
+        <div role="img" aria-label="Qwen3-8Bの数字の内訳。FFNが54.4億個で66.4%、Attentionが15.1億個で18.4%、入口の表と出口の表が6.2億個ずつで、それぞれ7.6%">
+          <div class="bar-row is-key"><span class="bar-label">FFN（MLP）</span><span class="bar-track"><span class="bar" style="width:100%"></span></span><span class="bar-value">54.4億</span></div>
+          <div class="bar-row"><span class="bar-label">Attention</span><span class="bar-track"><span class="bar" style="width:27.8%"></span></span><span class="bar-value">15.1億</span></div>
+          <div class="bar-row"><span class="bar-label">入口の表</span><span class="bar-track"><span class="bar" style="width:11.4%"></span></span><span class="bar-value">6.2億</span></div>
+          <div class="bar-row"><span class="bar-label">出口の表</span><span class="bar-track"><span class="bar" style="width:11.4%"></span></span><span class="bar-value">6.2億</span></div>
+        </div>
+      </figure>
+
+      <div class="table-wrap">
+        <table>
+          <caption>それぞれの役目と、個数の計算</caption>
+          <thead><tr><th scope="col">部品</th><th scope="col">役目</th><th scope="col">計算</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">入口の表（埋め込み）</th><td>トークンを、4,096個の数字に置き換える</td><td>151,936×4,096</td></tr>
+            <tr><th scope="row">Attention</th><td>文のどこに注目するかを決める</td><td>41,943,296×36層</td></tr>
+            <tr><th scope="row">FFN（MLP）</th><td>注目した情報を加工する。全体の66%を占める</td><td>3×4,096×12,288×36層</td></tr>
+            <tr><th scope="row">出口の表</th><td>次に来るトークンに点数をつける</td><td>4,096×151,936</td></tr>
+            <tr><th scope="row">そのほか</th><td>途中の値の大きさをそろえる。全部で約30万個</td><td>8,192×36層＋4,096</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>足すと8,190,735,360個。Hugging Faceが表示する数<a class="ref" href="#src-5">[5]</a>と、1の位まで一致しました。8Bは「だいたい80億」で、正確には約82億個です。</p>
+
+      <div class="table-wrap">
+        <table>
+          <caption>名前の数字と、実際の個数</caption>
+          <thead><tr><th scope="col">名前</th><th scope="col">実際の個数</th><th scope="col">ひとこと</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Llama-3.1-8B</th><td>80.3億</td><td>Metaが2024年7月に公開<a class="ref" href="#src-6">[6]</a></td></tr>
+            <tr><th scope="row">Qwen3-8B</th><td>81.9億</td><td>上で数えたモデル<a class="ref" href="#src-5">[5]</a></td></tr>
+            <tr><th scope="row">llm-jp-4-8b</th><td>85.9億</td><td>国立情報学研究所のグループが作った国産のモデル<a class="ref" href="#src-7">[7]</a></td></tr>
+            <tr><th scope="row">Ministral-3-8B</th><td><strong>89.2億</strong></td><td>画像を読む部分（0.4B）も入る<a class="ref" href="#src-8">[8]</a></td></tr>
+            <tr><th scope="row">Gemma 4 E4B</th><td>80.0億</td><td>名前は4B。Eは「実効」で、本体は45億<a class="ref" href="#src-9">[9]</a></td></tr>
+            <tr><th scope="row">gpt-oss-20b</th><td>209億</td><td>1回に使うのは36億<a class="ref" href="#src-10">[10]</a></td></tr>
+            <tr><th scope="row">Mixtral-8x7B</th><td>467億</td><td>8×7の56Bではない。1回に使うのは130億<a class="ref" href="#src-11">[11]</a></td></tr>
+            <tr><th scope="row">Qwen4-35B-A3B</th><td><strong>568億</strong></td><td>本体35B＋辞書の表20B＋先読み用2B<a class="ref" href="#src-12">[12]</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <section class="item-card">
+        <h3>8x7Bは、56Bではない</h3>
+        <p class="item-point">専門家の外側は共有なので、<strong>約47B</strong>になる</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>Mixtralは、各層に8人の「専門家」を置いたモデル<a class="ref" href="#src-11">[11]</a></li>
+            <li>増えるのは専門家（FFN）の部分だけで、ほかは1つを共有する</li>
+            <li>だから8倍にはならず、合計は約470億にとどまる<a class="ref" href="#src-11">[11]</a></li>
+            <li>8は専門家の数、7Bは同じ作りのMistral 7Bから来ている<a class="ref" href="#src-11">[11]</a></li>
+            <li>最近は、26B-A4Bのように合計を書く名前が主流</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>35B-A3Bなのに、568億個ある</h3>
+        <p class="item-point">辞書のような表の分が、<strong>名前に入っていない</strong></p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>カードには「35B、うち3Bを使う。加えて20Bの埋め込みと2BのMTP」とある<a class="ref" href="#src-12">[12]</a></li>
+            <li>20Bは、数語の並びから数字を引く表（n-gram embedding）</li>
+            <li>引くだけなので、GPUでなくSSDに置いたままでも動く<a class="ref" href="#src-13">[13]</a></li>
+            <li>ダウンロードの量は、この表の分だけ増える</li>
+            <li>「35B」だけを見て容量を見積もると、足りなくなる</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>M・B・T：けたの記号</h3>
+        <p class="item-point">Mは100万、Bは10億、<strong>Tは1兆</strong></p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>Gemma 3 270Mは、数えると2億6,810万個<a class="ref" href="#src-14">[14]</a></li>
+            <li>270Mは0.27Bと同じ</li>
+            <li>DeepSeek-V4.1-Flashは7,632億個で、約0.76T<a class="ref" href="#src-15">[15]</a></li>
+            <li>日本語では、Bの数字に10をかけると「億」になる。8Bなら80億</li>
+          </ul>
+        </details>
+      </section>
+
+      <h2 id="sec-3">8Bのファイルは、何GBになるか</h2>
+
+      <p>個数が分かれば、ファイルの大きさは割り算で出ます。もとのモデルは、数字1個を16ビット（2バイト）で持つのが普通です。約82億個×16ビット÷8で、16.4GB。同じ数字を4ビット前後に丸めて小さくするのが<strong>量子化</strong>で、名前の「Q4」や「Q8」がその印です。</p>
+
+      <figure class="bar-chart">
+        <figcaption class="chart-title">Qwen3-8Bのファイルの大きさ <span class="chart-sub">同じモデルを、違うビット数に縮めたもの</span><a class="ref" href="#src-16">[16]</a></figcaption>
+        <div role="img" aria-label="Qwen3-8Bのファイルの大きさ。BF16は16.39GB、Q8_0は8.71GB、Q6_Kは6.73GB、Q5_K_Mは5.85GB、Q4_K_Mは5.03GB、Q3_K_Mは4.12GB、Q2_Kは3.28GB">
+          <div class="bar-row"><span class="bar-label">BF16（16ビット）</span><span class="bar-track"><span class="bar" style="width:100%"></span></span><span class="bar-value">16.39GB</span></div>
+          <div class="bar-row"><span class="bar-label">Q8_0</span><span class="bar-track"><span class="bar" style="width:53.1%"></span></span><span class="bar-value">8.71GB</span></div>
+          <div class="bar-row"><span class="bar-label">Q6_K</span><span class="bar-track"><span class="bar" style="width:41.1%"></span></span><span class="bar-value">6.73GB</span></div>
+          <div class="bar-row"><span class="bar-label">Q5_K_M</span><span class="bar-track"><span class="bar" style="width:35.7%"></span></span><span class="bar-value">5.85GB</span></div>
+          <div class="bar-row is-key"><span class="bar-label">Q4_K_M</span><span class="bar-track"><span class="bar" style="width:30.7%"></span></span><span class="bar-value">5.03GB</span></div>
+          <div class="bar-row"><span class="bar-label">Q3_K_M</span><span class="bar-track"><span class="bar" style="width:25.1%"></span></span><span class="bar-value">4.12GB</span></div>
+          <div class="bar-row"><span class="bar-label">Q2_K</span><span class="bar-track"><span class="bar" style="width:20%"></span></span><span class="bar-value">3.28GB</span></div>
+        </div>
+      </figure>
+
+      <div class="table-wrap">
+        <table>
+          <caption>Bの数字から、大きさを暗算する</caption>
+          <thead><tr><th scope="col">名前の印</th><th scope="col">Bにかける数</th><th scope="col">8Bなら</th><th scope="col">27Bなら</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">BF16・FP16</th><td>2</td><td>約16GB</td><td>約54GB</td></tr>
+            <tr><th scope="row">Q8_0</th><td>1.1</td><td>約9GB</td><td>約30GB</td></tr>
+            <tr><th scope="row">Q4_K_M</th><td><strong>0.6</strong></td><td>約5GB</td><td>約16GB</td></tr>
+            <tr><th scope="row">Q2_K</th><td>0.4</td><td>約3GB</td><td>約11GB</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>MoEのモデルや、作った人が配分を変えた版では、少しずれます。Gemma 4の26B-A4Bは、26×0.6で15.6GBのはずが、UD-Q4_K_Mの実物は16.95GBでした<a class="ref" href="#src-17">[17]</a>。私なら、1割くらい多めに見ておきます。</p>
+
+      <p>この掛け算を使うと、「何Bなら、どんな機械に入るか」も見当がつきます。会話の分などに2〜4GBを足して考えました。</p>
+
+      <div class="table-wrap">
+        <table>
+          <caption>Bの数字と、入る機械の目安（Q4_K_Mで計算）</caption>
+          <thead><tr><th scope="col">大きさ</th><th scope="col">ファイル</th><th scope="col">目安</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">4B</th><td>約2.4GB</td><td>スマホや、メモリ8GBのパソコン</td></tr>
+            <tr><th scope="row">8B</th><td>約5GB</td><td>VRAM 8GBのGPU</td></tr>
+            <tr><th scope="row">14B</th><td>約8GB</td><td>VRAM 12GBのGPU</td></tr>
+            <tr><th scope="row">27B</th><td>約16GB</td><td>VRAM 24GBのGPU。16GBには入りきらない</td></tr>
+            <tr><th scope="row">70B</th><td>約42GB</td><td>メモリ64GBのMacなど</td></tr>
+            <tr><th scope="row">120B</th><td>約72GB</td><td>メモリ96GB以上</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>A3Bのような印があるMoEは、GPUからはみ出しても遅くなりにくいので、もう少し小さい機械でも使えます。個別の組み合わせは<a href="local-llm-models-home-2026.html">⑨家庭向けモデルの比較</a>に、スマホで動くものは<a href="local-llm-sumaho-2026.html">⑭</a>に書きました。</p>
+
+      <section class="item-card">
+        <h3>メモリには、会話の分も要る</h3>
+        <p class="item-point">Qwen3-8Bは、3万2千トークンで<strong>約4.8GB</strong>増える</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>モデルは、読んだトークンごとに途中の計算を覚えておく（KVキャッシュ）<a class="ref" href="#src-18">[18]</a></li>
+            <li>Qwen3-8Bでは2×36層×8×128×2バイトで、1トークン約147KB</li>
+            <li>32,768トークンなら、147,456×32,768で約4.8GBになる</li>
+            <li>5GBのファイルでも、長い会話では10GB近く使う計算</li>
+            <li>自分のパソコンに入るかは、<a href="local-llm-pc.html">②のメモリの計算</a>で確かめられる</li>
+          </ul>
+        </details>
+      </section>
+
+      <p>縮めたときに質がどれだけ落ちるか、「K」や「M」が何を指すかは<a href="local-llm-model-kihon.html">⑤モデルの基本と保存</a>に書いたので、ここでは最近増えた印だけを拾います。</p>
+
+      <div class="table-wrap">
+        <table>
+          <caption>縮め方の、新しい印</caption>
+          <thead><tr><th scope="col">印</th><th scope="col">していること</th><th scope="col">実物の例</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">QAT</th><td>縮めたときの誤差を、学習中からまねて慣らしておく<a class="ref" href="#src-19">[19]</a></td><td>Gemma 4の公式版。E2Bはスマホ用の形式で1GBまで縮んだ<a class="ref" href="#src-19">[19]</a></td></tr>
+            <tr><th scope="row">GSQ-RCO</th><td>GSQは、低いビットでの丸め方を学習で決める<a class="ref" href="#src-20">[20]</a>。RCOは、容量の予算内で、どこを何ビットにするか割り振る<a class="ref" href="#src-21">[21]</a></td><td>Qwen4-35B-A3Bを、1個あたり2.75〜4.5ビットに<a class="ref" href="#src-13">[13]</a></td></tr>
+            <tr><th scope="row">Ternary（1.58bit）</th><td>数字を−1・0・1の3通りだけにする<a class="ref" href="#src-22">[22]</a></td><td>27Bが5.93GB。16ビットなら53.8GB<a class="ref" href="#src-23">[23]</a></td></tr>
+            <tr><th scope="row">i1・imatrix</th><td>どの数字が大事かを先に調べてから縮める<a class="ref" href="#src-24">[24]</a></td><td>i1は、作者mradermacherさんの「imatrixの1型」<a class="ref" href="#src-25">[25]</a></td></tr>
+            <tr><th scope="row">UD-</th><td>Unslothの作り方で、部分ごとにビット数を変える</td><td><a href="local-llm-model-kihon.html">⑤</a>でグラフと一緒に紹介</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="sec-4">8Bと70B、大きいほど賢いのか</h2>
+
+      <p>同じ会社の、同じ世代の中なら、だいたい大きいほうが点は高くなります。Gemma 4の5つの大きさを並べると、きれいな階段になりました。ところが、一つ前の世代の27Bを混ぜると、話が変わります。</p>
+
+      <figure class="bar-chart">
+        <figcaption class="chart-title">MMLU-Proの点数 <span class="chart-sub">14分野の知識と推論の問題。Googleが公開した数字</span><a class="ref" href="#src-9">[9]</a></figcaption>
+        <div role="img" aria-label="MMLU-Proの点数。Gemma 4の31Bは85.2、26B-A4Bは82.6、12Bは77.2、E4Bは69.4、E2Bは60.0。旧世代のGemma 3 27Bは67.6">
+          <div class="bar-row"><span class="bar-label">Gemma 4 31B</span><span class="bar-track"><span class="bar" style="width:85.2%"></span></span><span class="bar-value">85.2</span></div>
+          <div class="bar-row"><span class="bar-label">Gemma 4 26B-A4B</span><span class="bar-track"><span class="bar" style="width:82.6%"></span></span><span class="bar-value">82.6</span></div>
+          <div class="bar-row"><span class="bar-label">Gemma 4 12B</span><span class="bar-track"><span class="bar" style="width:77.2%"></span></span><span class="bar-value">77.2</span></div>
+          <div class="bar-row is-key"><span class="bar-label">Gemma 4 E4B</span><span class="bar-track"><span class="bar" style="width:69.4%"></span></span><span class="bar-value">69.4</span></div>
+          <div class="bar-row"><span class="bar-label">Gemma 4 E2B</span><span class="bar-track"><span class="bar" style="width:60%"></span></span><span class="bar-value">60.0</span></div>
+          <div class="bar-row"><span class="bar-label">Gemma 3 27B（旧世代）</span><span class="bar-track"><span class="bar" style="width:67.6%"></span></span><span class="bar-value">67.6</span></div>
+        </div>
+      </figure>
+
+      <p>実効45億のE4Bが、旧世代の27Bをわずかに上回っています。ただし、Gemma 3のほうは「考えてから答える」機能なしの点数なので、条件がそろっているわけではありません<a class="ref" href="#src-9">[9]</a>。</p>
+
+      <section class="item-card">
+        <h3>大きさのほかに、点数を左右するもの</h3>
+        <p class="item-point">学習の量と、<strong>仕上げの調整</strong>も効く</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>モデルの大きさ、データの量、計算の量がそろって増えると性能が上がる<a class="ref" href="#src-26">[26]</a></li>
+            <li>70Bのモデルが、4倍のデータで学習して280Bに勝った例もある<a class="ref" href="#src-27">[27]</a></li>
+            <li>指示に従う調整をした1.3Bは、175Bより好まれた<a class="ref" href="#src-28">[28]</a></li>
+            <li>名前の数字だけでは、データの量も調整の質も分からない</li>
+            <li>私なら、Bの数字は「自分の機械に入るか」を見るのに使う</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>A3B・A4B：1回に使う数</h3>
+        <p class="item-point">速さは<strong>Aの数字</strong>、置き場所は全体の数字で決まる</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>Aはactive（使う）の頭文字だと、Gemma 4の説明にある<a class="ref" href="#src-9">[9]</a></li>
+            <li>トークンごとに、専門家の一部だけを呼ぶ作りをMoEという<a class="ref" href="#src-29">[29]</a></li>
+            <li>Gemma 4の26B-A4Bは、128人のうち8人と、共通の1人を使う<a class="ref" href="#src-9">[9]</a></li>
+            <li>Googleは「4Bのモデルとほとんど同じ速さ」と書いている<a class="ref" href="#src-9">[9]</a></li>
+            <li>どの専門家が呼ばれるかは毎回変わるので、全部を置いておく</li>
+            <li>メモリより大きいMoEを動かす工夫は<a href="local-llm-strata.html">④Strata</a>に</li>
+          </ul>
+        </details>
+      </section>
+
+      <h2 id="sec-5">トークンとコンテキスト</h2>
+
+      <p>LLMは、文字でも単語でもなく、<strong>トークン</strong>という単位で文を読み書きします。よく出る言葉は1個にまとめ、珍しい言葉は細かく刻む仕組みです<a class="ref" href="#src-30">[30]</a>。「1秒に何トークン」「128Kまで読める」という数字は、全部この単位で数えています。</p>
+
+      <p>困るのは、刻み方がモデルごとに違うことです。冷蔵庫の野菜についての111文字の日本語を、7つのモデルのトークナイザー（文を刻む部品）に通してみました。</p>
+
+      <figure class="bar-chart">
+        <figcaption class="chart-title">111文字の日本語は、何トークンになるか <span class="chart-sub">少ないほど、同じ長さの枠に多く入る</span></figcaption>
+        <div role="img" aria-label="111文字の日本語を刻んだトークンの数。llm-jp-4-8bは49、Qwen3.5-9Bは68、Gemma 4 E4Bは74、Qwen3-8Bは85、gpt-oss-20bは95、Ministral-3-8Bは95、Mixtral-8x7Bは140">
+          <div class="bar-row is-key"><span class="bar-label">llm-jp-4-8b</span><span class="bar-track"><span class="bar" style="width:35%"></span></span><span class="bar-value">49</span></div>
+          <div class="bar-row"><span class="bar-label">Qwen3.5-9B</span><span class="bar-track"><span class="bar" style="width:48.6%"></span></span><span class="bar-value">68</span></div>
+          <div class="bar-row"><span class="bar-label">Gemma 4 E4B</span><span class="bar-track"><span class="bar" style="width:52.9%"></span></span><span class="bar-value">74</span></div>
+          <div class="bar-row"><span class="bar-label">Qwen3-8B</span><span class="bar-track"><span class="bar" style="width:60.7%"></span></span><span class="bar-value">85</span></div>
+          <div class="bar-row"><span class="bar-label">gpt-oss-20b</span><span class="bar-track"><span class="bar" style="width:67.9%"></span></span><span class="bar-value">95</span></div>
+          <div class="bar-row"><span class="bar-label">Ministral-3-8B</span><span class="bar-track"><span class="bar" style="width:67.9%"></span></span><span class="bar-value">95</span></div>
+          <div class="bar-row"><span class="bar-label">Mixtral-8x7B</span><span class="bar-track"><span class="bar" style="width:100%"></span></span><span class="bar-value">140</span></div>
+        </div>
+      </figure>
+
+      <p>同じ文なのに、いちばん多いMixtralは、いちばん少ないllm-jpの2.9倍です。同じ内容の英文では53〜64個で、差は1.2倍しかありません。日本語で使うなら、「毎秒何トークン」が同じでも、文字の出る速さは変わってきます。</p>
+
+      <div class="table-wrap">
+        <table>
+          <caption>「日本で一番高い山は富士山です。」の刻み方</caption>
+          <thead><tr><th scope="col">モデル</th><th scope="col">刻んだ結果</th><th scope="col">覚えている種類</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">llm-jp-4-8b</th><td>日本で｜一番高い｜山｜は｜富士山｜です｜。</td><td>196,608</td></tr>
+            <tr><th scope="row">Qwen3-8B</th><td>日本｜で｜一番｜高い｜山｜は｜富｜士｜山｜です｜。</td><td>151,936</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <section class="item-card">
+        <h3>コンテキスト長：一度に読める量</h3>
+        <p class="item-point">「128K」は、約13万トークン。<strong>Kは1,024</strong></p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>指示、読ませた資料、それまでの会話、答えの全部が、この枠に入る</li>
+            <li>128Kは131,072トークン。gpt-oss-20bがこの大きさ<a class="ref" href="#src-31">[31]</a></li>
+            <li>日本語なら、gpt-ossで約15万字の計算（131,072×111÷95）</li>
+            <li>Qwen3.5-9Bは262,144（256K）<a class="ref" href="#src-32">[32]</a>、Qwen4は1,048,576（1M）<a class="ref" href="#src-12">[12]</a></li>
+            <li>枠を広げるほどメモリも使うので、最大にしておく必要はない</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>カードと設定ファイルで、数が違うことがある</h3>
+        <p class="item-point">Qwen3-8Bは、カードが32,768で設定は40,960</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>答えに32,768、質問に8,192を見込んだ合計が40,960<a class="ref" href="#src-33">[33]</a></li>
+            <li>YaRNという方法で、131,072まで伸ばせる<a class="ref" href="#src-33">[33]</a></li>
+            <li>ただ、短い会話で使うと質が落ちるおそれがあり、勧めていない<a class="ref" href="#src-33">[33]</a></li>
+            <li>「最大〇K」とあれば、伸ばした後の数かどうかを見るといい</li>
+          </ul>
+        </details>
+      </section>
+
+      <h2 id="sec-6">名前の後ろに付く言葉</h2>
+
+      <p>大きさの次に迷うのが、後ろにずらずら続く英単語です。会話に使うなら、まず「it」か「Instruct」の付いたものを選びます。</p>
+
+      <div class="table-wrap">
+        <table>
+          <caption>版の違いを表す言葉</caption>
+          <thead><tr><th scope="col">言葉</th><th scope="col">意味</th><th scope="col">気をつけること</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Base</th><td>大量の文章を読ませただけの土台<a class="ref" href="#src-34">[34]</a></td><td>質問しても、続きの文を書くだけのことがある</td></tr>
+            <tr><th scope="row">Instruct・it</th><td>指示に従うように、追加の学習をした版<a class="ref" href="#src-35">[35]</a></td><td>会話に使うのはこちら</td></tr>
+            <tr><th scope="row">Thinking・Reasoning</th><td>答える前に、考えた過程を書く版</td><td>待ち時間が延びる</td></tr>
+            <tr><th scope="row">Coder</th><td>プログラミング向けに学習した版</td><td>コードの補完や修正を頼むなら、こちら</td></tr>
+            <tr><th scope="row">VL・Omni</th><td>文章のほかに画像や音声も扱う</td><td>画像用に別のファイル（mmproj）が要る<a class="ref" href="#src-36">[36]</a></td></tr>
+            <tr><th scope="row">Distill</th><td>別のモデルの答えをまねて学習した版<a class="ref" href="#src-37">[37]</a></td><td>お手本そのものではない</td></tr>
+            <tr><th scope="row">abliterated・Uncensored・Heretic</th><td>断る反応を弱めた改造版<a class="ref" href="#src-38">[38]</a></td><td><a href="local-llm-uncensored.html">⑦</a>に特徴と注意</td></tr>
+            <tr><th scope="row">MTP・DFlash</th><td>速く書くための下書き役が付く<a class="ref" href="#src-39">[39]</a></td><td>下書き役だけでは会話できない</td></tr>
+            <tr><th scope="row">Preview</th><td>正式版の前の公開</td><td>あとで差し替わることがある</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <section class="item-card">
+        <h3>Distill：名前の前半は「先生」</h3>
+        <p class="item-point">R1-Distill-Qwen-7Bの中身は、<strong>R1ではない</strong></p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>「Qwen-7B」とある土台は、Qwen2.5-Math-7B<a class="ref" href="#src-40">[40]</a></li>
+            <li>そこに、R1が書いた解き方の文章を学習させている<a class="ref" href="#src-40">[40]</a></li>
+            <li>R1本体は671Bで、大きさは約90倍も違う（671÷7.6）<a class="ref" href="#src-40">[40]</a></li>
+            <li>小さく速くなるかわりに、答えは先生ほど正確でないのが普通<a class="ref" href="#src-37">[37]</a></li>
+            <li>「〇〇-Distilled」とあれば、土台がどれかをカードで見る</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>2507や1214：公開した時期</h3>
+        <p class="item-point"><strong>年月</strong>の会社と、月日の会社がある</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>Qwen3の「2507」は2025年7月、Ministralの「2512」は12月</li>
+            <li>DeepSeekの「1017」「1214」は、10月17日と12月14日</li>
+            <li>読み方の説明は見当たらず、公開の時期と照らして読み取ったもの</li>
+            <li>同じ名前でも、数字が違えば中身は別。1214は1017の改良版<a class="ref" href="#src-15">[15]</a></li>
+            <li>古い記事の点数と比べるときは、この数字までそろえる</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>Flash・Turbo・miniに、決まった意味はない</h3>
+        <p class="item-point">「Flash」でも<strong>7,632億個</strong>のモデルがある<a class="ref" href="#src-15">[15]</a></p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>速い、小さい、安いといった印象を付ける名前で、基準はない</li>
+            <li>DeepSeek-V4.1-Flashは、普通の家庭のパソコンには大きすぎる</li>
+            <li>ある個人作者の「TURBO」は、考える文章を減らした版の意味<a class="ref" href="#src-41">[41]</a></li>
+            <li>比べるときは、名前でなくBの数字とファイルの大きさを見る</li>
+          </ul>
+        </details>
+      </section>
+
+      <p>ファイルの一覧でも迷いやすい所があります。1つのページに、本体ではないファイルが混ざっているからです。先ほどのGemma 4のページには、こう並んでいました<a class="ref" href="#src-1">[1]</a>。</p>
+
+      <div class="table-wrap">
+        <table>
+          <caption>1つのページに並ぶファイル</caption>
+          <thead><tr><th scope="col">ファイル</th><th scope="col">大きさ</th><th scope="col">役目</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">gemma-4-26B-A4B-it-qat-UD-Q4_K_XL.gguf</th><td>14.25GB</td><td><strong>本体</strong>。これがないと始まらない</td></tr>
+            <tr><th scope="row">mmproj-BF16.gguf</th><td>1.19GB</td><td>画像を読むための部品。文章だけなら要らない</td></tr>
+            <tr><th scope="row">mtp-gemma-4-26B-A4B-it.gguf</th><td>0.25GB</td><td>下書き役。速くしたいときに足す</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="sec-7">設定画面に出てくる言葉</h2>
+
+      <p>LLMは、次に来そうなトークンに確率をつけ、その中から1つを選ぶことを繰り返して文を書きます。選び方を決めるのが<strong>temperature</strong>（温度）などの設定です。高いほどばらつき、低いほど毎回同じような答えになります<a class="ref" href="#src-42">[42]</a>。</p>
+
+      <p>どのくらい変わるのか、小さい国産モデル（sarashina2.2-0.5b）に「日本で一番高い山は」の続きを当てさせてみました。</p>
+
+      <div class="table-wrap">
+        <table>
+          <caption>温度と、次の言葉の確率</caption>
+          <thead><tr><th scope="col">温度</th><th scope="col">「？」</th><th scope="col">「富士山」</th><th scope="col">「、」</th><th scope="col">上位90%に入る候補</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">0.3</th><td>68.2%</td><td>16.3%</td><td>15.2%</td><td>3個</td></tr>
+            <tr><th scope="row">0.7</th><td>42.2%</td><td>22.8%</td><td>22.2%</td><td>4個</td></tr>
+            <tr><th scope="row">1.0</th><td>23.4%</td><td>15.2%</td><td>15.0%</td><td>891個</td></tr>
+            <tr><th scope="row">1.5</th><td>3.4%</td><td>2.6%</td><td>2.5%</td><td><strong>35,997個</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>0.7では4個だった候補が、1.0で891個、1.5では3万個を超えました。このモデルに「冬の朝を一文で描写して」と頼むと、温度0では3回とも同じ文。1.5で候補を絞らずに書かせると、関係のない言葉が並んで、文になりませんでした。</p>
+
+      <div class="table-wrap">
+        <table>
+          <caption>よく出る設定と、llama.cppの初期値</caption>
+          <thead><tr><th scope="col">設定</th><th scope="col">していること</th><th scope="col">初期値</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">temperature</th><td>確率の差を強めたり、ならしたりする<a class="ref" href="#src-42">[42]</a></td><td>0.80</td></tr>
+            <tr><th scope="row">top-k</th><td>確率の高い順に、K個だけ残す</td><td>40</td></tr>
+            <tr><th scope="row">top-p</th><td>高い順に足して、合計がPになるまで残す<a class="ref" href="#src-43">[43]</a></td><td>0.95</td></tr>
+            <tr><th scope="row">min-p</th><td>1位の確率と比べて、低すぎる候補を捨てる<a class="ref" href="#src-44">[44]</a></td><td>0.05</td></tr>
+            <tr><th scope="row">repeat-penalty</th><td>すでに書いた言葉を出にくくする</td><td>1.00（使わない）</td></tr>
+            <tr><th scope="row">ctx-size</th><td>コンテキストの枠の大きさ</td><td>モデルに書かれた値</td></tr>
+            <tr><th scope="row">gpu-layers（ngl）</th><td>GPUのメモリに置く層の数</td><td>自動</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>初期値は、2026年12月26日のllama.cppの説明書きで確かめました<a class="ref" href="#src-45">[45]</a>。モデルごとの勧めもあります。Ministral 3は、ふだん使いで0.1より下<a class="ref" href="#src-8">[8]</a>。Qwen4は、考える使い方で1.0、考えない使い方で0.7でした<a class="ref" href="#src-12">[12]</a>。温度の正解は1つではないので、まずカードの数字に合わせるのが早いと思います。</p>
+
+      <h2 id="sec-8">速さの言葉</h2>
+
+      <p>「毎秒30トークン」と書いてあっても、読む速さと書く速さは別物です。同じ小さいモデルを、GPUのない4コアの機械で測ると、読むのは毎秒239〜306トークン、書くのは毎秒8〜10トークン。<strong>約30倍</strong>の開きがありました。</p>
+
+      <div class="table-wrap">
+        <table>
+          <caption>速さの話に出てくる言葉</caption>
+          <thead><tr><th scope="col">言葉</th><th scope="col">意味</th><th scope="col">効くところ</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">tok/s・t/s</th><td>1秒に読む、または書くトークンの数</td><td>どちらの数字かを確かめる</td></tr>
+            <tr><th scope="row">prefill</th><td>渡された文を、まとめて読む段階</td><td>長い資料を渡すほど待つ</td></tr>
+            <tr><th scope="row">decode</th><td>1個ずつ書いていく段階</td><td>答えが流れる速さ</td></tr>
+            <tr><th scope="row">TTFT</th><td>送ってから、最初の1個が出るまでの時間<a class="ref" href="#src-46">[46]</a></td><td>長い文を渡すほど延びる<a class="ref" href="#src-46">[46]</a></td></tr>
+            <tr><th scope="row">KVキャッシュ</th><td>読んだ分の途中計算を取っておく場所<a class="ref" href="#src-18">[18]</a></td><td>メモリを使って速くする</td></tr>
+            <tr><th scope="row">投機的デコード</th><td>下書き役が先に数個書き、本体がまとめて確かめる<a class="ref" href="#src-47">[47]</a></td><td>答えの出方は変えずに速くなる<a class="ref" href="#src-47">[47]</a></td></tr>
+            <tr><th scope="row">オフロード</th><td>GPUに入らない分を、CPU側に置く</td><td>動くが、遅くなる</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <section class="item-card">
+        <h3>KVキャッシュがないと、どうなるか</h3>
+        <p class="item-point">1個書くのに、0.1秒が<strong>1.2秒</strong>になった</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>300トークンの文の続きを、同じモデルに書かせて測った</li>
+            <li>キャッシュなしだと、1個書くたびに最初から読み直す</li>
+            <li>6個書くのに7.14秒。1個あたり約1.2秒かかった</li>
+            <li>ありなら1個0.10〜0.13秒なので、10倍前後の差</li>
+            <li>普通のソフトでは初めから有効で、設定する必要はない</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>MTPとDFlash：下書き役の種類</h3>
+        <p class="item-point">速くなる分は、<strong>モデルと使い方しだい</strong></p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>MTPは、何個か先のトークンまで一度に当てる仕組み<a class="ref" href="#src-48">[48]</a></li>
+            <li>DFlashは、下書きを1個ずつでなく、かたまりで一度に出す<a class="ref" href="#src-49">[49]</a></li>
+            <li>どちらも、llama.cppで使える<a class="ref" href="#src-39">[39]</a></li>
+            <li>あるGemma 4の改造版は、MTPで約35%速いと書いている（作者の測定）<a class="ref" href="#src-50">[50]</a></li>
+            <li>下書きが外れると捨てるので、当たりにくい文章では伸びにくい</li>
+          </ul>
+        </details>
+      </section>
+
+      <h2 id="sec-9">説明書きに出てくる、作り方の言葉</h2>
+
+      <p>モデルのページ（モデルカード）には、どう作ったかの用語も並びます。使うだけなら覚えなくて済みますが、ニュースを読むときに引けるよう、短く並べておきます。</p>
+
+      <div class="table-wrap">
+        <table>
+          <caption>学習の段階を表す言葉</caption>
+          <thead><tr><th scope="col">言葉</th><th scope="col">意味</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">事前学習（pre-training）</th><td>大量の文章で、次の言葉を当てる力をつける<a class="ref" href="#src-51">[51]</a></td></tr>
+            <tr><th scope="row">SFT</th><td>質問と、手本の答えの組を学習させる<a class="ref" href="#src-28">[28]</a></td></tr>
+            <tr><th scope="row">RLHF</th><td>人が付けた順位をもとに、好まれる答えへ寄せる<a class="ref" href="#src-28">[28]</a></td></tr>
+            <tr><th scope="row">DPO</th><td>RLHFの手順を減らし、好みの組から直接学習する<a class="ref" href="#src-52">[52]</a></td></tr>
+            <tr><th scope="row">GRPO</th><td>DeepSeekが数学のモデルで使った強化学習の方法<a class="ref" href="#src-53">[53]</a></td></tr>
+            <tr><th scope="row">蒸留（distillation）</th><td>大きいモデルを先生にして、小さいモデルを育てる<a class="ref" href="#src-37">[37]</a></td></tr>
+            <tr><th scope="row">LoRA</th><td>小さな差分だけを学習する。やり方は<a href="local-llm-tuning-2026.html">⑮</a>に</td></tr>
+            <tr><th scope="row">マージ（merge）</th><td>学習ずみのモデルどうしを混ぜて、1つにする<a class="ref" href="#src-54">[54]</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <caption>中身の作りを表す言葉</caption>
+          <thead><tr><th scope="col">言葉</th><th scope="col">意味</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Transformer</th><td>いまのLLMの土台になっている作り。2017年の論文で出た<a class="ref" href="#src-55">[55]</a></td></tr>
+            <tr><th scope="row">Attention</th><td>文のどの言葉に注目するかを計算する部分<a class="ref" href="#src-56">[56]</a></td></tr>
+            <tr><th scope="row">GQA</th><td>途中計算を何組かで共有し、メモリを減らす工夫<a class="ref" href="#src-57">[57]</a>。Qwen3-8Bなら4分の1</td></tr>
+            <tr><th scope="row">線形Attention（Gated DeltaNetなど）</th><td>長い文でも計算が増えにくい作り。Qwen4は40層のうち30層<a class="ref" href="#src-13">[13]</a></td></tr>
+            <tr><th scope="row">エンコーダーなし（encoder-free）</th><td>画像や音声を、専用の部品を通さずに読む作り。Gemma 4の12B<a class="ref" href="#src-9">[9]</a></td></tr>
+            <tr><th scope="row">RAG</th><td>手元の資料を探して、質問と一緒に渡す使い方<a class="ref" href="#src-58">[58]</a>。<a href="local-llm-katsuyou.html">⑧</a>で紹介</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>点数の表に出てくるMMLU-ProやGPQAなど、ベンチマークの名前は<a href="local-llm-model-kihon.html#sec-8">⑤の「評価の読み方」</a>にまとめてあります。</p>
+
+      <h2 id="sec-10">実在の名前で、読む練習</h2>
+
+      <p>ここまでの部品で、実際に公開されている名前を読んでみます。答えは見出しのすぐ下です。</p>
+
+      <section class="item-card">
+        <h3>Ministral-3-8B-Instruct-2512</h3>
+        <p class="item-point">会話用に調整した約80億個の版。2025年12月</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>Ministral 3は系列と世代、8Bは大きさ</li>
+            <li>「A〇B」がないので、毎回すべての数字を使うモデル</li>
+            <li>縮めた印がないが、カードを見るとFP8（8ビット）で配っている<a class="ref" href="#src-8">[8]</a></li>
+            <li>8ビットなら、12GBのVRAMに入ると書かれている<a class="ref" href="#src-8">[8]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>Qwen4-35B-A3B-GSQ-RCO-GGUF</h3>
+        <p class="item-point">350億のうち30億を使うMoEを、小さく縮めた版</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>GSQ-RCOは縮め方、GGUFはファイルの形式</li>
+            <li>土台はAlibabaのQwen4で、縮めたのは別の研究グループ<a class="ref" href="#src-13">[13]</a></li>
+            <li>ファイルごとに2.75〜4.5ビットがあり、選んで落とす<a class="ref" href="#src-13">[13]</a></li>
+            <li>共通の表（n-gram）は別のファイルなので、一緒に落とす<a class="ref" href="#src-13">[13]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>Gemma4-26B-A4B-QAT-Uncensored-HauhauCS-Balanced-MTP</h3>
+        <p class="item-point">Gemma 4の制限を外し、下書き役を付けた版</p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>QATは、縮めても崩れにくい公式版が土台という意味<a class="ref" href="#src-50">[50]</a></li>
+            <li>HauhauCSは、改造した作者の名前</li>
+            <li>Balancedは、この作者が付けた2種類のうちの1つ。もう1つはAggressive<a class="ref" href="#src-50">[50]</a></li>
+            <li>拒否した数「0/465」は、作者が測った数字<a class="ref" href="#src-50">[50]</a></li>
+            <li>本体はQ4_K_Mの16.8GB。画像とMTPは別のファイル<a class="ref" href="#src-50">[50]</a></li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="item-card">
+        <h3>Qwen3.8-27B-TURBO-Fable-Cold-Fusion-735-882-Heretic-…</h3>
+        <p class="item-point">735と882は、<strong>作者が測ったテストの点</strong><a class="ref" href="#src-41">[41]</a></p>
+        <details class="item-more">
+          <summary>くわしく</summary>
+          <ul>
+            <li>このあとに「Uncensored-NEO-CODER-MAX-MTP-GGUF」と続く</li>
+            <li>一般の用語は、27B・Heretic・Uncensored・MTP・GGUFくらい</li>
+            <li>残りは作者が付けた呼び名で、カードを読まないと分からない</li>
+            <li>735は、ARCというテストの8ビット版での点数だという<a class="ref" href="#src-41">[41]</a></li>
+            <li>知らない単語が並んだら、先に土台（Qwen3.8-27B）を見る</li>
+          </ul>
+        </details>
+      </section>
+
+      <ol class="timeline">
+        <li><span class="timeline-day">1</span><p class="timeline-title">土台のモデルと世代を見る</p><p class="timeline-note">Qwen4、Gemma 4など。古い世代なら、新しいものを先に探す</p></li>
+        <li><span class="timeline-day">2</span><p class="timeline-title">Bの数字とビット数で、大きさを見積もる</p><p class="timeline-note">Q4_K_MならB×0.6。会話の分の数GBを足す</p></li>
+        <li><span class="timeline-day">3</span><p class="timeline-title">itかInstructが付いているかを見る</p><p class="timeline-note">Baseは会話に向かない</p></li>
+        <li><span class="timeline-day">4</span><p class="timeline-title">知らない言葉は、カードの最初の段落で探す</p><p class="timeline-note">作者だけの呼び名か、一般の用語かが分かる</p></li>
+        <li><span class="timeline-day">5</span><p class="timeline-title">ファイルの一覧から、本体を選ぶ</p><p class="timeline-note">mmprojとmtpは部品。同じQ4でも作者で中身が違う</p></li>
+      </ol>
+
+      <div class="note">
+        <p class="box-title">数え方と試し方</p>
+        <ul>
+          <li>個数は、Hugging FaceのAPIが返す合計（safetensorsのtotal）です。Ministralのように、公開元が書く数と少しずれるものがあります。</li>
+          <li>名前の集計は、Hugging FaceのGGUFのモデルをダウンロード数の多い順に500件取り、名前の文字で数えました。1つの名前を複数の部品で数えています。</li>
+          <li>トークンは、各モデルのtokenizer.jsonを使い、同じ文を1つだけ刻んだ数です。ほかの文では比率が変わります。</li>
+          <li>温度と速さは、SB Intuitionsのsarashina2.2-0.5b-instruct<a class="ref" href="#src-59">[59]</a>を、GPUのない4コアの環境で動かした結果です。大きいモデルでは、数字も書ける文もまったく違うはずです。</li>
+        </ul>
+      </div>
+
+      <div class="note">
+        <p class="box-title">調べきれなかったこと</p>
+        <ul>
+          <li>「2507」「1214」のような4けたの読み方を、公開元が説明した文書は見つかりませんでした。</li>
+          <li>Gemma 3の27Bは、考える機能なしの点数しか並んでいません。E4Bとの差のうち、どこまでが世代の差なのかは分かりませんでした。</li>
+          <li>Ternaryや、制限を外した版の点数は、作った人が自分で測った数字です。ほかの人が同じ条件で確かめた結果は見つけられませんでした。</li>
+        </ul>
+      </div>
+
+      <details class="sources-box" id="sources">
+        <summary>出典（59件）</summary>
+        <p class="sources-note">閲覧日はいずれも2026年12月26日</p>
+        <ol class="sources">
+          <li id="src-1"><a href="https://huggingface.co/unsloth/gemma-4-26B-A4B-it-qat-GGUF/tree/main" target="_blank" rel="noopener">unsloth/gemma-4-26B-A4B-it-qat-GGUF（ファイルの一覧）</a>（Unsloth／Hugging Face）</li>
+          <li id="src-2"><a href="https://huggingface.co/models?library=gguf&amp;sort=downloads" target="_blank" rel="noopener">Models（GGUF、ダウンロード数の順）</a>（Hugging Face）</li>
+          <li id="src-3"><a href="https://developers.google.com/machine-learning/glossary#parameter" target="_blank" rel="noopener">Machine Learning Glossary（parameter）</a>（Google for Developers）</li>
+          <li id="src-4"><a href="https://huggingface.co/Qwen/Qwen3-8B/blob/main/config.json" target="_blank" rel="noopener">Qwen/Qwen3-8B（config.json）</a>（Qwen／Hugging Face）</li>
+          <li id="src-5"><a href="https://huggingface.co/api/models/Qwen/Qwen3-8B" target="_blank" rel="noopener">Qwen/Qwen3-8B（APIが返すモデルの情報）</a>（Hugging Face）</li>
+          <li id="src-6"><a href="https://huggingface.co/meta-llama/Llama-3.1-8B-Instruct" target="_blank" rel="noopener">meta-llama/Llama-3.1-8B-Instruct</a>（Meta／Hugging Face）</li>
+          <li id="src-7"><a href="https://huggingface.co/llm-jp/llm-jp-4-8b-instruct" target="_blank" rel="noopener">llm-jp/llm-jp-4-8b-instruct</a>（LLM-jp／Hugging Face）</li>
+          <li id="src-8"><a href="https://huggingface.co/mistralai/Ministral-3-8B-Instruct-2512" target="_blank" rel="noopener">mistralai/Ministral-3-8B-Instruct-2512</a>（Mistral AI／Hugging Face）</li>
+          <li id="src-9"><a href="https://huggingface.co/google/gemma-4-E4B-it" target="_blank" rel="noopener">google/gemma-4-E4B-it</a>（Google／Hugging Face）</li>
+          <li id="src-10"><a href="https://huggingface.co/openai/gpt-oss-20b" target="_blank" rel="noopener">openai/gpt-oss-20b</a>（OpenAI／Hugging Face）</li>
+          <li id="src-11"><a href="https://arxiv.org/abs/2401.04088" target="_blank" rel="noopener">Mixtral of Experts</a>（arXiv）</li>
+          <li id="src-12"><a href="https://huggingface.co/Qwen/Qwen4-35B-A3B" target="_blank" rel="noopener">Qwen/Qwen4-35B-A3B</a>（Qwen／Hugging Face）</li>
+          <li id="src-13"><a href="https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF" target="_blank" rel="noopener">ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF</a>（ISTA DASLab／Hugging Face）</li>
+          <li id="src-14"><a href="https://huggingface.co/google/gemma-3-270m" target="_blank" rel="noopener">google/gemma-3-270m</a>（Google／Hugging Face）</li>
+          <li id="src-15"><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214" target="_blank" rel="noopener">deepseek-ai/DeepSeek-V4.1-Flash-1214</a>（DeepSeek／Hugging Face）</li>
+          <li id="src-16"><a href="https://huggingface.co/unsloth/Qwen3-8B-GGUF/tree/main" target="_blank" rel="noopener">unsloth/Qwen3-8B-GGUF（ファイルの一覧）</a>（Unsloth／Hugging Face）</li>
+          <li id="src-17"><a href="https://huggingface.co/unsloth/gemma-4-26B-A4B-it-GGUF/tree/main" target="_blank" rel="noopener">unsloth/gemma-4-26B-A4B-it-GGUF（ファイルの一覧）</a>（Unsloth／Hugging Face）</li>
+          <li id="src-18"><a href="https://huggingface.co/docs/transformers/cache_explanation" target="_blank" rel="noopener">How caching works</a>（Hugging Face）</li>
+          <li id="src-19"><a href="https://blog.google/innovation-and-ai/technology/developers-tools/quantization-aware-training-gemma-4/" target="_blank" rel="noopener">Gemma 4 with quantization-aware training</a>（Google）</li>
+          <li id="src-20"><a href="https://arxiv.org/abs/2604.18556" target="_blank" rel="noopener">GSQ: Highly-Accurate Low-Precision Scalar Quantization for LLMs via Gumbel-Softmax Sampling</a>（arXiv）</li>
+          <li id="src-21"><a href="https://arxiv.org/abs/2605.00649" target="_blank" rel="noopener">Model Compression with Exact Budget Constraints via Riemannian Manifolds</a>（arXiv）</li>
+          <li id="src-22"><a href="https://arxiv.org/abs/2402.17764" target="_blank" rel="noopener">The Era of 1-bit LLMs: All Large Language Models are in 1.58 Bits</a>（arXiv）</li>
+          <li id="src-23"><a href="https://huggingface.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF" target="_blank" rel="noopener">prism-ml/Ternary-Bonsai-2.5-27B-GGUF</a>（PrismML／Hugging Face）</li>
+          <li id="src-24"><a href="https://github.com/ggml-org/llama.cpp/blob/master/tools/imatrix/README.md" target="_blank" rel="noopener">llama.cpp/tools/imatrix（README.md）</a>（ggml-org／GitHub）</li>
+          <li id="src-25"><a href="https://huggingface.co/mradermacher/model_requests" target="_blank" rel="noopener">mradermacher/model_requests（よくある質問）</a>（mradermacher／Hugging Face）</li>
+          <li id="src-26"><a href="https://arxiv.org/abs/2001.08361" target="_blank" rel="noopener">Scaling Laws for Neural Language Models</a>（arXiv）</li>
+          <li id="src-27"><a href="https://arxiv.org/abs/2203.15556" target="_blank" rel="noopener">Training Compute-Optimal Large Language Models</a>（arXiv）</li>
+          <li id="src-28"><a href="https://arxiv.org/abs/2203.02155" target="_blank" rel="noopener">Training language models to follow instructions with human feedback</a>（arXiv）</li>
+          <li id="src-29"><a href="https://developers.google.com/machine-learning/glossary/generative?hl=ja#mixture-of-experts" target="_blank" rel="noopener">機械学習用語集: ジェネレーティブ AI（mixture of experts）</a>（Google for Developers）</li>
+          <li id="src-30"><a href="https://huggingface.co/docs/transformers/tokenizer_summary" target="_blank" rel="noopener">Tokenization algorithms</a>（Hugging Face）</li>
+          <li id="src-31"><a href="https://huggingface.co/openai/gpt-oss-20b/blob/main/config.json" target="_blank" rel="noopener">openai/gpt-oss-20b（config.json）</a>（OpenAI／Hugging Face）</li>
+          <li id="src-32"><a href="https://huggingface.co/Qwen/Qwen3.5-9B" target="_blank" rel="noopener">Qwen/Qwen3.5-9B</a>（Qwen／Hugging Face）</li>
+          <li id="src-33"><a href="https://huggingface.co/Qwen/Qwen3-8B" target="_blank" rel="noopener">Qwen/Qwen3-8B（モデルの説明）</a>（Qwen／Hugging Face）</li>
+          <li id="src-34"><a href="https://developers.google.com/machine-learning/glossary/generative?hl=ja#base-model" target="_blank" rel="noopener">機械学習用語集: ジェネレーティブ AI（ベースモデル）</a>（Google for Developers）</li>
+          <li id="src-35"><a href="https://developers.google.com/machine-learning/glossary/generative?hl=ja#instruction-tuning" target="_blank" rel="noopener">機械学習用語集: ジェネレーティブ AI（指示チューニング）</a>（Google for Developers）</li>
+          <li id="src-36"><a href="https://github.com/ggml-org/llama.cpp/blob/master/docs/multimodal.md" target="_blank" rel="noopener">llama.cpp/docs/multimodal.md</a>（ggml-org／GitHub）</li>
+          <li id="src-37"><a href="https://developers.google.com/machine-learning/glossary/generative?hl=ja#distillation" target="_blank" rel="noopener">機械学習用語集: ジェネレーティブ AI（distillation）</a>（Google for Developers）</li>
+          <li id="src-38"><a href="https://arxiv.org/abs/2406.11717" target="_blank" rel="noopener">Refusal in Language Models Is Mediated by a Single Direction</a>（arXiv）</li>
+          <li id="src-39"><a href="https://github.com/ggml-org/llama.cpp/blob/master/docs/speculative.md" target="_blank" rel="noopener">llama.cpp/docs/speculative.md</a>（ggml-org／GitHub）</li>
+          <li id="src-40"><a href="https://huggingface.co/deepseek-ai/DeepSeek-R1-Distill-Qwen-7B" target="_blank" rel="noopener">deepseek-ai/DeepSeek-R1-Distill-Qwen-7B</a>（DeepSeek／Hugging Face）</li>
+          <li id="src-41"><a href="https://huggingface.co/DavidAU/Qwen3.8-27B-TURBO-Fable-Cold-Fusion-735-882-Heretic-Uncensored-NEO-CODER-MAX-MTP-GGUF" target="_blank" rel="noopener">Qwen3.8-27B-TURBO-Fable-Cold-Fusion-735-882-…-GGUF</a>（DavidAU／Hugging Face）</li>
+          <li id="src-42"><a href="https://developers.google.com/machine-learning/glossary/generative?hl=ja#temperature" target="_blank" rel="noopener">機械学習用語集: ジェネレーティブ AI（温度）</a>（Google for Developers）</li>
+          <li id="src-43"><a href="https://arxiv.org/abs/1904.09751" target="_blank" rel="noopener">The Curious Case of Neural Text Degeneration</a>（arXiv）</li>
+          <li id="src-44"><a href="https://arxiv.org/abs/2407.01082" target="_blank" rel="noopener">Turning Up the Heat: Min-p Sampling for Creative and Coherent LLM Outputs</a>（arXiv）</li>
+          <li id="src-45"><a href="https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md" target="_blank" rel="noopener">llama.cpp/tools/server（README.md）</a>（ggml-org／GitHub）</li>
+          <li id="src-46"><a href="https://docs.nvidia.com/nim/benchmarking/llm/latest/metrics.html" target="_blank" rel="noopener">Metrics（NIM Benchmarking Documentation）</a>（NVIDIA）</li>
+          <li id="src-47"><a href="https://arxiv.org/abs/2211.17192" target="_blank" rel="noopener">Fast Inference from Transformers via Speculative Decoding</a>（arXiv）</li>
+          <li id="src-48"><a href="https://arxiv.org/abs/2404.19737" target="_blank" rel="noopener">Better &amp; Faster Large Language Models via Multi-token Prediction</a>（arXiv）</li>
+          <li id="src-49"><a href="https://arxiv.org/abs/2602.06036" target="_blank" rel="noopener">DFlash: Block Diffusion for Flash Speculative Decoding</a>（arXiv）</li>
+          <li id="src-50"><a href="https://huggingface.co/HauhauCS/Gemma4-26B-A4B-QAT-Uncensored-HauhauCS-Balanced-MTP" target="_blank" rel="noopener">HauhauCS/Gemma4-26B-A4B-QAT-Uncensored-HauhauCS-Balanced-MTP</a>（HauhauCS／Hugging Face）</li>
+          <li id="src-51"><a href="https://developers.google.com/machine-learning/glossary/generative?hl=ja#pre-training" target="_blank" rel="noopener">機械学習用語集: ジェネレーティブ AI（事前トレーニング）</a>（Google for Developers）</li>
+          <li id="src-52"><a href="https://arxiv.org/abs/2305.18290" target="_blank" rel="noopener">Direct Preference Optimization: Your Language Model is Secretly a Reward Model</a>（arXiv）</li>
+          <li id="src-53"><a href="https://arxiv.org/abs/2402.03300" target="_blank" rel="noopener">DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models</a>（arXiv）</li>
+          <li id="src-54"><a href="https://github.com/arcee-ai/mergekit" target="_blank" rel="noopener">mergekit</a>（arcee-ai／GitHub）</li>
+          <li id="src-55"><a href="https://arxiv.org/abs/1706.03762" target="_blank" rel="noopener">Attention Is All You Need</a>（arXiv）</li>
+          <li id="src-56"><a href="https://developers.google.com/machine-learning/glossary#attention" target="_blank" rel="noopener">Machine Learning Glossary（attention）</a>（Google for Developers）</li>
+          <li id="src-57"><a href="https://arxiv.org/abs/2305.13245" target="_blank" rel="noopener">GQA: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints</a>（arXiv）</li>
+          <li id="src-58"><a href="https://developers.google.com/machine-learning/glossary#retrieval-augmented-generation-rag" target="_blank" rel="noopener">Machine Learning Glossary（RAG）</a>（Google for Developers）</li>
+          <li id="src-59"><a href="https://huggingface.co/sbintuitions/sarashina2.2-0.5b-instruct-v0.1" target="_blank" rel="noopener">sarashina2.2-0.5b-instruct-v0.1</a>（SB Intuitions／Hugging Face）</li>
+        </ol>
+      </details>
+
+      <details class="sources-box" id="photo-credits">
+        <summary>写真・画像の出典（1件）</summary>
+        <ol class="sources">
+          <li>録音用の機材の棚<br>写真: bobistraveling／<a href="https://commons.wikimedia.org/wiki/File:Western_Electric_23C_Speech_input_mixing_console_(1940s)_purchased_by_Floyd_Ramsey_at_Audio_Recorders_(studio)_in_1954,_%26_unknown_recording_studio_rack_-_MIM_Phoenix_AZ_(2017-12-04_14.04.59_by_bobintraveling_140459).jpg" target="_blank" rel="noopener">Wikimedia Commons</a>（<a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener">CC BY 2.0</a>。一部を切り抜き）</li>
+        </ol>
+      </details>
+
+      <nav class="series-nav" aria-label="ローカルLLMノート シリーズ">
+        <p class="series-nav-title">ローカルLLMノート（全16回）</p>
+        <ol>
+          <li><a href="local-llm-hajimekata.html">ローカルLLMの始め方（入門）</a></li>
+          <li><a href="local-llm-pc.html">パソコンの選び方：メモリ・VRAMの計算</a></li>
+          <li><a href="local-llm-tools.html">ツールの選び方と設定</a></li>
+          <li><a href="local-llm-strata.html">Strata：大きなMoEを家庭のGPUで</a></li>
+          <li><a href="local-llm-model-kihon.html">モデルの基本と保存・バックアップ</a></li>
+          <li><a href="local-llm-models-2026.html">モデル一覧（2026年12月）</a></li>
+          <li><a href="local-llm-uncensored.html">制限を外したモデル（Uncensored）</a></li>
+          <li><a href="local-llm-katsuyou.html">活用と安全</a></li>
+          <li><a href="local-llm-models-home-2026.html">家庭向けモデルの詳しい比較</a></li>
+          <li><a href="local-llm-image-2026.html">画像を作る・直すモデル</a></li>
+          <li><a href="local-llm-video-2026.html">動画を作るモデル</a></li>
+          <li><a href="local-llm-audio-2026.html">音声のモデル：文字起こし・読み上げ・音楽</a></li>
+          <li><a href="local-llm-other-2026.html">そのほかの分野：OCR・翻訳・検索・3D</a></li>
+          <li><a href="local-llm-sumaho-2026.html">スマホの中だけで動くAI</a></li>
+          <li><a href="local-llm-tuning-2026.html">自分の文章で追加学習させる（LoRA）</a></li>
+          <li><span aria-current="page">モデルの用語の読み方（8B・A3Bなど）</span></li>
+        </ol>
+      </nav>
+
+      <aside class="disclaimer">
+        <p>
+          調査日の時点の情報です。モデルの公開元の説明やファイルの大きさ、ソフトの初期値は、そのあと変わることがあります。
+        </p>
+      </aside>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <a class="footer-brand" href="../index.html"><svg class="logo-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" style="fill:var(--accent)"/><rect x="13" y="15" width="38" height="11" rx="3.5" style="fill:var(--accent-ink)"/><path d="M17 30h30v14.5A4.5 4.5 0 0 1 42.5 49h-21A4.5 4.5 0 0 1 17 44.5z" style="fill:var(--accent-ink)"/><rect x="26" y="35" width="12" height="4.5" rx="2.25" style="fill:var(--accent)"/></svg>雑学アーカイブ</a>
+      <p class="footer-tagline">調べたことを、書きためているノートです。</p>
+      <ul class="footer-nav">
+        <li><a href="../index.html">記事一覧</a></li>
+        <li><a href="../about.html">このサイトについて</a></li>
+        <li><a href="../privacy.html">プライバシーポリシー</a></li>
+        <li><a href="../feed.xml">RSS（新着記事）</a></li>
+        <li><a href="https://github.com/atsatshub/research-notes/issues" target="_blank" rel="noopener">お問い合わせ（GitHub）</a></li>
+      </ul>
+      <p>掲載情報は各記事の調査日時点のものです。正確性には注意していますが、内容を保証するものではありません。</p>
+      <p class="copyright">© 2026 雑学アーカイブ</p>
+    </div>
+  </footer>
+  <script src="../assets/article.js" defer></script>
+</body>
+</html>
